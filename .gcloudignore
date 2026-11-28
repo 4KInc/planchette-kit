@@ -1,0 +1,10 @@
+# The upload to Cloud Run holds only these three paths. Everything else (submission/,
+# node_modules/, .kiro/, .git/, sources, docs, tests) is left out.
+# gcloud reads this file instead of .gitignore. Rules follow .gitignore syntax.
+*
+!deploy
+deploy/*
+!deploy/Dockerfile
+!deploy/nginx.conf
+!dist
+!dist/**

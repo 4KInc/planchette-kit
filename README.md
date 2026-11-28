@@ -71,3 +71,34 @@ Scanning, the keyboard switch, gamepad switch and mouse need none of these files
 The build copies the files into `dist/mediapipe/` (`skeleton/scripts/mediapipe-assets.ts`).
 An app using the skeleton elsewhere serves the same files and passes their folder as
 `createPlanchette({ assetsUrl })`; see `THIRD_PARTY.md` for their sources and licences.
+## Deploy
+The site is static, so it runs on Cloud Run as an nginx container (`deploy/Dockerfile`,
+`deploy/nginx.conf`) that serves the built `dist/`. No server code, no GCP project ID or account in
+the repo: the project is passed when you deploy.
+```
+PROJECT=your-gcp-project ./scripts/deploy-cloud-run.sh                       # region us-central1
+PROJECT=your-gcp-project REGION=europe-west1 ./scripts/deploy-cloud-run.sh
+```
+The script stops if `PROJECT` is unset, runs `npm run build`, runs `gcloud run deploy planchette-kit`
+(`--allow-unauthenticated --port 8080 --min-instances 0 --max-instances 2 --memory 256Mi`) and prints the
+service URL. You need `gcloud` signed in, with the Cloud Run, Cloud Build and Artifact Registry APIs
+enabled in that project. `gcloud run deploy --source` expects a file named `Dockerfile` at the top of
+the folder it uploads, so the script stages a temporary folder with `deploy/Dockerfile` at the top,
+`deploy/nginx.conf` and `dist/`, and uploads that. `.gcloudignore` allows the same three paths and
+nothing else (no `submission/`, `node_modules/`, `.kiro/` or `.git/`).
+
+The server sends `Content-Security-Policy` (own origin only, plus `'wasm-unsafe-eval'` for MediaPipe's
+WebAssembly; no `blob:`), `Permissions-Policy: camera=(self), microphone=(), geolocation=()`,
+`X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`. Files under `/assets/` are cached for a
+year, HTML is `no-cache`, and `/mediapipe/` is cached for a day.
+
+Try the image on this machine (needs Docker), then run the smoke tests against it:
+```
+npm run build
+docker build -f deploy/Dockerfile -t planchette-kit-local .
+docker run --rm -p 8080:8080 planchette-kit-local
+npx playwright test -c deploy/smoke/playwright.config.ts     # SMOKE_URL=https://... tests a deployed service
+```
+The smoke tests check that `/`, `/board/` and `/seance/` load with no console error or CSP violation and
+without starting the camera, and that "Start camera" loads the MediaPipe files under the CSP (using
+Chromium's built-in fake camera, never a real one).
