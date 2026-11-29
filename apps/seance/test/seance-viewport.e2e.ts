@@ -5,7 +5,7 @@
  * Runs under the `seance` (dev server) and `seance-built` projects. No camera, no sound.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { SIZES, chooseMode, dwellOn, gum, missFourByDwell, nextId, open, playToSummary, startHeadDwell, tap, target, wrongId, type Win } from './seance-e2e-helpers';
+import { SIZES, chooseMode, dwellOn, gum, missFourByDwell, nextId, open, openStart, beginHeadDwell, playToSummary, tap, target, wrongId, type Win } from './seance-e2e-helpers';
 interface Box {
   x: number;
   y: number;
@@ -100,7 +100,7 @@ for (const size of SIZES) {
       await open(page, size);
       await chooseMode(page, 'mouse');
       await playToSummary(page);
-      await checkFits(page, size, 8);
+      await checkFits(page, size, 9);
       const panel = (await page.locator('#summary').boundingBox())!;
       expect(panel.height).toBeCloseTo(6 * size.cell + 5 * 16, 0);
       const next = (await target(page, 'next-round').boundingBox())!;
@@ -123,11 +123,11 @@ for (const size of SIZES) {
       await tap(page, (await nextId(page))!);
       await tap(page, 'stop');
       await expect(page.locator('#summary-section')).toBeVisible();
-      await checkFits(page, size, 8);
+      await checkFits(page, size, 9);
     });
-    test('head + dwell: the Suggestion open (38 targets) and the Summary with Carry (9) fit, and the actions are three gaps apart', async ({ page }) => {
-      await open(page, size);
-      let t = await startHeadDwell(page);
+    test('head + dwell: the Suggestion open (38 targets) and the Summary with Carry (10) fit, and the actions are three gaps apart', async ({ page }) => {
+      await openStart(page, size);
+      let t = await beginHeadDwell(page);
       t = await missFourByDwell(page, t);
       await expect(target(page, 'suggest-apply')).toBeVisible();
       await checkFits(page, size, 38);
@@ -136,16 +136,17 @@ for (const size of SIZES) {
       expect(stop.y).toBeCloseTo(8 + size.cell + 16 + 48 + 16 + size.cell + 16, 0);
       for (let i = 0; i < 3; i++) t = await dwellOn(page, (await nextId(page))!, t);
       await expect(target(page, 'carry-dwell')).toBeVisible();
-      await checkFits(page, size, 9);
+      await checkFits(page, size, 10);
       const carry = (await target(page, 'carry-dwell').boundingBox())!;
       const next = (await target(page, 'next-round').boundingBox())!;
-      expect(next.x - (carry.x + carry.width), 'the two actions are three gaps apart').toBeGreaterThanOrEqual(3 * 16 - 0.5);
+      const change = (await target(page, 'change-round').boundingBox())!;
+      expect(change.x - (carry.x + carry.width), 'Carry and Change round are three gaps apart').toBeGreaterThanOrEqual(3 * 16 - 0.5);
+      expect(next.x - (change.x + change.width), 'Change round and Another round are three gaps apart').toBeGreaterThanOrEqual(3 * 16 - 0.5);
     });
-    test('the planchette sits in the corner of the next target, clear of its label, at levels 0 and 2', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' }); // the glide is a jump, so the position is final at once
+    test('the planchette puts its window over the label of the next target, at levels 0 and 2, and the label stays visible above it', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' }); // a jump, so the position is final at once
       await open(page, size);
-      await chooseMode(page, 'mouse');
-      const measure = async (): Promise<{ glide: Box; cell: Box; label: Box }> =>
+      const measure = async (): Promise<{ glide: Box; cell: Box; label: Box; glow: string | undefined; labelAbove: boolean }> =>
         page.evaluate(() => {
           const next = document.querySelector<HTMLElement>('[data-next="true"]')!;
           const g = document.getElementById('glide')!.getBoundingClientRect();
@@ -153,53 +154,64 @@ for (const size of SIZES) {
           const range = document.createRange();
           range.selectNodeContents(next);
           const l = range.getBoundingClientRect();
+          // the label is painted above the planchette: the topmost element at the label's centre is the cell, not the glide
+          const top = document.elementFromPoint(l.x + l.width / 2, l.y + l.height / 2);
           return {
             glide: { x: g.x, y: g.y, width: g.width, height: g.height },
             cell: { x: c.x, y: c.y, width: c.width, height: c.height },
             label: { x: l.x, y: l.y, width: l.width, height: l.height },
+            glow: next.dataset.underWindow,
+            labelAbove: top === next || next.contains(top),
           };
         });
-      const clear = (m: { glide: Box; cell: Box; label: Box }): void => {
+      const check = (m: { glide: Box; cell: Box; label: Box; glow: string | undefined; labelAbove: boolean }): void => {
         const { glide: g, cell: c, label: l } = m;
-        expect(g.x).toBeGreaterThanOrEqual(c.x);
-        expect(g.y).toBeGreaterThanOrEqual(c.y);
-        expect(g.x + g.width).toBeLessThanOrEqual(c.x + c.width);
-        expect(g.y + g.height).toBeLessThanOrEqual(c.y + c.height);
-        const overlapX = Math.min(g.x + g.width, l.x + l.width) - Math.max(g.x, l.x);
-        const overlapY = Math.min(g.y + g.height, l.y + l.height) - Math.max(g.y, l.y);
-        expect(overlapX > 0 && overlapY > 0, 'the glyph covers the label').toBe(false);
-        // the same corner offsets every time: 6 px from the right edge, 4 px from the top
-        expect(c.x + c.width - (g.x + g.width)).toBeCloseTo(6, 0);
-        expect(g.y - c.y).toBeCloseTo(4, 0);
+        // the window's centre (46 % down the drawing) is on the label's centre
+        expect(g.x + g.width / 2).toBeCloseTo(c.x + c.width / 2, 0);
+        expect(g.y + 0.46 * g.height).toBeCloseTo(c.y + c.height / 2, 0);
+        expect(g.width).toBe(size.cell);
+        // the window is bigger than the label: the label sits inside it
+        const win = 0.5 * g.width;
+        expect(l.width).toBeLessThanOrEqual(win);
+        expect(l.height).toBeLessThanOrEqual(win);
+        expect(m.glow, 'the letter glows on arrival').toBe('true');
+        expect(m.labelAbove, 'the label is above the planchette').toBe(true);
       };
       for (let step = 0; step < 2; step++) {
-        const m = await measure();
-        expect(m.glide.width).toBe(24);
-        clear(m);
+        check(await measure());
         await tap(page, (await nextId(page))!);
       }
       const wrong = await wrongId(page);
       for (let i = 0; i < 4; i++) await tap(page, wrong);
       await expect(page.locator('.page')).toHaveAttribute('data-support', '2');
-      const m2 = await measure();
-      expect(m2.glide.width).toBe(28);
-      clear(m2);
+      check(await measure());
     });
-    test('the planchette clears the label of every one of the 29 targets at both glyph sizes (geometry)', async ({ page }) => {
+    test('the planchette body stays inside the board and clears every other label, at all 34 cells (geometry)', async ({ page }) => {
       await open(page, size);
       const bad = await page.evaluate(() => {
         const out: string[] = [];
-        for (const el of document.querySelectorAll<HTMLElement>('#board .target')) {
+        const board = document.getElementById('board-section')!.getBoundingClientRect();
+        const cells = [...document.querySelectorAll<HTMLElement>('#board .cell')];
+        const labels = new Map<HTMLElement, DOMRect>();
+        for (const el of cells) {
+          if (el.dataset.planchetteTarget === undefined) continue;
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          labels.set(el, r.getBoundingClientRect());
+        }
+        for (const el of cells) {
           const c = el.getBoundingClientRect();
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const l = range.getBoundingClientRect();
-          for (const s of [24, 28]) {
-            const gx = c.x + c.width - s - 6;
-            const gy = c.y + 4;
-            const ox = Math.min(gx + s, l.x + l.width) - Math.max(gx, l.x);
-            const oy = Math.min(gy + s, l.y + l.height) - Math.max(gy, l.y);
-            if (ox > 0 && oy > 0) out.push(`${el.dataset.planchetteTarget}@${s}`);
+          const s = c.height;
+          const gx = c.x + c.width / 2 - s / 2;
+          const gy = c.y + c.height / 2 - 0.46 * s;
+          // the drawn body spans 6 to 94 of 100 across and 4 to 96 down
+          const body = { x: gx + 0.06 * s, y: gy + 0.04 * s, w: 0.88 * s, h: 0.92 * s };
+          if (body.x < board.x || body.x + body.w > board.x + board.width || body.y < board.y || body.y + body.h > board.y + board.height + 8) out.push(`${el.className}@${el.dataset.row},${el.dataset.col} outside`);
+          for (const [other, l] of labels) {
+            if (other === el) continue;
+            const ox = Math.min(body.x + body.w, l.x + l.width) - Math.max(body.x, l.x);
+            const oy = Math.min(body.y + body.h, l.y + l.height) - Math.max(body.y, l.y);
+            if (ox > 0 && oy > 0) out.push(`${el.dataset.row},${el.dataset.col} covers ${other.dataset.planchetteTarget}`);
           }
         }
         return out;

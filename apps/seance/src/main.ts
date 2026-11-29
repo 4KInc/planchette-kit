@@ -14,6 +14,7 @@ import { mountSeanceSettings } from './seance-settings-dom.js';
 import { readSeanceProfile, resolveInitialProfile, writeSeanceProfile } from './seance-storage.js';
 import { createSound, type AudioContextCtor } from './sound.js';
 import type { StorageLike } from './board-link.js';
+import type { SeancePrefs } from './round-type.js';
 export interface StartedSeance {
   readonly planchette: Planchette;
   readonly dom: SeanceDom;
@@ -53,8 +54,10 @@ export function startSeance(doc: Document = document, options: StartOptions = {}
   // First: the saved Profile, or Séance's 2100 ms dwell default when nothing was saved (Requirement 8 AC 4).
   const saved = readSeanceProfile(storage);
   planchette.setProfile(resolveInitialProfile(saved));
+  // The two preferences (Round type, Follow speed) are saved beside the Profile, in the same record.
+  let prefs: SeancePrefs = saved.seance;
   const saveProfile = (): void => {
-    writeSeanceProfile(storage, JSON.parse(planchette.exportProfile()) as Partial<Profile>);
+    writeSeanceProfile(storage, JSON.parse(planchette.exportProfile()) as Partial<Profile>, prefs);
   };
   createDwellRing(planchette, { shape: 'outline' });
   createScanHighlight(planchette);
@@ -77,6 +80,11 @@ export function startSeance(doc: Document = document, options: StartOptions = {}
     sound,
     saveProfile,
     isBlocked: settings.isBlocked,
+    prefs,
+    savePrefs: (next) => {
+      prefs = next;
+      saveProfile();
+    },
   });
   // The camera starts nowhere else, and only when the person's saved Profile asks for it.
   if (planchette.getProfile().startCameraOnLoad) {

@@ -25,10 +25,11 @@ describe("toSeanceLayoutJson", () => {
 });
 describe("summariseSeanceTargetIds and seanceLayoutFileName", () => {
   it("counts each id group and reports unknown ids under other", () => {
-    const s = summariseSeanceTargetIds(["letter-a", "letter-b", "yes", "goodbye", "stop", "undo", "cancel", "camera-toggle", "sound-toggle", "rest-area", "next-round", "carry-dwell", "suggest-apply", "mystery"]);
-    expect(s).toMatchObject({ "letter-*": 2, "yes/no/goodbye": 2, "suggest-*": 1, "stop/undo/cancel": 3, "next-round": 1, "carry-dwell": 1, other: 1 });
+    const s = summariseSeanceTargetIds(["letter-a", "letter-b", "yes", "goodbye", "stop", "undo", "cancel", "camera-toggle", "sound-toggle", "rest-area", "next-round", "carry-dwell", "change-round", "type-spell", "type-follow", "speed-slow", "begin", "suggest-apply", "mystery"]);
+    expect(s).toMatchObject({ "letter-*": 2, "yes/no/goodbye": 2, "suggest-*": 1, "stop/undo/cancel": 3, "next-round": 1, "carry-dwell": 1, "change-round": 1, "type-*": 2, "speed-*": 1, begin: 1, other: 1 });
   });
-  it("names the four files", () => {
+  it("names the files", () => {
+    expect(seanceLayoutFileName("start", { width: 1366, height: 768 })).toBe("seance-layout-start-1366x768.json");
     expect(seanceLayoutFileName("play", { width: 1920, height: 1080 })).toBe("seance-layout-play-1920x1080.json");
     expect(seanceLayoutFileName("summary", { width: 1366, height: 768 })).toBe("seance-layout-summary-1366x768.json");
   });

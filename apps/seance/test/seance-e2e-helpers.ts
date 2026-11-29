@@ -22,7 +22,18 @@ export const SIZES = [
 export const KEY_BOARD = 'planchette-board:settings';
 export const KEY_SEANCE = 'planchette-seance:settings';
 /** Opens Séance with counters for camera and audio installed before any page script runs. */
-export async function open(page: Page, size: { width: number; height: number } = { width: 1366, height: 768 }, seedStorage?: Record<string, string>): Promise<void> {
+export async function open(
+  page: Page,
+  size: { width: number; height: number } = { width: 1366, height: 768 },
+  seedStorage?: Record<string, string>,
+  options: { begin?: boolean } = {},
+): Promise<void> {
+  await openStart(page, size, seedStorage);
+  // The page opens on the Start view. Most suites want a Round: mouse mode, then Begin (the saved Round type decides which kind).
+  if (options.begin !== false) await begin(page);
+}
+/** Opens Séance on its Start view, with counters for camera and audio installed before any page script runs. */
+export async function openStart(page: Page, size: { width: number; height: number } = { width: 1366, height: 768 }, seedStorage?: Record<string, string>): Promise<void> {
   await page.setViewportSize({ width: size.width, height: size.height });
   await page.addInitScript((seed) => {
     const w = window as unknown as Win;
@@ -134,4 +145,58 @@ export async function missFourByDwell(page: Page, t: number): Promise<number> {
   const b = await wrongId(page, [a]);
   for (const id of [a, b, a, b]) t = await dwellOn(page, id, t);
   return t;
+}
+/** Chooses mouse mode and presses Begin on the Start view. */
+export async function begin(page: Page): Promise<void> {
+  await chooseMode(page, 'mouse');
+  await tap(page, 'begin');
+  await expect(page.locator('#start-section')).toBeHidden();
+  // Begin sits over the GOODBYE cell, so the arrival guard holds GOODBYE until the pointer moves away (Requirement 4 AC 7).
+  const rest = (await target(page, 'rest-area').boundingBox())!;
+  await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height / 2);
+}
+/** On the Start view in head + dwell with synthetic samples: dwell on Begin (no camera), then rest the pointer off the board. Returns the time to continue from. */
+export async function beginHeadDwell(page: Page): Promise<number> {
+  let t = await startHeadDwell(page);
+  t = await dwellOn(page, 'begin', t);
+  await expect(page.locator('#start-section')).toBeHidden();
+  return lookAt(page, 'rest-area', 60, t);
+}
+/** The planchette of a Follow Round: its registered rectangle and phase, read from the page. */
+export const spirit = (page: Page) =>
+  page.evaluate(() => {
+    const t = (window as unknown as Win).planchetteSeance.planchette.getTargets().find((x) => x.id.startsWith('spirit-'));
+    const el = document.getElementById('spirit');
+    return t === undefined ? null : { id: t.id, role: t.role, rect: t.rect, phase: el?.dataset.phase ?? '' };
+  });
+/** Waits until the planchette is in the given phase. */
+export async function waitPhase(page: Page, phase: 'pause' | 'travel' | 'hold', timeout = 15_000): Promise<void> {
+  await expect(page.locator('#spirit')).toHaveAttribute('data-phase', phase, { timeout });
+}
+/** Chooses the Round type and Follow speed on the Start view with real clicks (mouse mode), and presses Begin. */
+export async function beginFollow(page: Page, speed: 'slow' | 'medium' | 'fast' = 'fast'): Promise<void> {
+  await chooseMode(page, 'mouse');
+  await tap(page, 'type-follow');
+  await expect(target(page, 'type-follow')).toHaveAttribute('aria-pressed', 'true'); // a click is delivered a frame later
+  await tap(page, `speed-${speed}`);
+  await expect(target(page, `speed-${speed}`)).toHaveAttribute('aria-pressed', 'true');
+  await tap(page, 'begin');
+  await expect(page.locator('#board-section')).toBeVisible();
+}
+/** Puts the mouse pointer on the planchette's centre. */
+export async function pointOnSpirit(page: Page): Promise<void> {
+  const s = (await spirit(page))!;
+  await page.mouse.move(s.rect.x + s.rect.width / 2, s.rect.y + s.rect.height / 2);
+}
+/** Mouse mode: waits for the hold, points at the planchette and clicks once. */
+export async function spellHop(page: Page): Promise<void> {
+  await waitPhase(page, 'hold');
+  await pointOnSpirit(page);
+  const s = (await spirit(page))!;
+  await page.mouse.click(s.rect.x + s.rect.width / 2, s.rect.y + s.rect.height / 2);
+}
+/** Moves the mouse pointer to the rest area, off the planchette. */
+export async function pointAway(page: Page): Promise<void> {
+  const rest = (await target(page, 'rest-area').boundingBox())!;
+  await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height / 2);
 }

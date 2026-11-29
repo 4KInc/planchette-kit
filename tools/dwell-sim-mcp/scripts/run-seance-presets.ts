@@ -13,6 +13,8 @@ export const SEANCE_LAYOUT_FILES = [
   "seance-layout-play-1366x768.json",
   "seance-layout-summary-1920x1080.json",
   "seance-layout-summary-1366x768.json",
+  "seance-layout-start-1920x1080.json",
+  "seance-layout-start-1366x768.json",
 ] as const;
 export const SEANCE_EACH_TARGET = 2;
 /** Séance's default profile: dwell time 2100 ms (the Board's default; the gate confirms it for this layout). */
@@ -26,7 +28,7 @@ export interface RunSeanceOptions {
   parse?: (raw: Record<string, unknown>) => Record<string, unknown>;
   date?: string;
 }
-/** One entry per preset; the handler is called once per preset per layout (24 calls for four layouts). */
+/** One entry per preset; the handler is called once per preset per layout (36 calls for six layouts). */
 export function runSeancePresets(options: RunSeanceOptions): string[] {
   return runDemoPresets({
     ...options,
@@ -106,7 +108,8 @@ export function gateDocument(rows: readonly GateRow[], date: string): string {
     "# Séance gate: the default dwell time",
     `${date}. Séance's default dwell time is 2100 ms, the Board's default. This file records whether the Séance layout passes the same gate at that dwell time.`,
     "The simulator models head pointing with published group averages, not real people. It does not model every user or every habit. See [tools/dwell-sim-mcp/METHODOLOGY.md](../tools/dwell-sim-mcp/METHODOLOGY.md).",
-    `All numbers are accidental selections per 100 intended selections, from \`dwell-sim-mcp\`, preset \`reads-while-pointing\`, task \`{ eachTarget: ${String(SEANCE_EACH_TARGET)} }\`, 30 fps, 10 trials, dwell time ${String(SEANCE_PROFILE.dwellTime)} ms, on Séance's four layouts (the playing view and the Summary, at 1920x1080 and 1366x768).`,
+    `All numbers are accidental selections per 100 intended selections, from \`dwell-sim-mcp\`, preset \`reads-while-pointing\`, task \`{ eachTarget: ${String(SEANCE_EACH_TARGET)} }\`, 30 fps, 10 trials, dwell time ${String(SEANCE_PROFILE.dwellTime)} ms, on Séance's six layouts (the Spell playing view, the Summary and the Start view, at 1920x1080 and 1366x768).`,
+    "The simulator models still targets only. Séance's Follow rounds have a moving target and are outside this gate; the Spell rounds, the Start view and the Summary are inside it.",
     "## The gate rule",
     `\`reads-while-pointing\` makes at most ${String(GATE_MAX_PER_100)} accidental selections per 100 intended on every layout, for the worst of seeds ${String(seeds[0])} to ${String(seeds[seeds.length - 1])}. This is the rule the Board's default was chosen by. If it is missed, the work stops and the numbers are reported; the default dwell time, the layout and the limit are not changed without the user's approval.`,
     "## Seeds",

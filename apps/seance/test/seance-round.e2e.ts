@@ -13,9 +13,10 @@ import {
   missFourByDwell,
   nextId,
   open,
+  openStart,
+  beginHeadDwell,
   playToSummary,
   registeredIds,
-  startHeadDwell,
   stored,
   tap,
   target,
@@ -119,10 +120,10 @@ test.describe('mouse mode', () => {
 });
 test.describe('head + dwell with synthetic samples (no camera)', () => {
   test.beforeEach(async ({ page }) => {
-    await open(page);
+    await openStart(page);
   });
   test('four Misses show the Suggestion; "Hold longer" applies it once; the Suggestion closes when the Round ends', async ({ page }) => {
-    let t = await startHeadDwell(page);
+    let t = await beginHeadDwell(page);
     t = await missFourByDwell(page, t);
     await expect(page.locator('.page')).toHaveAttribute('data-support', '2');
     await expect(target(page, 'suggest-apply')).toBeVisible();
@@ -137,7 +138,7 @@ test.describe('head + dwell with synthetic samples (no camera)', () => {
     expect(await gum(page)).toBe(0);
   });
   test('an open Suggestion is gone from the Summary', async ({ page }) => {
-    let t = await startHeadDwell(page);
+    let t = await beginHeadDwell(page);
     t = await missFourByDwell(page, t);
     await expect(target(page, 'suggest-apply')).toBeVisible();
     t = await dwellOn(page, 'stop', t);
@@ -147,7 +148,7 @@ test.describe('head + dwell with synthetic samples (no camera)', () => {
   });
   test('a completed Round offers Carry; the Board key is untouched until the press; Undo puts it back', async ({ page }) => {
     await page.evaluate(([k, v]) => localStorage.setItem(k!, v!), [KEY_BOARD, BOARD_RECORD]);
-    let t = await startHeadDwell(page);
+    let t = await beginHeadDwell(page);
     for (let i = 0; i < 3; i++) t = await dwellOn(page, (await nextId(page))!, t);
     await expect(page.locator('#summary-section')).toBeVisible();
     await expect(page.locator('#summary-dwell')).toHaveText('Dwell time: 2100 ms. Input: Head + dwell.');
@@ -165,7 +166,7 @@ test.describe('head + dwell with synthetic samples (no camera)', () => {
     expect(await gum(page)).toBe(0);
   });
   test('with no Board settings saved, Carry writes a complete record and Undo removes it', async ({ page }) => {
-    let t = await startHeadDwell(page);
+    let t = await beginHeadDwell(page);
     for (let i = 0; i < 3; i++) t = await dwellOn(page, (await nextId(page))!, t);
     await expect(page.locator('#summary-board')).toContainText('The Board has no saved settings yet.');
     t = await dwellOn(page, 'carry-dwell', t);
@@ -176,7 +177,7 @@ test.describe('head + dwell with synthetic samples (no camera)', () => {
   });
   test('a Board record it cannot read is left alone and Carry is not offered', async ({ page }) => {
     await page.evaluate(([k]) => localStorage.setItem(k!, '{not json'), [KEY_BOARD]);
-    let t = await startHeadDwell(page);
+    let t = await beginHeadDwell(page);
     for (let i = 0; i < 3; i++) t = await dwellOn(page, (await nextId(page))!, t);
     await expect(page.locator('#summary-section')).toBeVisible();
     await expect(target(page, 'carry-dwell')).toBeHidden();

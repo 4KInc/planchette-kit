@@ -17,6 +17,7 @@ const press = (id: string): void => host.select(id, tick());
 function mount(seed = 7): void {
   host = new FakeHost();
   dom = mountSeanceDom({ host: host.asHost(), document, storage, seed, sound: createSound(undefined), saveProfile, now: () => t });
+  host.select('begin', (t += 100)); // the page opens on the Start view
 }
 const messageSteps = (): string[] => stepsOf(dom.state().messageText);
 const finishRound = (): void => {
@@ -53,7 +54,7 @@ describe('Round loop', () => {
     const marked = document.querySelectorAll('[data-next="true"]');
     expect(marked).toHaveLength(1);
     expect((marked[0] as HTMLElement).dataset.planchetteTarget).toBe(messageSteps()[0]);
-    // the spirit's planchette glides to that target's corner; it is one element, aria-hidden
+    // the spirit's planchette glides to that target; it is one element, aria-hidden
     const glide = $('glide');
     expect(glide.hidden).toBe(false);
     expect(glide.dataset.target).toBe(messageSteps()[0]);
@@ -113,6 +114,7 @@ describe('Round loop', () => {
     document.body.innerHTML = bodyHtml;
     host = new FakeHost();
     dom = mountSeanceDom({ host: host.asHost(), document, storage, seed: 7, sound: createSound(undefined), saveProfile, now: () => t, isBlocked: () => true });
+    host.select('begin', (t += 100)); // the page opens on the Start view
     press(messageSteps()[0]!);
     expect(dom.state().index).toBe(0);
   });
@@ -171,6 +173,7 @@ describe('Carry to the Board', () => {
     host = new FakeHost();
     host.profile.mode = 'head + dwell';
     dom = mountSeanceDom({ host: host.asHost(), document, storage, seed: 3, sound: createSound(undefined), saveProfile, now: () => t });
+    host.select('begin', (t += 100)); // the page opens on the Start view
   });
   it('writes the Board key only when carry-dwell is selected, and Undo puts it back', () => {
     storage.setItem(BOARD_KEY, JSON.stringify({ profile: { mode: 'scan' }, board: { predictionSlotCount: 4, voiceURI: '', speechRate: 1, filterOffensiveWords: true }, version: 1 }));
@@ -326,25 +329,25 @@ describe("the spirit's planchette", () => {
     expect($('glide').hidden).toBe(true);
     expect($('glide').dataset.target).toBeUndefined();
   });
-  it('sits in the corner of the next target, never over its centred label', () => {
-    const el = document.querySelector<HTMLElement>(`[data-planchette-target="${messageSteps()[0]}"]`)!;
+  it('puts its window over the next target\'s label, whatever the Support level', () => {
+    const at = (): [number, number] => {
+      const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec($('glide').style.transform)!;
+      return [Number(m[1]), Number(m[2])];
+    };
     const cell = host.registered.get(messageSteps()[0]!)!.rect;
-    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec($('glide').style.transform)!;
-    const [gx, gy] = [Number(m[1]), Number(m[2])];
-    expect(el).toBeTruthy();
     // the board section has no rectangle in jsdom, so the translate is relative to the origin
-    expect(gx).toBeCloseTo(cell.x + cell.width - 24 - 6, 5);
-    expect(gy).toBeCloseTo(cell.y + 4, 5);
-    expect(gx).toBeGreaterThan(cell.x + cell.width / 2 + 20); // right of the label's centre column
-  });
-  it('is larger and keeps its corner at level 1 and above', () => {
-    const first = messageSteps()[0]!;
+    const size = cell.height;
+    const [gx, gy] = at();
+    expect(gx).toBeCloseTo(cell.x + cell.width / 2 - size / 2, 5);
+    expect(gy).toBeCloseTo(cell.y + cell.height / 2 - 0.46 * size, 5);
     press(wrong());
     press(wrong());
     expect(document.querySelector('.page')!.getAttribute('data-support')).toBe('1');
-    const cell = host.registered.get(first)!.rect;
-    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec($('glide').style.transform)!;
-    expect(Number(m[1])).toBeCloseTo(cell.x + cell.width - 28 - 6, 5);
+    expect(at()).toEqual([gx, gy]);
+  });
+  it('is the old corner glyph no more: the decorative start cell is empty and the planchette is the one svg', () => {
+    expect($('glide').querySelectorAll('svg')).toHaveLength(1);
+    expect($('glide').querySelector('.pl-window')).not.toBeNull();
   });
 });
 describe('board ornaments', () => {
@@ -356,6 +359,7 @@ describe('board ornaments', () => {
     expect(kinds.filter((k) => k.includes('ornament-star'))).toHaveLength(2);
     for (const d of decor) {
       expect(d.getAttribute('aria-hidden')).toBe('true');
+      if (d.querySelector('svg') === null) continue; // the planchette's start cell is empty (Requirement 19 AC 5)
       expect(d.textContent).toBe('');
       expect(d.dataset.planchetteTarget).toBeUndefined();
       expect(d.tagName).toBe('DIV');

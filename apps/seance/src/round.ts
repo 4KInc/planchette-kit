@@ -3,10 +3,13 @@
  * `stepRound(state, input, now)` updates the small state object in place and returns events.
  * It never reads a clock, `Math.random`, the DOM or storage: time is passed in.
  */
+import type { RoundType } from './round-type.js';
 import type { Message } from './spirit-messages.js';
 export type RoundStatus = 'playing' | 'complete' | 'stopped';
 export interface RoundState {
   readonly message: Message;
+  /** Spell (point at the marked letter) or Follow (keep the pointer on the moving planchette). */
+  readonly roundType: RoundType;
   status: RoundStatus;
   /** Hits standing; the current Step is `message.steps[index]`. */
   index: number;
@@ -20,6 +23,8 @@ export interface RoundState {
   /** Hits ever made, Taken-back ones included: it counts selections, so none is counted twice or uncounted. */
   hits: number;
   misses: number;
+  /** Follow only: hops whose planchette waited with the pointer not on it (never changes a Step). */
+  lost: number;
   takenBack: number;
   /** Per Step, ms from shown to Hit; -1 = none standing. */
   readonly stepMs: number[];
@@ -27,16 +32,20 @@ export interface RoundState {
 export type RoundInput =
   | { readonly type: 'select'; readonly target: string }
   | { readonly type: 'undo' }
-  | { readonly type: 'stop' };
+  | { readonly type: 'stop' }
+  /** Follow only. Counts one Lost. Ignores timestamps: it changes no Step and no other count. */
+  | { readonly type: 'lost' };
 export type RoundEvent =
   | { readonly type: 'hit'; readonly target: string; readonly index: number; readonly ms: number }
   | { readonly type: 'miss'; readonly target: string; readonly expected: string }
   | { readonly type: 'undone'; readonly index: number }
+  | { readonly type: 'lost' }
   | { readonly type: 'complete' }
   | { readonly type: 'stopped' };
-export function createRound(message: Message, now: number): RoundState {
+export function createRound(message: Message, now: number, roundType: RoundType = 'spell'): RoundState {
   return {
     message,
+    roundType,
     status: 'playing',
     index: 0,
     startedAt: now,
@@ -45,6 +54,7 @@ export function createRound(message: Message, now: number): RoundState {
     stepShownAt: now,
     hits: 0,
     misses: 0,
+    lost: 0,
     takenBack: 0,
     stepMs: message.steps.map(() => -1),
   };
@@ -59,6 +69,10 @@ export function stepRound(state: RoundState, input: RoundInput, now: number): Ro
     state.status = 'stopped';
     state.endedAt = Math.max(now, state.lastAt);
     return [{ type: 'stopped' }];
+  }
+  if (input.type === 'lost') {
+    state.lost += 1;
+    return [{ type: 'lost' }];
   }
   // Time is measured, never counted: a stamp that is not later than the last one is ignored.
   if (!(now > state.lastAt)) return NONE.slice();

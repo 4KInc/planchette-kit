@@ -14,11 +14,15 @@
   --muted: #b9b4a6;
   --dim-text: #9a96a8;
   --lantern: #f2b84b;
-  --lantern-halo: rgba(242, 184, 75, 0.35);
+  --lantern-halo: rgba(242, 184, 75, 0.45);
   --moss: #8fae7e;
   --edge: #6f7694;
   --moon-glow: #2a3150;
   --ornament: #343a55;
+  /* The planchette (Requirement 19): the body, the window (the ground, so the letter in it is as readable as on the page) and the rim. */
+  --planchette-body: #2b2438;
+  --planchette-window: #12141f;
+  --planchette-rim: var(--moss);
   --fog: rgba(185, 190, 215, 0.07);
   /* sizes: the Profile defaults (accessibility.md); the page never shrinks below them */
   --target-size: 96px;
@@ -92,7 +96,7 @@ body {
 }
 section { margin: 0; padding: 0; }
 .spell { grid-area: spell; min-height: 0; }
-.board-area { grid-area: board; position: relative; }
+.board-area { grid-area: board; position: relative; isolation: isolate; }
 .side {
   grid-area: side;
   display: grid;
@@ -161,6 +165,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
   gap: var(--target-gap);
 }
 .cell { min-width: 0; }
+/* The tile's fill is drawn behind the planchette (z-index -1 in the board area's own stacking context), the planchette
+   behind the labels: the planchette is before the board in the page, and the buttons are positioned, so their text and
+   borders paint over it (Requirement 19 AC 3). */
+.board .target { background: transparent; }
+.board .target::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--surface); border-radius: calc(var(--pk-radius) - 2px); }
+.board .target[data-held="true"]::before { background: transparent; }
+.board.following .target { pointer-events: none; }
 .board [data-row="0"] { grid-row: 1; }
 .board [data-row="1"] { grid-row: 2; }
 .board [data-row="2"] { grid-row: 3; }
@@ -180,8 +191,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
 .word { font: 32px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.06em; }
 /* Decorative cells: not targets, not focusable, hidden from assistive technology. */
 .decor { display: flex; align-items: center; justify-content: center; border: 0; background: transparent; }
-.decor-planchette svg { width: 64px; height: 64px; }
-.decor-planchette svg path, .decor-planchette svg circle { fill: none; stroke: var(--moss); stroke-width: 1.6; }
 /* Board ornaments: a crescent and a star, original shapes, drawn faintly with no border and no text. */
 .ornament { width: min(56px, 60%); height: auto; aspect-ratio: 1; }
 .ornament path, .ornament polygon { fill: var(--ornament); stroke: none; }
@@ -199,13 +208,18 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
   border-width: 8px;
   padding: 0;
 }
-/* The planchette glyph: one element that glides to the next target's top-right corner (placed by script).
-   It never sits on the centred label. It moves only when the person has not asked for less motion. */
-.glide { position: absolute; left: 0; top: 0; width: 24px; height: 24px; z-index: 3; pointer-events: none; }
-.page[data-support="1"] .glide, .page[data-support="2"] .glide { width: 28px; height: 28px; }
-.page[data-support="1"] .glide-glyph path, .page[data-support="2"] .glide-glyph path { stroke-width: 2; }
-.glide-glyph { display: block; width: 100%; height: 100%; }
-.glide-glyph path, .glide-glyph circle { fill: var(--lantern); stroke: var(--ground); stroke-width: 1.2; }
+/* The planchette: one original SVG, drawn `--target-size` square, placed by script so its window is over the label.
+   In a Spell Round it is decoration (#glide). In a Follow Round it is the target (#spirit, a button). */
+.glide, .spirit { position: absolute; left: 0; top: 0; width: var(--target-size); height: var(--target-size); pointer-events: none; }
+.spirit { pointer-events: auto; padding: 0; min-height: 0; background: transparent; border: 0; border-radius: 12px; cursor: default; }
+.glide-art, .spirit-art { display: block; width: 100%; height: 100%; }
+.pl-body { fill: var(--planchette-body); stroke: var(--planchette-rim); stroke-width: 2.5; stroke-linejoin: round; }
+.pl-window { fill: var(--planchette-window); stroke: var(--planchette-rim); stroke-width: 2; }
+.pl-ring { fill: none; stroke: var(--planchette-rim); stroke-width: 1; }
+/* Support makes the rim thicker and lantern (shape as well as colour); a Follow planchette in its hold does the same. */
+.page[data-support="1"] .pl-body, .page[data-support="2"] .pl-body, .spirit[data-phase="hold"] .pl-body { stroke: var(--lantern); stroke-width: 4.5; }
+/* The letter in the window glows: lantern colour, heavier weight and a soft halo (not colour alone). */
+.board .target[data-under-window="true"] { color: var(--lantern); font-weight: 700; text-shadow: 0 0 12px var(--lantern-halo); }
 .page[data-support="2"] .board .target:not([data-next="true"]) { color: var(--dim-text); }
 /* Summary: one panel that fills the board's area (6 rows high), with the figures large, the Board line,
    and the two actions inside it at the bottom. The two actions are three gaps apart. */
@@ -229,9 +243,43 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
 .details p { margin: 0 0 4px; }
 .details .help { color: var(--muted); }
 .carry-text { margin: 0; color: var(--muted); }
-.summary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--target-gap) * 3); }
+.summary-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--target-gap) * 3); }
 #carry-dwell { grid-column: 1; }
-#next-round { grid-column: 2; }
+#change-round { grid-column: 2; }
+#next-round { grid-column: 3; }
+.summary-target { overflow-wrap: anywhere; }
+/* The Start view: one panel the size of the board's area. Groups are at least three gaps apart; the spare height is shared. */
+.start {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(var(--target-gap) * 3);
+  height: calc(var(--target-size) * 6 + var(--target-gap) * 5);
+  padding: 16px;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.type-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--target-gap) * 3); }
+.type-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--target-size) * 1.5); padding: 8px 16px; text-align: center; }
+.type-title { font: 36px/1.1 Georgia, 'Times New Roman', serif; }
+.type-line { font-size: 24px; }
+.type-card .tick { position: absolute; top: 10px; right: 14px; }
+.type-card[data-disabled="true"] { border-style: dashed; color: var(--muted); cursor: default; }
+.speed-block { display: flex; flex-direction: column; gap: 8px; }
+.speed-caption { margin: 0; color: var(--muted); }
+.speed-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(var(--target-gap) * 3); }
+.speed-row .target { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.start .target[aria-pressed="true"] { border-color: var(--lantern); }
+/* The tick: drawn with borders so the chosen one is told apart by shape, not colour alone. */
+.tick { display: none; }
+.start .target[aria-pressed="true"] .tick { display: inline-block; }
+.tick::before { content: ''; display: block; width: 10px; height: 20px; border: solid var(--lantern); border-width: 0 5px 5px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.start-hint { min-height: calc(24px * 1.3 * 3); }
+.start-hint p { margin: 0; color: var(--muted); }
+.begin { width: calc(var(--target-size) * 4); align-self: center; }
+#follow-status { margin: 0; max-height: 112px; overflow-y: auto; color: var(--bone); }
 /* Side column */
 .chrome-row, .suggest-row, .actions {
   display: grid;
@@ -309,9 +357,9 @@ select, input[type="number"] {
 /* Motion: only when the person has not asked for less. The glow is a change of at most 15 % in
    opacity over 4 s; the fog drifts on 40 s and 90 s cycles, at most 0.12 opacity. */
 @media (prefers-reduced-motion: no-preference) {
-  .glide { transition: transform 600ms ease-in-out; }
+  .glide { transition: transform var(--glide-ms, 900ms) ease-in-out; }
   .glide[data-snap="true"] { transition: none; }
-  .glide-glyph { animation: breathe 4s ease-in-out infinite alternate; }
+  .glide-art { animation: breathe 4s ease-in-out infinite alternate; }
   .fog-a { animation: drift 40s linear infinite alternate; }
   .fog-b { animation: drift 90s linear infinite alternate; }
   @keyframes breathe { from { opacity: 0.85; } to { opacity: 1; } }

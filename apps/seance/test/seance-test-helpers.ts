@@ -30,9 +30,17 @@ const SIDE: Record<string, [number, number]> = {
 export function expectedRect(el: HTMLElement): Rect {
   const id = el.dataset.planchetteTarget ?? '';
   if (id in SIDE) return { x: SIDE[id]![0], y: SIDE[id]![1], width: 148.7, height: 96 };
-  // The Summary's two actions sit inside its panel, at the bottom: two columns of 376 px, 48 px apart.
-  if (id === 'carry-dwell') return { x: 30, y: 646, width: 376, height: 96 };
-  if (id === 'next-round') return { x: 454, y: 646, width: 376, height: 96 };
+  // The Summary's three actions sit inside its panel, at the bottom: three columns of 234.7 px, 48 px apart.
+  if (id === 'carry-dwell') return { x: 28, y: 648, width: 234.7, height: 96 };
+  if (id === 'change-round') return { x: 310.7, y: 648, width: 234.7, height: 96 };
+  if (id === 'next-round') return { x: 593.4, y: 648, width: 234.7, height: 96 };
+  // The Start view (plausible rectangles: jsdom has no layout; the real ones are checked in a browser).
+  if (id === 'type-spell') return { x: 28, y: 120, width: 376, height: 144 };
+  if (id === 'type-follow') return { x: 452, y: 120, width: 376, height: 144 };
+  if (id === 'speed-slow') return { x: 28, y: 360, width: 234.7, height: 96 };
+  if (id === 'speed-medium') return { x: 310.7, y: 360, width: 234.7, height: 96 };
+  if (id === 'speed-fast') return { x: 593.4, y: 360, width: 234.7, height: 96 };
+  if (id === 'begin') return { x: 232, y: 650, width: 384, height: 96 };
   const row = Number(el.dataset.row ?? 0);
   const col = Number(el.dataset.col ?? 0);
   const span = Number(el.dataset.span ?? 1);
@@ -41,7 +49,7 @@ export function expectedRect(el: HTMLElement): Rect {
 /** jsdom has no layout: give every element the rectangle the real page gives it. Hidden ones get zero. */
 export function stubLayout(): void {
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement): DOMRect {
-    if (this.closest('[hidden]') !== null || this.dataset.planchetteTarget === undefined) return new DOMRect(0, 0, 0, 0);
+    if (this.closest('[hidden]') !== null || (this.dataset.planchetteTarget === undefined && this.dataset.row === undefined)) return new DOMRect(0, 0, 0, 0);
     const r = expectedRect(this);
     return new DOMRect(r.x, r.y, r.width, r.height);
   };

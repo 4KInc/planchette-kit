@@ -86,7 +86,7 @@
       "rect": {
         "x": 30,
         "y": 646,
-        "width": 382,
+        "width": 238.65625,
         "height": 96
       },
       "autoRepeat": false,
@@ -95,9 +95,20 @@
     {
       "id": "next-round",
       "rect": {
-        "x": 460,
+        "x": 603.328125,
         "y": 646,
-        "width": 382,
+        "width": 238.671875,
+        "height": 96
+      },
+      "autoRepeat": false,
+      "role": "default"
+    },
+    {
+      "id": "change-round",
+      "rect": {
+        "x": 316.65625,
+        "y": 646,
+        "width": 238.671875,
         "height": 96
       },
       "autoRepeat": false,

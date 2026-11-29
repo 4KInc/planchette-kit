@@ -137,16 +137,46 @@ describe('level 2 (dimmed letters) and the marker', () => {
     expect(marked).toContain('box-shadow');
     const strong = rule('.page[data-support="1"] .target[data-next="true"]');
     expect(strong).toContain('border-width: 8px');
-    expect(css).toMatch(/\.glide\s*\{[^}]*width:\s*24px/);
+    expect(css).toMatch(/\.page\[data-support="1"\] \.pl-body[^{]*\{[^}]*stroke-width:\s*4\.5/);
     // the border differs from an unmarked one by 2x to 4x in width, whatever the colours
     expect(4 / 2).toBeGreaterThanOrEqual(2);
     expect(ratio(c('lantern'), surface)).toBeGreaterThanOrEqual(3);
   });
-  it('the glide never leaves its target label: it is small, in the corner, and moves only without a reduced-motion request', () => {
-    expect(css).toMatch(/\.page\[data-support="1"\] \.glide[^{]*\{\s*width:\s*28px/);
+  it('the planchette moves only without a reduced-motion request, and is drawn under the labels', () => {
+    expect(css).toMatch(/\.board \.target::before\s*\{[^}]*z-index:\s*-1/);
+    expect(css).toMatch(/\.board-area\s*\{[^}]*isolation:\s*isolate/);
     const start = css.indexOf('@media (prefers-reduced-motion: no-preference)');
     expect(css.slice(start)).toMatch(/\.glide\s*\{\s*transition:\s*transform/);
     expect(css.slice(0, start)).not.toMatch(/\.glide[^{]*\{[^}]*transition/);
+  });
+});
+describe('the planchette (Requirement 19 AC 3, 4, 9)', () => {
+  const body = c('planchette-body');
+  const win = c('planchette-window');
+  it('every label stays at 4.5:1 or better on the planchette, in its window, and in the dimmed and glowing states', () => {
+    expect(ratio(c('bone'), body)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(c('bone'), win)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(c('lantern'), win)).toBeGreaterThanOrEqual(4.5); // the glowing letter in the window
+    expect(ratio(c('lantern'), body)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(c('dim-text'), body)).toBeGreaterThanOrEqual(4.5); // a level-2 label that overlaps the body
+    expect(ratio(c('dim-text'), win)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('the rim against the cell is 3:1 or better (rim and the lantern rim of level 1 and 2)', () => {
+    expect(ratio(c('moss'), surface)).toBeGreaterThanOrEqual(3);
+    expect(ratio(c('lantern'), surface)).toBeGreaterThanOrEqual(3);
+    expect(css).toMatch(/--planchette-rim:\s*var\(--moss\)/);
+  });
+  it('the glow is the lantern colour, a heavier weight and a halo, set by data-under-window', () => {
+    const glow = /\.board \.target\[data-under-window="true"\]\s*\{[^}]*\}/.exec(css)![0];
+    expect(glow).toContain('color: var(--lantern)');
+    expect(glow).toContain('font-weight: 700');
+    expect(glow).toContain('text-shadow');
+    expect(glow).not.toMatch(/transition|animation/);
+  });
+  it('has no transition outside the no-preference block (it jumps under reduced motion)', () => {
+    const start = css.indexOf('@media (prefers-reduced-motion: no-preference)');
+    expect(css.slice(0, start)).not.toMatch(/\.(glide|spirit)[^{]*\{[^}]*transition/);
+    expect(css.slice(start)).toMatch(/\.glide\s*\{\s*transition:\s*transform/);
   });
 });
 describe('the fog', () => {

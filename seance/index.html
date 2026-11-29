@@ -13,15 +13,40 @@
     <header class="visually-hidden">
       <h1 data-text="page.heading"></h1>
     </header>
-    <main class="page" data-view="play" data-support="0">
+    <main class="page" data-view="start" data-support="0">
       <section aria-labelledby="spell-title" class="spell">
         <h2 id="spell-title" class="visually-hidden" data-text="page.spellTitle"></h2>
         <p id="spelled" class="spelled" aria-hidden="true"><span id="spelled-letters" class="spelled-letters"></span><span id="spelled-callout" class="spelled-callout"></span></p>
       </section>
-      <section aria-labelledby="board-title" class="board-area" id="board-section">
+      <section aria-labelledby="start-title" class="board-area" id="start-section">
+        <h2 id="start-title" class="visually-hidden" data-text="page.startTitle"></h2>
+        <div id="start" class="start">
+          <div class="type-row">
+            <button type="button" class="target type-card" id="type-spell" data-planchette-target="type-spell" aria-pressed="false">
+              <span class="type-title" data-text="start.spellTitle"></span><span class="type-line" data-text="start.spellLine"></span><span class="tick" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="target type-card" id="type-follow" data-planchette-target="type-follow" aria-pressed="false">
+              <span class="type-title" data-text="start.followTitle"></span><span class="type-line" data-text="start.followLine"></span><span class="tick" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="speed-block" role="group" aria-labelledby="speed-caption">
+            <p id="speed-caption" class="speed-caption" data-text="start.speedCaption"></p>
+            <div class="speed-row">
+              <button type="button" class="target" id="speed-slow" data-planchette-target="speed-slow" aria-pressed="false"><span data-text="start.slow"></span><span class="tick" aria-hidden="true"></span></button>
+              <button type="button" class="target" id="speed-medium" data-planchette-target="speed-medium" aria-pressed="false"><span data-text="start.medium"></span><span class="tick" aria-hidden="true"></span></button>
+              <button type="button" class="target" id="speed-fast" data-planchette-target="speed-fast" aria-pressed="false"><span data-text="start.fast"></span><span class="tick" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div id="start-hint" class="start-hint"></div>
+          <button type="button" class="target begin" id="begin" data-planchette-target="begin" data-text="start.begin"></button>
+        </div>
+      </section>
+      <section aria-labelledby="board-title" class="board-area" id="board-section" hidden>
         <h2 id="board-title" class="visually-hidden" data-text="page.boardTitle"></h2>
-        <div id="board" class="board"></div>
+        <!-- The planchette sits before the board in the page, so the board's labels are drawn above its body (Requirement 19 AC 3). -->
         <div id="glide" class="glide" aria-hidden="true" hidden></div>
+        <button type="button" id="spirit" class="spirit" hidden></button>
+        <div id="board" class="board"></div>
       </section>
       <section aria-labelledby="summary-title" class="board-area" id="summary-section" hidden>
         <h2 id="summary-title" class="visually-hidden" data-text="page.summaryTitle"></h2>
@@ -29,7 +54,7 @@
           <div class="stats">
             <p class="stat"><span class="stat-label" data-text="summary.lettersLabel"></span><span class="stat-value" id="summary-letters"></span></p>
             <p class="stat"><span class="stat-label" data-text="summary.timeLabel"></span><span class="stat-value" id="summary-time"></span></p>
-            <p class="stat"><span class="stat-label" data-text="summary.accidentalLabel"></span><span class="stat-value" id="summary-accidental"></span></p>
+            <p class="stat"><span class="stat-label" id="summary-accidental-label" data-text="summary.accidentalLabel"></span><span class="stat-value" id="summary-accidental"></span></p>
           </div>
           <div class="details">
             <p id="summary-accidental-meaning" class="help"></p>
@@ -39,6 +64,7 @@
           <p id="summary-board" class="carry-text" role="status"></p>
           <div class="summary-actions">
             <button type="button" class="target summary-target" id="carry-dwell" data-planchette-target="carry-dwell" hidden></button>
+            <button type="button" class="target summary-target" id="change-round" data-planchette-target="change-round" data-text="summary.changeRound"></button>
             <button type="button" class="target summary-target" id="next-round" data-planchette-target="next-round"></button>
           </div>
         </div>
@@ -71,6 +97,7 @@
         <div id="status-panel">
           <div id="camera-status"></div>
           <p id="controls-message" role="status"></p>
+          <p id="follow-status" role="status" hidden></p>
         </div>
         <footer data-pk-slot="footer"></footer>
       </div>

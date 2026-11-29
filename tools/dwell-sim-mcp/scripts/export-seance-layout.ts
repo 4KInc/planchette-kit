@@ -1,22 +1,24 @@
-// Exports the layout of the built Séance as four JSON files, for the Séance preset run (Task 17).
+// Exports the layout of the built Séance as six JSON files, for the Séance preset run (Tasks 17 and 26).
 //
 // It serves the built site (the root `npm run build` output) with `vite preview` on 127.0.0.1 and opens `/seance/`
 // at 1920 x 1080 and at 1366 x 768 in a fresh browser context (so the page is in its first-run state). It reads
-// `planchetteSeance.planchette.getTargets()` for the playing view, then plays a short Round in head + dwell with
-// synthetic camera samples fed through the public `feedSamples` (no camera is ever started: `getUserMedia` is
-// refused) and reads the targets again on the Summary, where the Carry target is registered. It writes
-// `seance-layout-play-<size>.json` and `seance-layout-summary-<size>.json` next to the package's package.json.
-// Run with `npm run demo:export:seance`.
+// `planchetteSeance.planchette.getTargets()` for the Start view, begins a Spell Round in head + dwell with synthetic
+// camera samples fed through the public `feedSamples` (no camera is ever started: `getUserMedia` is refused), reads
+// the playing view, plays the Round and reads the Summary, where the Carry target is registered. It writes
+// `seance-layout-start-<size>.json`, `seance-layout-play-<size>.json` and `seance-layout-summary-<size>.json` next to
+// the package's package.json. The play files must come out byte for byte as committed; if one differs, the new text is
+// written beside it as `.NEW.json` and the script stops. Follow rounds are not exported: the simulator models still
+// targets only. Run with `npm run demo:export:seance`.
 //
 // `toSeanceLayoutJson`, `summariseSeanceTargetIds` and `seanceLayoutFileName` are pure so the test can call them
 // without a browser.
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type Page } from "@playwright/test";
 import { preview } from "vite";
 import { toLayoutJson, type ExportedRect, type LayoutJson } from "./export-demo-layout.js";
-export type SeanceView = "play" | "summary";
+export type SeanceView = "play" | "summary" | "start";
 interface PageTarget {
   id: string;
   rect: ExportedRect;
@@ -39,6 +41,10 @@ export function summariseSeanceTargetIds(ids: ReadonlyArray<string>): Record<str
     ["sound-toggle", (id) => id === "sound-toggle"],
     ["rest-area", (id) => id === "rest-area"],
     ["next-round", (id) => id === "next-round"],
+    ["change-round", (id) => id === "change-round"],
+    ["type-*", (id) => id.startsWith("type-")],
+    ["speed-*", (id) => id.startsWith("speed-")],
+    ["begin", (id) => id === "begin"],
     ["carry-dwell", (id) => id === "carry-dwell"],
   ];
   const out: Record<string, number> = {};
@@ -151,12 +157,18 @@ async function main(): Promise<void> {
       const viewport = page.viewportSize();
       if (viewport === null) throw new Error("The page has no viewport.");
       const views: Array<[SeanceView, PageTarget[]]> = [];
-      // The playing view at Support level 0: the 29 Board targets and the side column (the Suggestion slots are empty).
-      views.push(["play", await readSettledTargets(page)]);
-      // Play one Round in head + dwell with synthetic samples (default dwell 2100 ms), so the Summary offers Carry.
+      // The page opens on the Start view: the Round type, the Follow speed and Begin, with the side column.
+      views.push(["start", await readSettledTargets(page)]);
+      // Begin a Spell Round in head + dwell with synthetic samples (default dwell 2100 ms), then rest the pointer in the
+      // rest area so the arrival guard releases the GOODBYE target that Begin sat over (Requirement 4 AC 7).
       await page.locator("#mode").selectOption("head + dwell");
       let t = (await page.evaluate(() => performance.now())) + 300;
       t = await lookAt(page, "centre", 60, t);
+      t = await lookAt(page, "begin", 100, t);
+      await page.locator("#board-section").waitFor({ state: "visible", timeout: 10_000 });
+      t = await lookAt(page, "rest-area", 60, t);
+      // The playing view at Support level 0: the 29 Board targets and the side column (the Suggestion slots are empty).
+      views.push(["play", await readSettledTargets(page)]);
       for (let guard = 0; guard < 8 && !(await page.locator("#summary-section").isVisible()); guard++) {
         const next = await page.locator('[data-next="true"]').getAttribute("data-planchette-target");
         if (next === null) break;
@@ -170,11 +182,20 @@ async function main(): Promise<void> {
       for (const [view, targets] of views) {
         const layout = toSeanceLayoutJson(viewport, targets);
         const ids = layout.targets.map((tg) => tg.id);
+        if (view === "start" && !(ids.includes("begin") && ids.includes("type-follow") && ids.includes("speed-fast"))) {
+          throw new Error(`The Start layout at ${size.width}x${size.height} lacks begin, type-follow or speed-fast: ${ids.join(", ")}`);
+        }
         if (view === "summary" && !(ids.includes("carry-dwell") && ids.includes("next-round"))) {
           throw new Error(`The Summary layout at ${size.width}x${size.height} lacks carry-dwell or next-round: ${ids.join(", ")}`);
         }
         const file = path.join(pkgDir, seanceLayoutFileName(view, size));
-        writeFileSync(file, JSON.stringify(layout, null, 2) + "\n");
+        const text = JSON.stringify(layout, null, 2) + "\n";
+        // The Spell playing view must export byte for byte what is committed (Requirement 15 AC 1): any difference stops the work.
+        if (view === "play" && existsSync(file) && readFileSync(file, "utf8") !== text) {
+          writeFileSync(file.replace(/\.json$/, ".NEW.json"), text);
+          throw new Error(`The Spell play layout at ${size.width}x${size.height} differs from the committed ${path.basename(file)}; the new one is next to it as .NEW.json. Stop and report.`);
+        }
+        writeFileSync(file, text);
         console.log(`Wrote ${file} (${layout.targets.length} targets) ${JSON.stringify(summariseSeanceTargetIds(ids))}`);
       }
       await context.close();

@@ -6,7 +6,7 @@ const layouts: DemoLayout[] = SEANCE_LAYOUT_FILES.map((f) => ({
   layout: { screen: { width: 1366, height: 768 }, targets: [] },
 }));
 describe("runSeancePresets", () => {
-  it("calls the handler 24 times with the documented task, seed and Séance profile", () => {
+  it("calls the handler 36 times with the documented task, seed and Séance profile", () => {
     const calls: Array<Record<string, unknown>> = [];
     const handler: DemoHandler = (input) => {
       calls.push(input);
@@ -14,13 +14,13 @@ describe("runSeancePresets", () => {
     };
     const entries = runSeancePresets({ layouts, handler, date: "27 Nov 2026" });
     expect(entries).toHaveLength(6);
-    expect(calls).toHaveLength(24);
+    expect(calls).toHaveLength(36);
     for (const c of calls) {
       expect(c.task).toEqual({ eachTarget: 2 });
       expect(c.seed).toBe(1);
       expect(c.profile).toEqual({ dwellTime: 2100 });
     }
-    for (const preset of DEMO_PRESETS) expect(calls.filter((c) => (c.users as string[])[0] === preset)).toHaveLength(4);
+    for (const preset of DEMO_PRESETS) expect(calls.filter((c) => (c.users as string[])[0] === preset)).toHaveLength(6);
     expect(entries[0]).toContain("dwell-sim-mcp Séance run: steady.");
   });
 });
@@ -34,8 +34,8 @@ describe("the gate", () => {
       calls.push(input);
       return { structuredContent: { users: [{ accidentalPer100Intended: 1 }] } };
     });
-    expect(rows).toHaveLength(40);
-    expect(calls).toHaveLength(40);
+    expect(rows).toHaveLength(60);
+    expect(calls).toHaveLength(60);
     for (const c of calls) {
       expect(c.users).toEqual(["reads-while-pointing"]);
       expect(c.profile).toEqual({ dwellTime: 2100 });
@@ -48,7 +48,7 @@ describe("the gate", () => {
     const miss = gateVerdict(readsWhilePointingBySeed(layouts, handlerWith((s) => (s === 7 ? 10.1 : 2))));
     expect(miss.pass).toBe(false);
     expect(miss.worst).toMatchObject({ seed: 7, per100: 10.1 });
-    expect(miss.failures).toHaveLength(4);
+    expect(miss.failures).toHaveLength(6);
   });
   it("throws when the run reports no figure", () => {
     expect(() => readsWhilePointingBySeed(layouts, () => ({ structuredContent: { users: [{}] } }))).toThrow(/accidentalPer100Intended/);

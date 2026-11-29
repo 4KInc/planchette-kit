@@ -39,3 +39,22 @@ The shared chrome moved targets in the side column. The home link (`home`) is ne
 | **Worst** | **5.1** (seed 8) | **5.2** (seed 8) | **1.3** (seed 5) | **0** (seed 1) |
 **Pass.** The worst value is 5.2 (play-1366x768, seed 8), at or below 10.
 The six presets, seed 1, 2100 ms (per 100 intended; play-1920, play-1366, summary-1920, summary-1366): steady 0.7, 0.1, 0.6, 0; slow 0.3, 0.4, 0.7, 0; head-tremor 0.4, 0.1, 0.6, 0; strong-head-tremor 0.4, 0.1, 1.3, 0; small-range 7.8, 5.5, 0, 0.7; reads-while-pointing 4.1, 4.4, 0.6, 0.
+## Rerun for the planchette, the Start view and Follow rounds (29 Nov 2026)
+The simulator models still targets only. Séance's Follow rounds have a moving target and are outside this gate; the Spell rounds, the Start view and the Summary are inside it.
+What changed: Séance now opens on a Start view (Round type, Follow speed, Begin), the Summary has a third action ("Change round"), and the planchette is a new drawing under the labels. The Spell playing view did not change: its two exported layouts are byte for byte the committed files (checked by the export script before it writes anything), and its numbers below are the same as in the run above. The Start view and the Summary are new or changed layouts, so the gate covers them: six layouts now. Same settings as above: `reads-while-pointing`, task `{ eachTarget: 2 }`, 30 fps, 10 trials, dwell time 2100 ms, seeds 1 to 10.
+| Seed | play-1920x1080 | play-1366x768 | summary-1920x1080 | summary-1366x768 | start-1920x1080 | start-1366x768 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 4.1 | 4.4 | 0.6 | 0 | 5.1 | 2.5 |
+| 2 | 2.7 | 1.8 | 0.6 | 0 | 6.4 | 3.8 |
+| 3 | 4.1 | 3.7 | 0.6 | 0 | 2.1 | 1.7 |
+| 4 | 4.2 | 3 | 0 | 0.6 | 2.1 | 2.1 |
+| 5 | 2.9 | 3.8 | 0.6 | 0 | 2.5 | 0.8 |
+| 6 | 3 | 3 | 0.6 | 0 | 4.2 | 2.5 |
+| 7 | 3.1 | 2.5 | 0.6 | 0 | 8 | 3.3 |
+| 8 | 5.1 | 5.2 | 0 | 0 | 5.6 | 4.2 |
+| 9 | 4.1 | 3.4 | 0.6 | 0 | 0.9 | 0.4 |
+| 10 | 5 | 4 | 0 | 0 | 8 | 5.4 |
+| **Worst of seeds 1 to 10** | **5.1** (seed 8) | **5.2** (seed 8) | **0.6** (seed 1) | **0.6** (seed 4) | **8** (seed 7) | **5.4** (seed 10) |
+**Pass.** The worst value is 8 (start-1920x1080, seed 7), at or below 10. The Summary's worst is now 0.6 on both sizes (it was 1.3 and 0).
+The six presets, seed 1, 2100 ms (per 100 intended; play-1920, play-1366, summary-1920, summary-1366, start-1920, start-1366): steady 0.7, 0.1, 0.6, 0, 0.4, 0; slow 0.3, 0.4, 0.6, 0, 0.4, 0; head-tremor 0.4, 0.1, 0.6, 0, 0.4, 0; strong-head-tremor 0.4, 0.1, 0.6, 0, 0.4, 0; small-range 7.8, 5.5, 0, 0, 0.5, 0.5; reads-while-pointing 4.1, 4.4, 0.6, 0, 5.1, 2.5.
+The Board's gate was rerun as well (the Board's four layouts, `reads-while-pointing`, 2100 ms, seeds 1 to 10): every figure equals the one in [docs/board-gate.md](board-gate.md) ("Rerun after the shared chrome"; worst 9.2, spell-1920, seed 10). No file under `skeleton/src/` or `apps/board/` changed.

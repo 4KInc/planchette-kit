@@ -6,6 +6,7 @@ controls, then the theme, then the end-to-end and axe suite, then the dwell-simu
 tests are `apps/seance/test/<thing>.test.ts`, property tests `<thing>.props.test.ts`. Each of the
 seventeen properties in design.md is its own required sub-task, placed with the component it
 checks.
+**Amendment of 28 Nov 2026 (awaiting review): Tasks 19 to 27, about 15.75 h more, for the real planchette and Follow rounds. They are not started.**
 **Budget: about two and a half days (about 19 working hours).** After the browser check of 07cbb5b the user
 made O1 (scaling) and O6 (the gliding planchette) required and added six fixes (Task 15a, about 3.5 h). Earlier: about two days (15.25 h). The first plan was a day and a half (12.25 h). The
 user then made the shared input controls (Task 11, 3 h) and the App B replacement (Task 14, 0.5 h)
@@ -310,7 +311,7 @@ No orphaned code. Focus only on tasks that involve writing, modifying or testing
   - [x] 15a.3 The colour test asserts dimmed level-2 letters at 4.5:1 on their cell, and that the marked target differs by border width, halo and glyph.
   - [x] 15a.4 Fog as soft radial ellipses with no edge or band, static under reduced motion (CSS test; screenshots at both sizes in Task 16).
   - [x] 15a.5 Scaling at 1920x1080 (formerly O1): the Board's fit moved to `skeleton/ui` (`renderedCellSize`, `fitCellSize`, `PAGE_FIT`), the Board re-exports it with its tests unchanged, `seance-scale.ts`, Property 18; the Summary is one panel with "Another round" inside it.
-  - [x] 15a.6 The planchette glides to the next target's corner (formerly O6): one `#glide` element, transition only without a reduced-motion request, clear of the label (jsdom geometry tests here; real label boxes in Task 16).
+  - [x] 15a.6 *(Replaced by Task 21, 28 Nov 2026.)* The planchette glides to the next target's corner (formerly O6): one `#glide` element, transition only without a reduced-motion request, clear of the label (jsdom geometry tests here; real label boxes in Task 16).
 - [x] 16. End-to-end and accessibility (1.25 h)
   - [x] 16.1 Round in mouse and scan mode.
     - Write `apps/seance/test/seance-round.e2e.ts` and `seance-scan.e2e.ts` as designed ("Testing
@@ -362,6 +363,81 @@ No orphaned code. Focus only on tasks that involve writing, modifying or testing
     Do not change `product.md`, `structure.md`, `tech.md` or the `apps/game` stub: that is the open
     question in design.md (Notes, item 1) and waits for the user.
   - Journal line, including the final test counts.
+## Amendment tasks: the planchette and Follow rounds (28 Nov 2026)
+**Approved by the user on 28 Nov 2026 (with one change: Carry only after Spell Rounds). Built on 29 Nov 2026; see "Build notes" in design.md.** Estimate: about 15.75 h in all (19 to 26). Tasks 1 to 18 stay as done; Task 15a.6 (the corner glyph) is replaced by Task 21.
+Each pure-logic task writes its unit tests with it and its property test as a separate sub-task, as before. The checkpoint rules above apply at Tasks 22, 25 and 27.
+Wherever a task changes the Séance's behaviour that an existing test covers (for example a Round starting on load), the test is **updated and the change is named in the
+journal line**, not silently edited.
+- [x] 19. Engine facts and the pure Follow logic (3.5 h)
+  - [x] 19.1 `skeleton/test/dwell-moving-target.test.ts` (0.5 h): the four cases A to D of design.md, "Moving targets and the dwell engine", with the setup stated there (default
+    Profile, `dwellTime` 2100, 16 ms frames). Expected: A selects once mid-travel; B and C select a second time after 1000 ms off; D does not. **No file under `skeleton/src/` changes.** If any case
+    gives a different result from the design, stop and report: the design's reasoning depends on them.
+    _Requirements: 23.3_
+  - [x] 19.2 `follow-speed.ts` and `follow-speed.test.ts` (0.5 h): `FOLLOW_CONFIG`, `effectiveSpeed`, `glideMs`, `stepPauseMs`.
+    _Requirements: 21.4, 21.11, 22.1, 22.2_
+  - [x] 19.3 Property 19 in `follow-speed.props.test.ts`.
+    _Requirements: 22.2_
+  - [x] 19.4 `follow.ts` and `follow.test.ts` (1 h): `createFollow`, `stepFollow`, `cloneFollow`, the rules of design.md in order. Engine style: state changed in place, no clock, no DOM, `now` passed in.
+    _Requirements: 21.3 to 21.8, 21.11, 21.15_
+  - [x] 19.5 Properties 20 and 21 (`follow.props.test.ts`, `round-follow.props.test.ts`). Add `lost` and `roundType` to `round.ts` and `round-follow.test.ts`; Properties 1 to 3 must pass unchanged.
+    _Requirements: 21.1, 21.6, 21.8_
+  - [x] 19.6 Support link: `support-follow.test.ts` and Property 22 (a Lost is a `miss`; the speed passed to `go` is a function of the level at that moment). `support.ts` itself does not change.
+    _Requirements: 22.2 to 22.4_
+  - [x] 19.7 `round-type.ts` and the two preferences in `seance-storage.ts`: `readSeanceProfile` returns `seance`, `writeSeanceProfile` writes it, each field validated alone; old records still read.
+    Unit tests and Property 24. Properties 12 and 18 still pass.
+    _Requirements: 20.4, 20.5, 8.7_
+- [x] 20. Checkpoint: pure layer for the amendment (0.25 h). Follow the checkpoint rules. No DOM change yet; the app behaves as before.
+- [x] 21. The planchette and the Spell glide (2 h)
+  - [x] 21.1 `planchette-art.ts` and `seance-planchette-art.test.ts`: the path, rim, window and ring; one `<svg>`, `aria-hidden`, no image, no external reference.
+    A screenshot at 96 px and 148 px goes to `docs/screenshots/`.
+    _Requirements: 19.1, 19.2_
+  - [x] 21.2 `seance.css`: the new tokens, the three layers (fill, body, label), the glow, the Spell glide inside `prefers-reduced-motion: no-preference` only; the old corner glyph and its tests
+    are removed (the marker, levels and callout stay). Extend `seance-colours.test.ts` with the five pairs of design.md. Geometry test: at each of the 34 cells the body is inside the board panel
+    and no label is covered.
+    _Requirements: 19.3 to 19.9, 10.3, 11.5_
+  - [x] 21.3 `seance-dom.ts`: the planchette starts on the decorative cell (row 0, column 3), glides to each marked target at `medium`, `data-under-window` set from the plan's arrival time, jump under reduced motion.
+    jsdom tests for the attribute and the transition rule.
+    _Requirements: 19.4 to 19.7_
+- [x] 22. The Start view and the Round-type flow (3 h)
+  - [x] 22.1 `seance-start-dom.ts`, `seance/index.html` markup, strings in `messages.ts` (the Start view, the hint lines, the Summary's three-slot row, the Lost wording): the targets and ids of
+    Requirement 20, `aria-pressed` with the thick border and tick, the disabled Follow card with its reason, the reduced-motion line. The arrival guard on every view change.
+    `seance-start-dom.test.ts`.
+    _Requirements: 20.1 to 20.4, 20.7, 10.3, 10.4_
+  - [x] 22.2 `seance-dom.ts`: `view = 'start' | 'play' | 'summary'`; the page loads on the Start view; Begin starts a Round of the effective type; "Another round" keeps it; "Change round" goes back;
+    the two preferences load and save; the first-run hint and camera rule unchanged. Update `seance-dom.test.ts`, `seance-dom.props.test.ts` (Properties 13, 16, 17 now include the Start view), `seance-round.e2e.ts`, `seance-scan.e2e.ts`, `seance-privacy.e2e.ts` and the
+    layout export helpers so each presses Begin first.
+    _Requirements: 20.3, 20.5, 20.6, 20.8, 4.5, 8.7, 13.3_
+  - [x] 22.3 The Summary: three slots in the bottom row, "Change round" (`change-round`), the Follow figure and line. `summary.ts` and its tests. Fits at 1366 × 768 and 1920 × 1080.
+    _Requirements: 4.2, 4.5, 4.9, 4.10_
+- [x] 23. The Follow Round (3 h)
+  - [x] 23.1 The Follow board: letters drawn, not registered, not focusable, `aria-hidden`; the planchette `<button>` with the live label; the `requestAnimationFrame` loop of design.md ("Registration, per frame"):
+    `depart` unregisters and registers `spirit-<n>` as `rest-area`, `updateTarget` every travel frame, `arrive` registers it as `default`; `lost` to `stepRound` and `stepSupport`; Undo makes a hop back
+    from the current position; Stop; Cancel; the speed in force and the live-region texts; reduced-motion step moves read at each `go`; the page-hidden rule.
+    _Requirements: 21.2 to 21.14, 22.3 to 22.5_
+  - [x] 23.2 Property 23 with a fake host (`seance-follow-dom.props.test.ts`) and `seance-follow-dom.test.ts` (jsdom): ids never reused, role by phase, one board target, no letters, rectangle inside
+    the viewport and 16 px clear, `updateTarget` per travel frame.
+    _Requirements: 21.3, 21.5, 21.13_
+  - [x] 23.3 Support in Follow: the level's thicker rim and callout on the planchette; the Suggestion only in head + dwell.
+    _Requirements: 21.14, 22.4_
+- [x] 24. Checkpoint 5: Follow is playable (0.25 h). Follow the checkpoint rules, then **stop and report for a browser check** (the speeds, the glide, the planchette's look at both sizes, and how the 20 s level-2 hop feels). Wait for the user. *(On 29 Nov 2026 the user asked for Tasks 19 to 27 in one go, to commit and push, then stop: the browser check is the review of that push. Screenshots were checked at both sizes while building.)*
+- [x] 25. End-to-end and accessibility (2.5 h)
+  - [x] 25.1 `seance-follow.e2e.ts` (mouse mode, `fast`), `seance-follow-reduced.e2e.ts`, `seance-start.e2e.ts`, as listed in design.md. No real camera, no sound.
+    _Requirements: 16.7, 21, 20_
+  - [x] 25.2 Extend `seance-viewport.e2e.ts` and `seance-a11y.e2e.ts`: no scroll and all targets inside the viewport at both sizes in the Start view, a Follow Round (pause, travel, hold) and the Follow Summary; axe-core on the Start view, a Follow
+    Round at level 0 and at level 2 with the Suggestion open, the Follow Summary and a Follow Round under reduced motion; the 16 px check along one hop.
+    _Requirements: 16.7, 9, 10.9_
+- [x] 26. Layout export and the Spell gate, rerun (1 h)
+  - [x] 26.1 Update `export-seance-layout.ts` (Begin first; the Start view; six files). **Before overwriting, compare the new Spell play files with the committed ones byte for byte; they must be identical.** A difference stops the work and is reported.
+    _Requirements: 15.1_
+  - [x] 26.2 Run the six presets on the six layouts at 2100 ms (seed 1) and `reads-while-pointing` on seeds 1 to 10. Gate: at most 10 per 100 intended on every layout. **If it is missed, stop and report** with the preset, layout, seed, rate and causes and the options of design.md; do not loosen the gate, change the dwell or the layout.
+    Append to `docs/kiro-journal.md` and `docs/seance-gate.md`, which gains the sentence of Requirement 23 AC 2. Because no engine file changed, also confirm `git diff --stat -- skeleton/src` is empty and the Board's gate files are unchanged.
+    _Requirements: 15.2 to 15.6, 23.3_
+- [x] 27. Documents and final checkpoint (0.5 h)
+  - [x] 27.1 README: Séance gets two sentences (the two Round types; "The simulator models still targets only. Séance's Follow rounds have a moving target and are outside its gate; the Spell rounds are inside it."). The same sentence on the `/simulator/` page's Séance text (`site/messages.ts`), if it describes Séance's gate; if not, only README and `docs/seance-gate.md`. `THIRD_PARTY.md` does not change (no dependency, no font).
+    `scripts/check-language.ts` passes.
+    _Requirements: 23.2_
+  - [x] 27.2 Follow the checkpoint rules; journal line with the final test counts and what each updated test changed.
+
 ## Optional (beyond the two days)
 Marked `*`, outside the 15.25 h above. O1 (scaling) and O6 (the gliding planchette) were made required by the user and are done (Task 15a). **If time allows, after Task 18: O5.**
 O2 and O7 are skipped unless a property test finds a counterexample (then pinning it, O2, is required

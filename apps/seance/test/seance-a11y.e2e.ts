@@ -6,7 +6,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseMode, dwellOn, missFourByDwell, nextId, open, playToSummary, startHeadDwell, tap, target, wrongId, type Win } from './seance-e2e-helpers';
+import { chooseMode, dwellOn, missFourByDwell, nextId, open, openStart, beginHeadDwell, playToSummary, tap, target, wrongId, type Win } from './seance-e2e-helpers';
 async function axe(page: Page): Promise<void> {
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
@@ -26,8 +26,8 @@ test.describe('axe on every view', () => {
     await axe(page);
   });
   test('the playing view at level 2 with the Suggestion open (head + dwell)', async ({ page }) => {
-    await open(page);
-    let t = await startHeadDwell(page);
+    await openStart(page);
+    let t = await beginHeadDwell(page);
     t = await missFourByDwell(page, t);
     await expect(target(page, 'suggest-apply')).toBeVisible();
     await axe(page);
@@ -47,8 +47,8 @@ test.describe('axe on every view', () => {
     await axe(page);
   });
   test('the Summary with Carry offered (head + dwell)', async ({ page }) => {
-    await open(page);
-    let t = await startHeadDwell(page);
+    await openStart(page);
+    let t = await beginHeadDwell(page);
     for (let i = 0; i < 3; i++) t = await dwellOn(page, (await nextId(page))!, t);
     await expect(target(page, 'carry-dwell')).toBeVisible();
     await axe(page);
@@ -79,8 +79,9 @@ test.describe('axe on every view', () => {
   test('with motion allowed there is only the slow glow and fog (nothing faster than 3 s per cycle)', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page);
+    // Looping animations only: the planchette's glide is a CSS transition, one move that ends, not a cycle.
     const timings = await page.evaluate(() =>
-      document.getAnimations().map((a) => (a.effect?.getComputedTiming().duration as number) ?? 0),
+      document.getAnimations().filter((a) => a instanceof CSSAnimation).map((a) => (a.effect?.getComputedTiming().duration as number) ?? 0),
     );
     expect(timings.length).toBeGreaterThan(0);
     for (const d of timings) expect(d).toBeGreaterThanOrEqual(3000);

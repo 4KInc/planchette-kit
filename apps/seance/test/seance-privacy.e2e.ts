@@ -35,7 +35,11 @@ test('only same-origin requests, no policy violation, no camera, no sound, and o
   expect(keys.every((k) => k === KEY_SEANCE)).toBe(true);
   expect(keys).not.toContain(KEY_BOARD);
   const value = (await page.evaluate((k) => localStorage.getItem(k), KEY_SEANCE)) ?? '';
-  expect(value).not.toMatch(/miss|round|message|letter|spelled|support/i);
+  // The key holds the Profile and the two preferences (Round type, Follow speed) and nothing else.
+  const record = JSON.parse(value) as { version: number; profile: object; seance: Record<string, string> };
+  expect(Object.keys(record).sort()).toEqual(['profile', 'seance', 'version']);
+  expect(Object.keys(record.seance).sort()).toEqual(['followSpeed', 'roundType']);
+  expect(JSON.stringify(record.profile)).not.toMatch(/miss|round|message|letter|spelled|support/i);
   expect(await page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content'))).toBe(
     "default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'",
   );

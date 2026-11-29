@@ -23,6 +23,12 @@ npm run build   # production build in dist/
 | [`/seance/`](seance/index.html) | App B, Séance, a head-pointer practice game ([`apps/seance/`](apps/seance/)) |
 | [`/demo/`](demo/index.html) | The skeleton demo: summon a spirit ([`skeleton/demo/`](skeleton/demo/)) |
 | [`/simulator/`](simulator/index.html) | How the 2100 ms default dwell time was chosen ([`docs/board-gate.md`](docs/board-gate.md), [`docs/seance-gate.md`](docs/seance-gate.md)) |
+Séance opens on a Start view where you choose a Round type and the choice is remembered. **Spell**: point at the
+letter the spirit marks, while a planchette (an original drawing) glides to it. **Follow**: the planchette is the
+target; it moves from letter to letter at a slow, medium or fast speed, you keep the pointer on it, and it waits
+for you at each letter. Follow needs a pointer (head or mouse); under reduced motion the planchette jumps instead of
+gliding. The simulator models still targets only. Séance's Follow rounds have a moving target and are outside its gate;
+the Spell rounds, the Start view and the Summary are inside it ([`docs/seance-gate.md`](docs/seance-gate.md)).
 Every page shares one header and footer from the skeleton (`mountAppChrome` in `skeleton/src/ui/app-chrome.ts`,
 styles in `skeleton/assets/app-chrome.css`): the "Planchette Kit" home link, the page name, the camera state in
 words, the input mode and the camera button, and the not-a-medical-device line. On the Board and Séance it sits at

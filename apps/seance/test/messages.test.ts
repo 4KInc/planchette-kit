@@ -24,7 +24,12 @@ describe('messages.ts', () => {
     expect(strings.length).toBeGreaterThan(60);
   });
   it('uses no word that judges the player (Requirement 3 AC 10)', () => {
-    for (const s of strings) expect(s, s).not.toMatch(JUDGING);
+    // "Lost" is the approved name of the Follow count (Requirement 21 AC 8); it says the spirit was lost, and the
+    // line under it says the spirit waited. These two sentences are the only ones allowed to use it.
+    const lostAllowed = new Set<string>([messages.summary.lostLabel, messages.summary.lostMeaning]);
+    for (const s of strings) if (!lostAllowed.has(s)) expect(s, s).not.toMatch(JUDGING);
+    for (const s of lostAllowed) expect(s, s).not.toMatch(/\b(wrong|fail\w*|bad|lose|loser|mistake\w*|error|try harder|incorrect)\b/i);
+    expect(messages.summary.lostMeaning).toMatch(/waited for you/);
   });
   it('says what the game is not, once, in the notice', () => {
     expect(messages.notice).toMatch(/not a medical device/);

@@ -5,8 +5,8 @@ describe('seance-storage', () => {
   it('round trips a profile', () => {
     const s = new MemoryStorage();
     expect(writeSeanceProfile(s, { dwellTime: 1500, mode: 'scan' })).toBe(true);
-    expect(readSeanceProfile(s)).toEqual({ profile: { dwellTime: 1500, mode: 'scan' }, usedDefault: false });
-    expect(JSON.parse(s.data.get(KEY_SEANCE)!)).toEqual({ version: 1, profile: { dwellTime: 1500, mode: 'scan' } });
+    expect(readSeanceProfile(s)).toEqual({ profile: { dwellTime: 1500, mode: 'scan' }, usedDefault: false, seance: { roundType: 'spell', followSpeed: 'slow' } });
+    expect(JSON.parse(s.data.get(KEY_SEANCE)!)).toEqual({ version: 1, profile: { dwellTime: 1500, mode: 'scan' }, seance: { roundType: 'spell', followSpeed: 'slow' } });
   });
   it('a missing key gives the 2100 ms default; a saved 1000 stays 1000', () => {
     const none = readSeanceProfile(new MemoryStorage());
@@ -15,6 +15,19 @@ describe('seance-storage', () => {
     const s = new MemoryStorage();
     writeSeanceProfile(s, { dwellTime: 1000 });
     expect(resolveInitialProfile(readSeanceProfile(s))).toEqual({ dwellTime: 1000 });
+  });
+  it('saves and reads the Round type and the Follow speed beside the Profile', () => {
+    const s = new MemoryStorage();
+    writeSeanceProfile(s, { dwellTime: 1500 }, { roundType: 'follow', followSpeed: 'fast' });
+    expect(readSeanceProfile(s).seance).toEqual({ roundType: 'follow', followSpeed: 'fast' });
+  });
+  it('an older record without the field, or with an unknown value, reads as the defaults for that field and keeps the Profile', () => {
+    const s = new MemoryStorage();
+    s.setItem(KEY_SEANCE, JSON.stringify({ version: 1, profile: { dwellTime: 1200 } }));
+    expect(readSeanceProfile(s)).toEqual({ profile: { dwellTime: 1200 }, usedDefault: false, seance: { roundType: 'spell', followSpeed: 'slow' } });
+    s.setItem(KEY_SEANCE, JSON.stringify({ version: 1, profile: { dwellTime: 1200 }, seance: { roundType: 'dance', followSpeed: 'fast' } }));
+    expect(readSeanceProfile(s).seance).toEqual({ roundType: 'spell', followSpeed: 'fast' });
+    expect(readSeanceProfile(s).profile).toEqual({ dwellTime: 1200 });
   });
   it('a failing storage is swallowed on read and write', () => {
     expect(readSeanceProfile(throwingStorage).usedDefault).toBe(true);

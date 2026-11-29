@@ -18,6 +18,7 @@ function setup(seed: number) {
   const host = new FakeHost();
   let t = 1000;
   const dom = mountSeanceDom({ host: host.asHost(), document, storage: undefined, seed, sound: createSound(undefined), saveProfile: vi.fn(), now: () => t });
+  host.select('begin', (t += 100)); // the page opens on the Start view
   const press = (id: string): void => host.select(id, (t += 100));
   return { host, dom, press, tick: () => (t += 100) };
 }

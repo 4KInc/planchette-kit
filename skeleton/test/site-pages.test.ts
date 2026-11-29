@@ -54,12 +54,17 @@ describe('the simulator page', () => {
     // The gate column follows from the rule (at most 10 on every layout).
     for (const r of rows) expect(r[5]).toBe(r.slice(1, 5).every((v) => Number(v) <= 10) ? 'pass' : 'miss');
   });
-  it('copies the Séance worst seeds (before and after the shared chrome) from docs/seance-gate.md', () => {
-    const [before, after] = cells(doc, 'seance-seeds');
-    const worstRows = [...seanceGate.matchAll(/^\| \*\*Worst\*\* \| (.+) \|$/gm)].map((m) => m[1]!.split(' | ').map((c) => /\*\*([\d.]+)\*\*/.exec(c)![1]));
-    expect(worstRows).toHaveLength(2);
-    expect(before!.slice(1)).toEqual(worstRows[0]);
-    expect(after!.slice(1)).toEqual(worstRows[1]);
+  it('copies the Séance worst seeds (the first run, and the rerun with the Start view) from docs/seance-gate.md', () => {
+    const [before, start] = cells(doc, 'seance-seeds');
+    const worstRows = [...seanceGate.matchAll(/^\| \*\*Worst(?: of seeds 1 to 10)?\*\* \| (.+) \|$/gm)].map((m) => m[1]!.split(' | ').map((c) => /\*\*([\d.]+)\*\*/.exec(c)![1]));
+    expect(worstRows).toHaveLength(3);
+    expect(before!.slice(1, 5)).toEqual(worstRows[0]);
+    expect(worstRows[1]).toEqual(['5.1', '5.2', '1.3', '0']); // the 28 Nov rerun, in the document only (the page has no room for a third row)
+    expect(start!.slice(1)).toEqual(worstRows[2]!.slice(0, 4)); // the table shows play and Summary; the Start view's worst is in the note
+    expect(worstRows[2]!.slice(4)).toEqual(['8', '5.4']);
+    expect(doc.body.textContent).toContain('(8, 5.4)');
+    expect(seanceGate).toContain("The simulator models still targets only. Séance's Follow rounds have a moving target and are outside this gate");
+    expect(doc.body.textContent).toContain('Follow is outside the gate: the simulator models still targets only');
   });
   it('copies the compare rows and the time cost from docs/board-gate.md', () => {
     expect(boardGate).toContain('| reads-while-pointing, 1400 → 2100 ms | b did better (10 of 10) | 50.6 → 2.4 (−48.2) |');

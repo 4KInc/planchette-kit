@@ -13,6 +13,9 @@ export interface SummaryData {
   /** Round time in seconds, one decimal. */
   readonly seconds: number;
   readonly misses: number;
+  /** Follow only: times the spirit was lost. */
+  readonly lost: number;
+  readonly roundType: RoundState['roundType'];
   readonly takenBack: number;
   readonly dwellMs: number;
   readonly mode: InputMode;
@@ -30,15 +33,20 @@ export function summarise(round: RoundState, context: { readonly dwellMs: number
     steps: message.steps.length,
     seconds: Math.round(ms / 100) / 10,
     misses: round.misses,
+    lost: round.lost,
+    roundType: round.roundType,
     takenBack: round.takenBack,
     dwellMs: context.dwellMs,
     mode: context.mode,
   };
 }
-/** Requirement 5 AC 1: the Round completed, in head + dwell all the way, and the Board key is readable. */
+/**
+ * Requirement 5 AC 1: the Round completed, it was a Spell Round (the Board inherits only evidence from the
+ * gated task), in head + dwell all the way, and the Board key is readable.
+ */
 export function canOfferCarry(
   round: RoundState,
   context: { readonly mode: InputMode; readonly modeChangedDuringRound: boolean; readonly boardReadable: boolean },
 ): boolean {
-  return round.status === 'complete' && context.mode === 'head + dwell' && !context.modeChangedDuringRound && context.boardReadable;
+  return round.status === 'complete' && round.roundType === 'spell' && context.mode === 'head + dwell' && !context.modeChangedDuringRound && context.boardReadable;
 }
