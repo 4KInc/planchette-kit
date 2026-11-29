@@ -7,6 +7,7 @@
 /// <reference types="vite/client" />
 import { createPlanchette, type Planchette, type Profile } from '@planchette/skeleton';
 import { createDwellRing, createScanHighlight, mountInputControls } from '@planchette/skeleton/ui';
+import { mountSeanceChrome } from './seance-chrome.js';
 import { messages } from './messages.js';
 import { mountSeanceDom, type SeanceDom } from './seance-dom.js';
 import { mountSeanceSettings } from './seance-settings-dom.js';
@@ -47,6 +48,8 @@ export function startSeance(doc: Document = document, options: StartOptions = {}
     assetsUrl: `${import.meta.env.BASE_URL}mediapipe/`,
     ...(status === null ? {} : { trackingIndicator: status }),
   });
+  // The shared chrome (seance-chrome.ts), before the DOM layer registers the page's targets.
+  const chrome = mountSeanceChrome(doc, import.meta.env.BASE_URL, planchette);
   // First: the saved Profile, or Séance's 2100 ms dwell default when nothing was saved (Requirement 8 AC 4).
   const saved = readSeanceProfile(storage);
   planchette.setProfile(resolveInitialProfile(saved));
@@ -62,6 +65,7 @@ export function startSeance(doc: Document = document, options: StartOptions = {}
     saveProfile,
     firstRun: saved.usedDefault,
     text: messages.controls,
+    onCameraState: (on) => chrome.setCameraState(on),
   });
   const settings = mountSeanceSettings({ host: planchette, document: doc, saveProfile });
   const sound = createSound((win as unknown as { AudioContext?: AudioContextCtor }).AudioContext);

@@ -9,7 +9,7 @@
     "apps/seance"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p skeleton/tsconfig.json && tsc --noEmit -p tools/dwell-sim-mcp/tsconfig.json && tsc --noEmit -p apps/board/tsconfig.json && tsc --noEmit -p apps/seance/tsconfig.json",
+    "typecheck": "tsc --noEmit -p skeleton/tsconfig.json && tsc --noEmit -p tools/dwell-sim-mcp/tsconfig.json && tsc --noEmit -p apps/board/tsconfig.json && tsc --noEmit -p apps/seance/tsconfig.json && tsc --noEmit -p site/tsconfig.json",
     "build:sim": "npm run build --workspace=skeleton && npm run build --workspace=tools/dwell-sim-mcp",
     "sim": "node tools/dwell-sim-mcp/dist/server.js",
     "demo:export": "npm run build && npm run demo:export --workspace=tools/dwell-sim-mcp",

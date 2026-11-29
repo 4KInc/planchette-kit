@@ -3,7 +3,7 @@ import { resolve } from "path";
 import { mediapipeAssets } from "./skeleton/scripts/mediapipe-assets.ts";
 
 export default defineConfig({
-  // root is the repo root; Vite serves index.html at /, board/index.html at /board/, etc.
+  // root is the repo root; Vite serves index.html at /, demo/index.html at /demo/, board/index.html at /board/, etc.
   root: ".",
   // The head-tracking WASM and model files, served and built at <base>mediapipe/ (Task 14).
   plugins: [mediapipeAssets()],
@@ -19,9 +19,12 @@ export default defineConfig({
     outDir: "dist",
     rollupOptions: {
       input: {
+        // The landing page at /, the skeleton demo at /demo/, the two apps, and the simulator page.
         main:  resolve(import.meta.dirname, "index.html"),
+        demo: resolve(import.meta.dirname, "demo/index.html"),
         board: resolve(import.meta.dirname, "board/index.html"),
         seance: resolve(import.meta.dirname, "seance/index.html"),
+        simulator: resolve(import.meta.dirname, "simulator/index.html"),
       },
     },
   },

@@ -1,7 +1,7 @@
 /**
  * Verifies that `npm run build` produces the three HTML files at the
- * paths the spec requires: dist/index.html, dist/board/index.html,
- * dist/seance/index.html (not mirroring source directory structure).
+ * paths the spec requires: dist/index.html, dist/demo/index.html, dist/board/index.html,
+ * dist/seance/index.html, dist/simulator/index.html (not mirroring source directory structure).
  *
  * Runs Vite's build() programmatically against the real vite.config.ts,
  * outputting into a temporary directory, so the test is self-contained,
@@ -50,8 +50,14 @@ afterAll(() => {
 describe("Vite build output paths", () => {
   const out = (p: string) => existsSync(resolve(root, relOutDir, p));
 
-  it("produces index.html at the output root (skeleton demo at /)", () => {
+  it("produces index.html at the output root (the landing page at /)", () => {
     expect(out("index.html")).toBe(true);
+  });
+  it("produces demo/index.html (the skeleton demo at /demo/)", () => {
+    expect(out("demo/index.html")).toBe(true);
+  });
+  it("produces simulator/index.html (the dwell simulator page at /simulator/)", () => {
+    expect(out("simulator/index.html")).toBe(true);
   });
 
   it("produces board/index.html (App A at /board/)", () => {

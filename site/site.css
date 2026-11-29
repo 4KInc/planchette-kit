@@ -1,0 +1,131 @@
+/*
+ * The landing page (/) and the simulator page (/simulator/). A calm night palette between the Board's plain
+ * light look and Séance's churchyard: near-black blue ground, bone text, one lantern amber for focus.
+ * Every colour is a custom property; the pairs are checked at 4.5:1 for text and 3:1 for edges by
+ * skeleton/test/site-pages.test.ts. No animation. A file, not inline, because of the page's CSP.
+ */
+:root {
+  --ground: #14161f;
+  --surface: #1f2333;
+  --surface-2: #2a2f45;
+  --bone: #f1ede2;
+  --muted: #c4bfb2;
+  --edge: #8a92b5;
+  --lantern: #f2b84b;
+  --target-size: 96px;
+  --target-gap: 16px;
+  --pk-bg: var(--ground);
+  --pk-surface: var(--surface);
+  --pk-text: var(--bone);
+  --pk-muted: var(--muted);
+  --pk-edge: var(--edge);
+  --pk-focus: var(--lantern);
+}
+* { box-sizing: border-box; }
+html { background: var(--ground); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 20px/1.4 system-ui, sans-serif;
+  color: var(--bone);
+  background: var(--ground);
+  /* room for the fixed footer */
+  padding-bottom: 72px;
+}
+a { color: var(--bone); }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px solid var(--lantern); outline-offset: 3px; }
+.target, button {
+  font: inherit;
+  color: var(--bone);
+  background: var(--surface);
+  border: var(--pk-border) solid var(--edge);
+  border-radius: var(--pk-radius);
+  cursor: pointer;
+}
+/* ---- landing -------------------------------------------------------------------------------- */
+.landing main {
+  display: grid;
+  gap: var(--target-gap);
+  padding: 16px 24px;
+  max-width: 1880px;
+  margin: 0 auto;
+}
+.intro { margin: 0; font-size: 24px; line-height: 1.3; max-width: 60em; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--target-gap);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: max(var(--target-size), calc(100vh - 520px));
+  max-height: 420px;
+  padding: 20px;
+  text-decoration: none;
+  background: linear-gradient(160deg, var(--surface-2), var(--surface) 70%);
+}
+.card-icon { width: 56px; height: 56px; color: var(--lantern); margin-bottom: auto; }
+.card-title { font-size: 28px; line-height: 1.2; font-weight: bold; }
+.card-text { font-size: 20px; line-height: 1.3; color: var(--muted); }
+.landing-row {
+  display: grid;
+  grid-template-columns: 200px minmax(240px, 1fr) minmax(0, 1.4fr);
+  gap: var(--target-gap);
+  align-items: stretch;
+}
+.landing-row .cancel { min-height: var(--target-size); }
+.rest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+  border: 3px dotted var(--muted);
+  border-radius: 12px;
+  text-align: center;
+}
+.rest p { margin: 0; }
+.status { min-width: 0; align-self: center; }
+.status p { margin: 0; color: var(--bone); }
+#camera-status [data-planchette="tracking-indicator"] {
+  padding: 8px 12px;
+  border: 3px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--bone);
+}
+#camera-status [data-planchette="tracking-indicator"] p { margin: 0; }
+#camera-status button { margin: 8px 8px 0 0; padding: 4px 8px; min-height: 40px; }
+/* ---- simulator ------------------------------------------------------------------------------ */
+.simulator main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 24px;
+  align-items: start;
+  padding: 12px 24px;
+  max-width: 1880px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.simulator main .lede { grid-column: 1 / -1; margin: 0; font-size: 17px; }
+.simulator section { background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 10px 14px; min-width: 0; }
+.simulator h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.25; color: var(--bone); }
+.simulator main p { margin: 0 0 6px; }
+.simulator .note { color: var(--muted); }
+.simulator table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; }
+.simulator #board-sweep thead th { white-space: nowrap; }
+.simulator caption { text-align: left; color: var(--muted); padding-bottom: 4px; }
+.simulator th, .simulator td { padding: 2px 4px; text-align: right; border-bottom: 1px solid var(--surface-2); }
+.simulator th:first-child, .simulator td:first-child { text-align: left; }
+.simulator tr.chosen td, .simulator tr.chosen th { color: var(--lantern); font-weight: bold; }
+.simulator code { font-family: ui-monospace, monospace; font-size: 15px; overflow-wrap: anywhere; color: var(--bone); }
+.simulator .install { background: var(--ground); border: 1px solid var(--edge); border-radius: 6px; padding: 8px; margin: 0 0 8px; }
+.simulator a { color: var(--lantern); }
+.simulator .col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.simulator .limits { background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 8px 16px; }
+.simulator .limits summary { cursor: pointer; font-weight: bold; min-height: 32px; display: flex; align-items: center; }
+.simulator .limits p { margin: 8px 0 0; }

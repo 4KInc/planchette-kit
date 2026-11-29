@@ -5,11 +5,33 @@
   },
   "targets": [
     {
+      "id": "home",
+      "rect": {
+        "x": 24,
+        "y": 8,
+        "width": 151.0625,
+        "height": 96
+      },
+      "autoRepeat": false,
+      "role": "default"
+    },
+    {
+      "id": "camera-toggle",
+      "rect": {
+        "x": 1754.5625,
+        "y": 8,
+        "width": 141.4375,
+        "height": 96
+      },
+      "autoRepeat": false,
+      "role": "default"
+    },
+    {
       "id": "ghost",
       "rect": {
         "x": 43,
-        "y": 165.59375,
-        "width": 96,
+        "y": 194.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -18,9 +40,9 @@
     {
       "id": "pumpkin",
       "rect": {
-        "x": 155,
-        "y": 165.59375,
-        "width": 96,
+        "x": 187,
+        "y": 194.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -29,9 +51,9 @@
     {
       "id": "bat",
       "rect": {
-        "x": 267,
-        "y": 165.59375,
-        "width": 96,
+        "x": 331,
+        "y": 194.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -41,8 +63,8 @@
       "id": "witch",
       "rect": {
         "x": 43,
-        "y": 277.59375,
-        "width": 96,
+        "y": 306.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -51,9 +73,9 @@
     {
       "id": "skull",
       "rect": {
-        "x": 155,
-        "y": 277.59375,
-        "width": 96,
+        "x": 187,
+        "y": 306.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -62,9 +84,9 @@
     {
       "id": "spider",
       "rect": {
-        "x": 267,
-        "y": 277.59375,
-        "width": 96,
+        "x": 331,
+        "y": 306.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -74,8 +96,8 @@
       "id": "candle",
       "rect": {
         "x": 43,
-        "y": 389.59375,
-        "width": 96,
+        "y": 418.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -84,9 +106,9 @@
     {
       "id": "cauldron",
       "rect": {
-        "x": 155,
-        "y": 389.59375,
-        "width": 96,
+        "x": 187,
+        "y": 418.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -95,9 +117,9 @@
     {
       "id": "moon",
       "rect": {
-        "x": 267,
-        "y": 389.59375,
-        "width": 96,
+        "x": 331,
+        "y": 418.59375,
+        "width": 128,
         "height": 96
       },
       "autoRepeat": false,
@@ -107,8 +129,8 @@
       "id": "cancel",
       "rect": {
         "x": 43,
-        "y": 501.59375,
-        "width": 152,
+        "y": 530.59375,
+        "width": 200,
         "height": 96
       },
       "autoRepeat": false,
@@ -117,9 +139,9 @@
     {
       "id": "undo",
       "rect": {
-        "x": 211,
-        "y": 501.59375,
-        "width": 152,
+        "x": 259,
+        "y": 530.59375,
+        "width": 200,
         "height": 96
       },
       "autoRepeat": false,
@@ -128,9 +150,9 @@
     {
       "id": "rest",
       "rect": {
-        "x": 889,
-        "y": 297.59375,
-        "width": 402,
+        "x": 521,
+        "y": 326.59375,
+        "width": 647,
         "height": 140
       },
       "autoRepeat": false,

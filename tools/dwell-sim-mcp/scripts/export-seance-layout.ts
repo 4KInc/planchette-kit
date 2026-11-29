@@ -34,6 +34,7 @@ export function summariseSeanceTargetIds(ids: ReadonlyArray<string>): Record<str
     ["yes/no/goodbye", (id) => ["yes", "no", "goodbye"].includes(id)],
     ["suggest-*", (id) => id.startsWith("suggest-")],
     ["stop/undo/cancel", (id) => ["stop", "undo", "cancel"].includes(id)],
+    ["home", (id) => id === "home"],
     ["camera-toggle", (id) => id === "camera-toggle"],
     ["sound-toggle", (id) => id === "sound-toggle"],
     ["rest-area", (id) => id === "rest-area"],

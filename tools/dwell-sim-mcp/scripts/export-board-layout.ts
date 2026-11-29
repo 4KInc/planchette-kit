@@ -38,6 +38,7 @@ export function summariseTargetIds(ids: ReadonlyArray<string>): Record<string, n
     ["space/backspace (letter board)", (id) => id === "space" || id === "backspace"],
     ["prediction-slot-*", (id) => id.startsWith("prediction-slot-")],
     ["actions", (id) => ["speak", "backspace-action", "clear", "undo", "spell-toggle"].includes(id)],
+    ["home", (id) => id === "home"],
     ["camera-toggle", (id) => id === "camera-toggle"],
     ["phrases-toggle", (id) => id === "phrases-toggle"],
     ["rest-area", (id) => id === "rest-area"],

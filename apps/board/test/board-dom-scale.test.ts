@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FakeHost, stubRectWith } from './board-dom-helpers';
 import { mountBoardDom, type BoardDomApp, type BoardHost } from '../src/board-dom';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
 const SIZE = 96;
 const GAP = 16;
 
@@ -24,7 +22,7 @@ function setViewport(width: number, height: number): void {
 }
 
 function setup() {
-  document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
+  document.body.innerHTML = boardBodyHtml();
   const model = { message: '', dispatch: () => {}, undo: () => {}, subscribe: () => () => {} };
   const app = { model, speakMessage: async () => ({ spoken: true }) };
   const host = new SpyHost();

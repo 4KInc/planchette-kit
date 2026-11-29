@@ -16,6 +16,13 @@
   --target-size: 96px;
   --target-gap: 16px;
   --cell-w: calc(var(--target-size) * 4 / 3);
+  /* The shared header and footer (skeleton/assets/app-chrome.css) in the Board's palette. */
+  --pk-bg: var(--bg);
+  --pk-surface: var(--panel);
+  --pk-text: var(--text);
+  --pk-muted: var(--muted);
+  --pk-edge: var(--accent);
+  --pk-focus: var(--focus);
 }
 * { box-sizing: border-box; }
 body {
@@ -42,8 +49,10 @@ body {
  * the active grid on the left, the `.side` column on the right. A container of at most
  * `6 * --cell-w + 6 * --target-gap + 502px` (24 px padding plus the 478 px right column; 1366 px
  * at the defaults, wider as the script scales --target-size to the viewport), centred. At the defaults the left column is 80 + 16 + 656 = 752 px and the right
- * column is 96 + 208 + 96 + 48 + 112 + 112 + 5 * 16 = 752 px, so 1366 x 768 fits with no
- * scrolling.
+ * column is 96 + 48 + 96 + 208 + 136 + 88 + 5 * 16 = 752 px (chrome row, controls, strip, actions,
+ * rest area with the Status panel, notice), so 1366 x 768 fits with no scrolling. The right column's
+ * fixed rows are 48 + 136 + 88 = 272 px, the same as before the shared chrome, so the fit formula
+ * (viewport-fit.ts) is unchanged (docs/shared-chrome.md).
  */
 .page {
   display: grid;
@@ -69,10 +78,10 @@ section { margin: 0; padding: 0; }
   grid-area: side;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto calc(var(--target-size) * 2 + var(--target-gap)) var(--target-size) 48px 112px 112px;
+  grid-template-rows: var(--target-size) 48px auto calc(var(--target-size) * 2 + var(--target-gap)) 136px 88px;
   row-gap: var(--target-gap);
   /* When the left column is taller (scaled cells), the spare height stays empty under the
-     notice; the strip's `auto` row does not stretch, so no target moves between views. */
+     status panel; the strip's `auto` row does not stretch, so no target moves between views. */
   align-content: start;
   min-width: 0;
 }
@@ -108,17 +117,17 @@ section { margin: 0; padding: 0; }
   grid-auto-rows: var(--target-size);
   gap: var(--target-gap);
 }
-.camera-rest {
+/* The chrome row: the home link and the camera button (both from the shared chrome), then Phrases. */
+.chrome-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: var(--target-size);
   gap: var(--target-gap);
 }
-.controls-row { display: flex; align-items: center; gap: 12px; height: 48px; }
-.controls-row label { white-space: nowrap; }
-.controls-row select { font: inherit; min-height: 48px; min-width: 0; flex: 1 1 auto; }
-.controls-row button { flex: 0 0 auto; white-space: nowrap; }
-#status-panel { position: relative; min-width: 0; }
+/* The rest area holds the Status panel: a dotted box with no targets, its label first. */
+.rest.status-rest { flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: left; overflow: visible; gap: 2px; }
+.rest.status-rest .rest-label { text-decoration: underline; text-underline-offset: 4px; }
+#status-panel { position: relative; min-width: 0; flex: 1 1 auto; min-height: 0; }
 #camera-status { min-height: 1px; }
 #camera-status [data-planchette="tracking-indicator"] {
   padding: 8px 12px;
@@ -142,18 +151,20 @@ section { margin: 0; padding: 0; }
 }
 #camera-status [data-planchette="tracking-indicator"] p { margin: 0; }
 #camera-status button { margin: 8px 8px 0 0; padding: 4px 8px; }
-#controls-message { margin: 0; max-height: 112px; overflow-y: auto; }
+#controls-message { margin: 0; max-height: 94px; overflow-y: auto; }
 button {
   font: inherit;
   color: var(--text);
   background: var(--panel);
-  border: 3px solid var(--accent);
-  border-radius: 8px;
+  border: var(--pk-border) solid var(--accent);
+  border-radius: var(--pk-radius);
   padding: 8px 14px;
   min-height: 48px;
   cursor: pointer;
 }
 button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+/* The notice: the side column's last row. */
+.pk-column-footer p { font-size: 24px; }
 /* Targets: normal weight, 24 px, 2 px border and 2 px side padding, wrapped at spaces only. */
 .target {
   font-size: 24px;
@@ -234,6 +245,8 @@ button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
   background: transparent;
   cursor: default;
 }
+/* An empty phrase slot is drawn as nothing at all, but keeps its cell so no phrase moves. */
+.phrases-grid .phrase[data-empty="true"] { visibility: hidden; }
 .phrases-grid [data-row="0"] { grid-row: 1; }
 .phrases-grid [data-row="1"] { grid-row: 2; }
 .phrases-grid [data-row="2"] { grid-row: 3; }
@@ -260,8 +273,6 @@ button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
   overflow: hidden;
 }
 .rest p { margin: 0; font-size: 24px; line-height: 1.2; }
-footer { min-width: 0; overflow-y: auto; }
-footer p { margin: 0; line-height: 1.2; }
 /*
  * Settings dialog (design.md "Settings UI"): a modal that fits the viewport or scrolls inside
  * itself, so the page behind it never scrolls. Text stays at 24 px (inputs inherit the font).

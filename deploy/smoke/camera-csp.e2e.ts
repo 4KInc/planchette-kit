@@ -20,7 +20,7 @@ test('Start camera loads MediaPipe from this origin with no CSP violation', asyn
     document.addEventListener('securitypolicyviolation', (e) =>
       (window as unknown as { __csp: string[] }).__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
   });
-  await page.goto('/');
+  await page.goto('/demo/'); // the skeleton demo (the landing page at / has the same header button)
   await page.getByRole('button', { name: 'Start camera' }).click();
   await expect.poll(() => requests.some((u) => u.endsWith('/mediapipe/face_landmarker.task')), { timeout: 30_000 }).toBe(true);
   await page.waitForTimeout(3000);

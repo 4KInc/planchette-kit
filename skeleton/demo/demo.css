@@ -12,8 +12,16 @@
   --orange: #ff9a3c;
   --purple: #c9a2ff;
   --focus: #ffe14d;
+  --muted: #e0cfee;
   --target-size: 96px;
   --target-gap: 16px;
+  /* The shared header and footer (skeleton/assets/app-chrome.css) in the demo's palette. */
+  --pk-bg: var(--bg);
+  --pk-surface: var(--panel);
+  --pk-text: var(--text);
+  --pk-muted: var(--muted);
+  --pk-edge: var(--purple);
+  --pk-focus: var(--focus);
 }
 * { box-sizing: border-box; }
 body {
@@ -23,26 +31,23 @@ body {
   color: var(--text);
   background: var(--bg);
 }
-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 24px;
-  border-bottom: 3px solid var(--purple);
-}
-h1 { margin: 0; font-size: 32px; color: var(--orange); }
+.pk-header .pk-app-name { color: var(--orange); }
+/* Room under the page for the fixed footer. */
+body { padding-bottom: 64px; }
 h2 { margin: 0 0 12px; font-size: 24px; color: var(--purple); }
 main {
   display: flex;
   flex-wrap: wrap;
   gap: 24px;
   align-items: flex-start;
-  padding: 24px;
+  padding: 16px 24px;
+}
+/* From 1280 px the three panels sit side by side, so the page fits 1366x768 with no scrolling. */
+@media (min-width: 1280px) {
+  main { flex-wrap: nowrap; }
+  .log, .controls { flex: 1 1 0; width: auto; }
 }
 section { background: var(--panel); border: 3px solid var(--purple); border-radius: 12px; padding: 16px; }
-.camera { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 #camera-status { min-height: 1px; }
 #camera-status [data-planchette="tracking-indicator"] {
   padding: 8px 12px;
@@ -67,18 +72,22 @@ button[hidden] { display: none; }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 label { display: block; margin: 12px 0 4px; }
 textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 16px; }
+.advanced { margin-top: 12px; }
+.advanced summary { cursor: pointer; min-height: 48px; line-height: 48px; color: var(--text); }
+.advanced summary:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 .row { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
 .controls { width: 22em; max-width: 100%; }
-.controls select, .controls > button { width: 100%; margin-top: 4px; }
+.controls > button { width: 100%; margin-top: 8px; }
 .hint { margin: 0; }
-.grid { display: grid; grid-template-columns: repeat(3, var(--target-size)); gap: var(--target-gap); }
+.grid { display: grid; grid-template-columns: repeat(3, calc(var(--target-size) * 4 / 3)); gap: var(--target-gap); }
 .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--target-gap); margin-top: var(--target-gap); }
 .target {
   background: var(--bg);
   border-color: var(--orange);
-  font-size: 24px;
+  font-size: 20px;
   font-weight: bold;
-  padding: 4px;
+  padding: 4px 6px;
+  gap: 4px;
   min-height: var(--target-size);
   min-width: var(--target-size);
   display: flex;
@@ -88,7 +97,8 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 16px; }
   line-height: 1.2;
 }
 .target[data-role="cancel"], .target[data-role="undo"] { border-color: var(--purple); }
-.target .icon { font-size: 32px; }
+.target .icon { width: 36px; height: 36px; flex: 0 0 auto; color: var(--orange); }
+.target .label { white-space: nowrap; }
 .target.picked { border-style: dashed; }
 .log { width: 22em; max-width: 100%; }
 #log-list { margin: 0 0 16px; padding-left: 1.4em; min-height: 3em; }

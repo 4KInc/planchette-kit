@@ -15,3 +15,11 @@ export {
 export { createSettingsGate, type SettingsGate } from './settings-gate.js';
 export { createTargetRegistry, elementRect, roleOptionsOf, type TargetHost, type TargetRegistry } from './dom-targets.js';
 export { PAGE_FIT, fitCellSize, renderedCellSize, type Viewport } from './viewport-fit.js';
+export {
+  chromeIcon,
+  mountAppChrome,
+  type AppChrome,
+  type AppChromeOptions,
+  type AppChromeText,
+  type ChromeHost,
+} from './app-chrome.js';

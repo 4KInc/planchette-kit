@@ -35,7 +35,7 @@ describe('Séance controls wiring', () => {
     start();
     expect(host.setProfile).toHaveBeenCalledWith({ dwellTime: 2100 });
     expect([...($('mode') as HTMLSelectElement).options].map((o) => o.value)).toEqual(['head + dwell', 'head + gesture', 'scan', 'gesture scan', 'mouse']);
-    expect(toggle().textContent).toBe('Start camera');
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe('Start camera');
     expect($('calibrate').textContent).toBe('Calibrate');
   });
   it('shows the first-run hint on a fresh Profile, never starts the camera, and ends the hint on the first select', () => {
@@ -62,7 +62,7 @@ describe('Séance controls wiring', () => {
   it('starts the camera once on load only when the saved Profile says so', async () => {
     start({ startCameraOnLoad: true }, { startCameraOnLoad: true });
     expect(host.startCamera).toHaveBeenCalledTimes(1);
-    expect(toggle().textContent).toBe('Stop camera');
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe('Stop camera');
   });
   it('a rejected on-load start puts the toggle back to "Start camera"', async () => {
     host = new FakeHost();
@@ -72,15 +72,18 @@ describe('Séance controls wiring', () => {
     startSeance(document, { create: (() => host) as never, seed: 1, storage });
     await Promise.resolve();
     await Promise.resolve();
-    expect(toggle().textContent).toBe('Start camera');
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe('Start camera');
   });
   it('the toggle reads "Start camera" again after each of the three failure causes', () => {
     start();
     for (const status of ['permission-denied', 'load-failed', 'no-face-timeout']) {
       host.select('camera-toggle', performance.now() + 100);
-      expect(toggle().textContent).toBe('Stop camera');
+      expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe('Stop camera');
+      // The camera state is in words inside the button, not colour alone (shared chrome).
+      expect($('camera-state').textContent).toBe('Camera on');
       host.emit('tracking-status', { status, message: 'x' });
-      expect(toggle().textContent, status).toBe('Start camera');
+      expect(toggle().querySelector("[data-pk-camera-action]")!.textContent, status).toBe('Start camera');
+      expect($('camera-state').textContent, status).toBe('Camera off');
     }
   });
   it('a mode change is saved with the Profile', () => {

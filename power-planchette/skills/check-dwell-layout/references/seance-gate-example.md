@@ -24,3 +24,20 @@ All numbers are accidental selections per 100 intended selections, from `dwell-s
 **Pass.** The worst value is 7.1 (play-1920x1080, seed 9), at or below 10.
 ## Note: small-range
 `small-range` (head range of 3 degrees) is not part of the gate. Its worst value over seeds 1 to 10 at 2100 ms is 9.2 per 100 intended (play-1920x1080), close to the limit of 10 but under it; play-1366x768 is 6.3, the summary layouts 2.4 or less. It was not investigated. It is the same open question as the Board's `small-range` (4.4 to 6.3 in `docs/board-gate.md`).
+## Rerun after the shared chrome (28 Nov 2026)
+The shared chrome moved targets in the side column. The home link (`home`) is new, the camera toggle and Sound are in the top row, and the rest area moved into the Suggest row's third cell (docs/shared-chrome.md). The grid cell sizes did not change. The four layouts were exported again from the built site and the gate was run again at 2100 ms, with the same settings as above.
+| Seed | play-1920x1080 | play-1366x768 | summary-1920x1080 | summary-1366x768 |
+| --- | --- | --- | --- | --- |
+| 1 | 4.1 | 4.4 | 0.6 | 0 |
+| 2 | 2.7 | 1.8 | 0.7 | 0 |
+| 3 | 4.1 | 3.7 | 0 | 0 |
+| 4 | 4.2 | 3 | 0 | 0 |
+| 5 | 2.9 | 3.8 | 1.3 | 0 |
+| 6 | 3 | 3 | 0 | 0 |
+| 7 | 3.1 | 2.5 | 1.3 | 0 |
+| 8 | 5.1 | 5.2 | 0 | 0 |
+| 9 | 4.1 | 3.4 | 1.3 | 0 |
+| 10 | 5 | 4 | 0 | 0 |
+| **Worst** | **5.1** (seed 8) | **5.2** (seed 8) | **1.3** (seed 5) | **0** (seed 1) |
+**Pass.** The worst value is 5.2 (play-1366x768, seed 8), at or below 10.
+The six presets, seed 1, 2100 ms (per 100 intended; play-1920, play-1366, summary-1920, summary-1366): steady 0.7, 0.1, 0.6, 0; slow 0.3, 0.4, 0.7, 0; head-tremor 0.4, 0.1, 0.6, 0; strong-head-tremor 0.4, 0.1, 1.3, 0; small-range 7.8, 5.5, 0, 0.7; reads-while-pointing 4.1, 4.4, 0.6, 0.

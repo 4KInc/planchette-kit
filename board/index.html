@@ -5,6 +5,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Planchette</title>
+    <link rel="stylesheet" href="../skeleton/assets/app-chrome.css" />
     <link rel="stylesheet" href="../apps/board/board.css" />
   </head>
   <body>
@@ -30,6 +31,13 @@
       </section>
       <p id="phrases-page" class="visually-hidden" role="status" aria-live="polite"></p>
       <div class="side">
+        <!-- The shared chrome (skeleton app-chrome.ts, column layout) puts the "Planchette Kit" home link and the
+             camera button first in this row, then the Phrases toggle follows; the input mode and Settings go in
+             the controls slot, and the notice in the footer slot. -->
+        <div class="chrome-row" data-pk-slot="targets">
+          <button type="button" class="target" data-planchette-target="phrases-toggle" aria-pressed="false" data-text="actions.phrases"></button>
+        </div>
+        <div class="pk-controls" data-pk-slot="controls"></div>
         <div id="prediction-strip" class="prediction-strip"></div>
         <section aria-labelledby="actions-title" class="actions-section">
           <h2 id="actions-title" class="visually-hidden" data-text="page.actionsTitle"></h2>
@@ -42,28 +50,16 @@
             <button type="button" class="target" data-planchette-target="cancel" data-role="cancel" data-text="actions.cancel"></button>
           </div>
         </section>
-        <div class="camera-rest">
-          <button type="button" class="target" data-planchette-target="camera-toggle" aria-pressed="false"></button>
-          <button type="button" class="target" data-planchette-target="phrases-toggle" aria-pressed="false" data-text="actions.phrases"></button>
-          <div class="rest" id="rest-area" data-planchette-target="rest-area" data-role="rest-area" role="group" data-aria-label="page.restAreaHelp">
-            <p data-text="page.restArea"></p>
+        <!-- The rest area is also the Status panel: a box with no targets that shows the tracking indicator
+             and the hint line (docs/shared-chrome.md, trade-off 2). -->
+        <div class="rest status-rest" id="rest-area" data-planchette-target="rest-area" data-role="rest-area" role="group" data-aria-label="page.restAreaHelp">
+          <p class="rest-label" data-text="page.restArea"></p>
+          <div id="status-panel">
+            <div id="camera-status"></div>
+            <p id="controls-message" role="status"></p>
           </div>
         </div>
-        <section aria-labelledby="controls-title" class="controls">
-          <h2 id="controls-title" class="visually-hidden" data-text="page.controlsTitle"></h2>
-          <div class="controls-row">
-            <label for="mode"></label>
-            <select id="mode"></select>
-            <button type="button" id="settings-button" data-text="controls.settings"></button>
-          </div>
-        </section>
-        <div id="status-panel">
-          <div id="camera-status"></div>
-          <p id="controls-message" role="status"></p>
-        </div>
-        <footer>
-          <p id="notice" data-text="notMedicalDevice"></p>
-        </footer>
+        <footer data-pk-slot="footer"></footer>
       </div>
     </main>
     <dialog id="settings" aria-labelledby="settings-title">
@@ -80,9 +76,10 @@
       <section id="about" aria-labelledby="about-title" hidden>
         <h3 id="about-title" data-text="aboutScreen.title"></h3>
         <div id="about-body"></div>
-        <button type="button" id="about-back" data-text="settings.back"></button>
       </section>
       <div class="dialog-actions">
+        <!-- Back is in the action row, beside Close, so the About screen fits 1366x768 with no clipped heading. -->
+        <button type="button" id="about-back" data-text="settings.back" hidden></button>
         <button type="button" id="about-button" data-text="settings.about"></button>
         <button type="button" id="settings-close" data-text="settings.close"></button>
       </div>

@@ -595,3 +595,6 @@ pinned in `apps/seance/test/layout-regressions.test.ts` (optional, as the Board'
    definition line keeps the term honest.
 9. **No scaling to the viewport in the first cut.** At 1920×1080 the page stays at its 1366-wide size,
    centred (optional Task O1, which may reuse the Board's scale logic if the shared controls make that natural). The gate still exports a 1920×1080 layout, so it measures what is shown.
+
+## Shared chrome (28 Nov 2026, live-site review)
+The side column now starts with the shared chrome from the skeleton (`mountAppChrome`, column layout). The Camera row described above became the chrome row (home link, camera toggle, and this app's own toggle), and the rest area moved. The cell sizes and the fit formula did not change. The layout, the reasons and every trade-off are recorded in [docs/shared-chrome.md](../../../docs/shared-chrome.md). Where this file and that one differ about the side column, that one is current.

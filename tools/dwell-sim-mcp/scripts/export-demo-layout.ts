@@ -54,7 +54,7 @@ async function main(): Promise<void> {
   const pkgDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const repoRoot = path.resolve(pkgDir, "..", "..");
   const distDir = path.join(repoRoot, "dist");
-  if (!existsSync(path.join(distDir, "index.html"))) {
+  if (!existsSync(path.join(distDir, "demo", "index.html"))) {
     throw new Error("The demo build is missing. Run `npm run build` in the repository root first.");
   }
   const server = await preview({
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
   try {
     const address = server.httpServer.address();
     if (address === null || typeof address === "string") throw new Error("The preview server has no port.");
-    const url = `http://127.0.0.1:${address.port}/`;
+    const url = `http://127.0.0.1:${address.port}/demo/`; // the skeleton demo moved from / to /demo/
     for (const size of SIZES) {
       const page = await browser.newPage({ viewport: size });
       await page.goto(url);

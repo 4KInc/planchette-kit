@@ -20,10 +20,10 @@ describe("playwright.config", () => {
     expect(project("chromium")).toEqual({ name: "chromium", use: { ...devices["Desktop Chrome"] } });
   });
 
-  it("leaves the built project unchanged", () => {
+  it("keeps the built project on the demo and site pages (site.e2e.ts added with the landing and simulator pages)", () => {
     expect(project("built")).toEqual({
       name: "built",
-      testMatch: "**/demo.e2e.ts",
+      testMatch: ["**/demo.e2e.ts", "**/site.e2e.ts"],
       use: { ...devices["Desktop Chrome"], baseURL: BUILT_URL },
     });
   });

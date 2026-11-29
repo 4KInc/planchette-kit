@@ -392,7 +392,13 @@ export function mountBoardSettings({ host, app, document: doc, saveProfile, sync
     if (settingsMain === null || about === null) return;
     settingsMain.hidden = shown;
     about.hidden = !shown;
-    (shown ? backButton : aboutButton)?.focus();
+    // The About button does nothing on the About screen, so it is hidden there (one less row).
+    if (aboutButton !== null) aboutButton.hidden = shown;
+    if (backButton !== null) backButton.hidden = !shown;
+    // Focus without scrolling, then show the screen from its top: focusing Back (the last control)
+    // used to scroll the dialog and clip the "Settings" heading at 1366x768.
+    (shown ? backButton : aboutButton)?.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
   };
   if (aboutButton !== null) on(aboutButton, 'click', () => showAbout(true));
   if (backButton !== null) on(backButton, 'click', () => showAbout(false));

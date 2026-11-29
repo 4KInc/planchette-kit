@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Rect, TargetOptions } from '@planchette/skeleton';
 import { mountBoardDom, type BoardDomApp, type BoardHost } from '../src/board-dom';
 import { createBoardApp } from '../src/main';
 import type { StorageLike } from '../src/board-storage';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
 
 class FakeHost extends EventTarget {
   registered = new Map<string, Rect>();
@@ -41,7 +39,7 @@ const memory = (): StorageLike => {
 const slotRect = (i: number): DOMRect => new DOMRect(i * 200, 0, 100, 96);
 
 function setup() {
-  document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
+  document.body.innerHTML = boardBodyHtml();
   const proto = HTMLElement.prototype as { getBoundingClientRect: () => DOMRect };
   proto.getBoundingClientRect = function (this: HTMLElement) {
     const m = /^prediction-slot-(\d+)$/.exec(this.dataset.planchetteTarget ?? '');

@@ -10,15 +10,18 @@ inclusion: always
   specs/           one folder per spec (requirements, design, tasks)
   hooks/           agent hooks
   agents/          custom agents (layout designer, accessibility reviewer)
-/index.html        entry page for the skeleton demo (loads skeleton/demo/main.ts)
+/index.html        landing page (loads site/landing.ts): links to the four pages below
+/demo/index.html   entry page for the skeleton demo (loads skeleton/demo/main.ts)
+/simulator/index.html  static page: how the 2100 ms dwell default was chosen (loads site/simulator.ts)
+/site/             landing and simulator page scripts, styles and text (site/messages.ts)
 /board/index.html  entry page for App A (loads apps/board/src/main.ts)
 /seance/index.html entry page for App B, Séance (loads apps/seance/src/entry.ts)
 /skeleton/         the template package
   src/engine/      deterministic logic: dwell, scanning, gesture, smoothing, calibration
   src/adapters/    camera (MediaPipe head + face gesture), keyboard/switch, mouse, gamepad
-  src/ui/          optional helpers: dwell ring, scan highlight, calibration screen
+  src/ui/          optional helpers: dwell ring, scan highlight, calibration screen, shared header and footer (app-chrome.ts; styles in assets/app-chrome.css)
   src/index.ts     the public API
-  demo/main.ts     skeleton demo script (entry loaded by /index.html)
+  demo/main.ts     skeleton demo script (entry loaded by /demo/index.html)
   test/            unit and property tests
   examples/        the 15-line integration example
 /apps/board/       App A: communication board

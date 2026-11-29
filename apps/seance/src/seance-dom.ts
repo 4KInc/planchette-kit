@@ -160,6 +160,8 @@ export function mountSeanceDom(options: SeanceDomOptions): SeanceDom {
   const labelOf = (id: string): string => (id.startsWith('letter-') ? id.slice(-1).toUpperCase() : messageAt(`targets.${id}`));
   const sideEls = ['stop', 'undo', 'cancel', 'sound-toggle', 'rest-area'].map((id) => doc.querySelector<HTMLElement>(`[data-planchette-target="${id}"]`)!);
   const cameraToggle = doc.querySelector<HTMLElement>('[data-planchette-target="camera-toggle"]');
+  // The shared header's home link (app-chrome.ts acts on its select).
+  const homeLink = doc.querySelector<HTMLElement>('[data-planchette-target="home"]');
   // ---- state
   const support: SupportState = createSupport();
   let view: 'play' | 'summary' = 'play';
@@ -487,7 +489,7 @@ export function mountSeanceDom(options: SeanceDomOptions): SeanceDom {
         carry();
         break;
       default:
-        break; // camera-toggle is the shared controls'; cancel arrives as its own event
+        break; // camera-toggle and home are the shared header's; cancel arrives as its own event
     }
   };
   /** Cancel closes an open Suggestion (Requirement 3 AC 8); otherwise the skeleton has already reset the dwell. */
@@ -526,6 +528,7 @@ export function mountSeanceDom(options: SeanceDomOptions): SeanceDom {
   syncTargets();
   for (const el of sideEls) registry.register(el);
   if (cameraToggle !== null) registry.register(cameraToggle);
+  if (homeLink !== null) registry.register(homeLink);
   soundToggle.textContent = messages.actions.soundOff;
   startRound();
   return {

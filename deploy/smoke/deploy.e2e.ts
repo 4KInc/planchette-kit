@@ -1,12 +1,12 @@
 /**
- * Smoke test of the deployed static site: the three pages load from the nginx image with no
+ * Smoke test of the deployed static site: the five pages load from the nginx image with no
  * console error, no failed request and no Content-Security-Policy violation, the camera is not
  * started, and the headers and file types are the ones deploy/nginx.conf sets.
  * The camera is never opened here (no fake device flags, no permission granted).
  */
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['/', '/board/', '/seance/'];
+const PAGES = ['/', '/demo/', '/board/', '/seance/', '/simulator/'];
 
 interface Watch {
   consoleErrors: string[];

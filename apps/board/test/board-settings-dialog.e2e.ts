@@ -175,9 +175,9 @@ for (const size of SIZES) {
       await openBoard(page, size);
       const m = await page.evaluate(() => {
         const rect = (sel: string): DOMRect => document.querySelector(sel)!.getBoundingClientRect();
-        const row = document.querySelector<HTMLElement>('.controls-row')!;
+        const row = document.querySelector<HTMLElement>('.pk-controls')!;
         return {
-          label: rect('.controls-row label'),
+          label: rect('.pk-controls label'),
           select: rect('#mode'),
           button: rect('#settings-button'),
           rowScroll: row.scrollWidth,
@@ -247,3 +247,35 @@ test('six suggestions use a second strip row and still fit 1920x1080; the Settin
   expect(m.sh).toBeLessThanOrEqual(m.ih);
   expect(await gum(page)).toBe(0);
 });
+// Live-site review, 28 Nov 2026: at 1366x768 the About screen scrolled the dialog and clipped the "Settings"
+// heading (focus moved to Back, the last control). Now About opens at its top, Back sits beside Close, and
+// both headings and both buttons are inside the dialog's visible box with no scrolling.
+for (const size of SIZES) {
+  test(`${size.width}x${size.height}: About shows both headings and Back and Close with nothing clipped`, async ({ page }) => {
+    await openBoard(page, size);
+    await page.locator('#settings-button').click();
+    await page.locator('#about-button').click();
+    await expect(page.locator('#about')).toBeVisible();
+    await expect(page.locator('#about-back')).toBeFocused();
+    await expect(page.locator('#about-button')).toBeHidden();
+    const m = await page.evaluate(() => {
+      const dlg = document.getElementById('settings')!;
+      const d = dlg.getBoundingClientRect();
+      const r = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+      const inside = (b: DOMRect) => b.top >= d.top && b.bottom <= d.bottom && b.left >= d.left && b.right <= d.right;
+      return {
+        scrollTop: dlg.scrollTop,
+        fits: dlg.scrollHeight <= dlg.clientHeight,
+        inside: Object.fromEntries(['settings-title', 'about-title', 'about-back', 'settings-close'].map((id) => [id, inside(r(id))])),
+        pageScroll: document.documentElement.scrollHeight <= innerHeight,
+      };
+    });
+    expect(m.scrollTop, 'About opens at the top').toBe(0);
+    expect(m.inside).toEqual({ 'settings-title': true, 'about-title': true, 'about-back': true, 'settings-close': true });
+    expect(m.fits, 'the About screen fits without scrolling the dialog').toBe(true);
+    expect(m.pageScroll).toBe(true);
+    await page.locator('#about-back').click();
+    await expect(page.locator('#about-back')).toBeHidden();
+    await expect(page.locator('#about-button')).toBeFocused();
+  });
+}

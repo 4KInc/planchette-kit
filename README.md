@@ -11,10 +11,22 @@ therapist.
 
 ```
 npm install
-npm run dev     # the demo at /, the communication board at /board/, Séance (a head-pointer practice game) at /seance/
+npm run dev     # the landing page at /, with links to the four pages below
 npm test        # unit and property tests
 npm run build   # production build in dist/
 ```
+## Pages
+| Path | Page |
+| --- | --- |
+| [`/`](index.html) | Landing page: the four pages below, as dwell targets with a rest area |
+| [`/board/`](board/index.html) | App A, the communication board ([`apps/board/`](apps/board/)) |
+| [`/seance/`](seance/index.html) | App B, Séance, a head-pointer practice game ([`apps/seance/`](apps/seance/)) |
+| [`/demo/`](demo/index.html) | The skeleton demo: summon a spirit ([`skeleton/demo/`](skeleton/demo/)) |
+| [`/simulator/`](simulator/index.html) | How the 2100 ms default dwell time was chosen ([`docs/board-gate.md`](docs/board-gate.md), [`docs/seance-gate.md`](docs/seance-gate.md)) |
+Every page shares one header and footer from the skeleton (`mountAppChrome` in `skeleton/src/ui/app-chrome.ts`,
+styles in `skeleton/assets/app-chrome.css`): the "Planchette Kit" home link, the page name, the camera state in
+words, the input mode and the camera button, and the not-a-medical-device line. On the Board and Séance it sits at
+the top of the side column instead of across the page; [`docs/shared-chrome.md`](docs/shared-chrome.md) says why.
 
 ## Kiro power
 `power-planchette/` is a Kiro power (Agent Plugins format: `plugin.json`, `mcp.json`, `skills/`) for
@@ -99,6 +111,6 @@ docker build -f deploy/Dockerfile -t planchette-kit-local .
 docker run --rm -p 8080:8080 planchette-kit-local
 npx playwright test -c deploy/smoke/playwright.config.ts     # SMOKE_URL=https://... tests a deployed service
 ```
-The smoke tests check that `/`, `/board/` and `/seance/` load with no console error or CSP violation and
+The smoke tests check that `/`, `/demo/`, `/board/`, `/seance/` and `/simulator/` load with no console error or CSP violation and
 without starting the camera, and that "Start camera" loads the MediaPipe files under the CSP (using
 Chromium's built-in fake camera, never a real one).

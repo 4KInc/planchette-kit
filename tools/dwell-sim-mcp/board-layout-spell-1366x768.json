@@ -5,10 +5,43 @@
   },
   "targets": [
     {
+      "id": "home",
+      "rect": {
+        "x": 876,
+        "y": 8,
+        "width": 148.65625,
+        "height": 96
+      },
+      "autoRepeat": false,
+      "role": "default"
+    },
+    {
+      "id": "camera-toggle",
+      "rect": {
+        "x": 1040.65625,
+        "y": 8,
+        "width": 148.671875,
+        "height": 96
+      },
+      "autoRepeat": false,
+      "role": "default"
+    },
+    {
+      "id": "phrases-toggle",
+      "rect": {
+        "x": 1205.328125,
+        "y": 8,
+        "width": 148.671875,
+        "height": 96
+      },
+      "autoRepeat": false,
+      "role": "default"
+    },
+    {
       "id": "speak",
       "rect": {
         "x": 876,
-        "y": 120,
+        "y": 296,
         "width": 148.65625,
         "height": 96
       },
@@ -19,7 +52,7 @@
       "id": "backspace-action",
       "rect": {
         "x": 1040.65625,
-        "y": 120,
+        "y": 296,
         "width": 148.671875,
         "height": 96
       },
@@ -30,7 +63,7 @@
       "id": "clear",
       "rect": {
         "x": 1205.328125,
-        "y": 120,
+        "y": 296,
         "width": 148.671875,
         "height": 96
       },
@@ -41,7 +74,7 @@
       "id": "undo",
       "rect": {
         "x": 876,
-        "y": 232,
+        "y": 408,
         "width": 148.65625,
         "height": 96
       },
@@ -52,7 +85,7 @@
       "id": "spell-toggle",
       "rect": {
         "x": 1040.65625,
-        "y": 232,
+        "y": 408,
         "width": 148.671875,
         "height": 96
       },
@@ -63,7 +96,7 @@
       "id": "cancel",
       "rect": {
         "x": 1205.328125,
-        "y": 232,
+        "y": 408,
         "width": 148.671875,
         "height": 96
       },
@@ -71,34 +104,12 @@
       "role": "cancel"
     },
     {
-      "id": "camera-toggle",
-      "rect": {
-        "x": 876,
-        "y": 344,
-        "width": 148.65625,
-        "height": 96
-      },
-      "autoRepeat": false,
-      "role": "default"
-    },
-    {
-      "id": "phrases-toggle",
-      "rect": {
-        "x": 1040.65625,
-        "y": 344,
-        "width": 148.671875,
-        "height": 96
-      },
-      "autoRepeat": false,
-      "role": "default"
-    },
-    {
       "id": "rest-area",
       "rect": {
-        "x": 1205.328125,
-        "y": 344,
-        "width": 148.671875,
-        "height": 96
+        "x": 876,
+        "y": 520,
+        "width": 478,
+        "height": 136
       },
       "autoRepeat": false,
       "role": "rest-area"
@@ -107,7 +118,7 @@
       "id": "prediction-slot-0",
       "rect": {
         "x": 876,
-        "y": 8,
+        "y": 184,
         "width": 107.5,
         "height": 96
       },
@@ -118,7 +129,7 @@
       "id": "prediction-slot-1",
       "rect": {
         "x": 999.5,
-        "y": 8,
+        "y": 184,
         "width": 107.5,
         "height": 96
       },
@@ -129,7 +140,7 @@
       "id": "prediction-slot-2",
       "rect": {
         "x": 1123,
-        "y": 8,
+        "y": 184,
         "width": 107.5,
         "height": 96
       },
@@ -140,7 +151,7 @@
       "id": "prediction-slot-3",
       "rect": {
         "x": 1246.5,
-        "y": 8,
+        "y": 184,
         "width": 107.5,
         "height": 96
       },

@@ -3,7 +3,7 @@
  * (moved here from the Board's board-controls.ts with no change of behaviour). Every user-facing
  * string comes from the app, through the `text` option; the skeleton holds none.
  *
- * It expects these page elements: `#mode` (select), `#calibrate` (button), `#controls-message`, the
+ * It expects these page elements: `#mode` (select), optionally `#calibrate` (button), `#controls-message`, the
  * `camera-toggle` target (a button with `data-planchette-target="camera-toggle"`), and optionally
  * `#camera-status` (the tracking indicator), `#settings` (a dialog), `#settings-button` and
  * `#settings-message`. The mode select's label is `label[for="mode"]`.
@@ -66,6 +66,8 @@ export interface InputControlsOptions {
   readonly saveProfile: () => void;
   /** True when no saved Profile existed at load: shows the first-run hint. Default false. */
   readonly firstRun?: boolean;
+  /** Called whenever the camera state the controls show changes (the shared header shows it as "Camera on" or "Camera off"). */
+  readonly onCameraState?: (on: boolean) => void;
 }
 export interface InputControls {
   /** Tells the controls the camera was started (or failed to start) outside them, on load. */
@@ -78,7 +80,7 @@ function byId<T extends HTMLElement>(doc: Document, id: string): T {
   return el as T;
 }
 
-export function mountInputControls({ host, document: doc, text, saveProfile, firstRun = false }: InputControlsOptions): InputControls {
+export function mountInputControls({ host, document: doc, text, saveProfile, firstRun = false, onCameraState }: InputControlsOptions): InputControls {
   const MODES: ReadonlyArray<{ value: InputMode; label: string }> = [
     { value: 'head + dwell', label: text.modes.headDwell },
     { value: 'head + gesture', label: text.modes.headGesture },
@@ -88,7 +90,8 @@ export function mountInputControls({ host, document: doc, text, saveProfile, fir
   ];
   const STEP_TEXT: Readonly<Record<string, string>> = text.calibrationSteps;
   const modeSelect = byId<HTMLSelectElement>(doc, 'mode');
-  const calibrateButton = byId<HTMLButtonElement>(doc, 'calibrate');
+  // A page with no calibration (the landing page) has no #calibrate button.
+  const calibrateButton = doc.getElementById('calibrate') as HTMLButtonElement | null;
   // Calibrate lives in the Settings dialog (Req 13 AC 1, 6), with its own message line.
   const settingsDialog = doc.getElementById('settings') as HTMLDialogElement | null;
   const settingsButton = doc.getElementById('settings-button');
@@ -101,7 +104,7 @@ export function mountInputControls({ host, document: doc, text, saveProfile, fir
 
   const modeLabel = doc.querySelector<HTMLElement>('label[for="mode"]');
   if (modeLabel !== null) modeLabel.textContent = text.inputMode;
-  calibrateButton.textContent = text.calibrate;
+  if (calibrateButton !== null) calibrateButton.textContent = text.calibrate;
   modeSelect.replaceChildren();
   for (const m of MODES) modeSelect.add(new Option(m.label, m.value));
 
@@ -126,8 +129,11 @@ export function mountInputControls({ host, document: doc, text, saveProfile, fir
   const setCameraOn = (on: boolean): void => {
     cameraOn = on;
     if (on) firstRunActive = false;
-    toggle.textContent = on ? text.stopCamera : text.startCamera;
+    // The shared chrome's camera button keeps its state line and takes the action words in its
+    // `[data-pk-camera-action]` child; a plain button takes them as its whole text.
+    (toggle.querySelector<HTMLElement>('[data-pk-camera-action]') ?? toggle).textContent = on ? text.stopCamera : text.startCamera;
     toggle.setAttribute('aria-pressed', String(on));
+    onCameraState?.(on);
     showHint();
   };
   const toggleCamera = (): void => {
@@ -153,8 +159,9 @@ export function mountInputControls({ host, document: doc, text, saveProfile, fir
   };
   const onCalibrate = (): void => {
     if (!cameraOn) {
-      // The dialog stays open and says why in its own line.
+      // The dialog stays open and says why in its own line (a page with no dialog says it in the message line).
       if (settingsMessage !== null) settingsMessage.textContent = text.calibrateNeedsCamera;
+      else say(text.calibrateNeedsCamera);
       return;
     }
     if (settingsMessage !== null) settingsMessage.textContent = '';
@@ -192,7 +199,7 @@ export function mountInputControls({ host, document: doc, text, saveProfile, fir
   };
 
   modeSelect.addEventListener('change', onChange);
-  calibrateButton.addEventListener('click', onCalibrate);
+  calibrateButton?.addEventListener('click', onCalibrate);
   toggle.addEventListener('click', onClick);
   host.addEventListener('mode-change', onModeChange);
   host.addEventListener('calibration-step', onStep);
@@ -208,7 +215,7 @@ export function mountInputControls({ host, document: doc, text, saveProfile, fir
     setCameraOn,
     destroy() {
       modeSelect.removeEventListener('change', onChange);
-      calibrateButton.removeEventListener('click', onCalibrate);
+      calibrateButton?.removeEventListener('click', onCalibrate);
       toggle.removeEventListener('click', onClick);
       host.removeEventListener('mode-change', onModeChange);
       host.removeEventListener('calibration-step', onStep);

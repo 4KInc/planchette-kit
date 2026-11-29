@@ -15,11 +15,11 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    // The demo page and the app stubs again, from the built output: the Content-Security-Policy
-    // has to hold there too, not only under the dev server.
+    // The demo, the landing and simulator pages and the CSP of every page again, from the built output:
+    // the Content-Security-Policy has to hold there too, not only under the dev server.
     {
       name: 'built',
-      testMatch: '**/demo.e2e.ts',
+      testMatch: ['**/demo.e2e.ts', '**/site.e2e.ts'],
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${BUILT_PORT}` },
     },
     // The Board app's specs. The top-level testDir stays 'skeleton/test' (the two projects above

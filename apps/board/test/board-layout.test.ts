@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { messages } from "../src/messages";
+import { boardDocument } from './board-page';
 
 /** Pins the viewport layout structure (Req 14 AC 4-6; design.md "Viewport layout"). */
-const html = readFileSync(resolve(__dirname, "../../../board/index.html"), "utf8");
 const css = readFileSync(resolve(__dirname, "../board.css"), "utf8");
-const doc = new DOMParser().parseFromString(html, "text/html");
+const doc = boardDocument();
 
 function one(selector: string): Element {
   const el = doc.querySelector(selector);
@@ -26,18 +26,19 @@ function declarations(selector: string): string {
 }
 
 describe("board/index.html region order", () => {
-  it("lists the regions in the documented DOM order", () => {
+  it("lists the regions in the documented DOM order (docs/shared-chrome.md)", () => {
     const regions = [
       one("#message-bar"),
       one("#core-grid"),
       one("#letter-grid"),
       one("#phrases-grid"),
-      one("#prediction-strip"),
-      one(".actions"),
+      one('[data-planchette-target="home"]'),
       one('[data-planchette-target="camera-toggle"]'),
       one('[data-planchette-target="phrases-toggle"]'),
+      one(".pk-controls"),
+      one("#prediction-strip"),
+      one(".actions"),
       one("#rest-area"),
-      one(".controls-row"),
       one("#status-panel"),
       one("footer #notice"),
     ];
@@ -46,10 +47,9 @@ describe("board/index.html region order", () => {
       expect(follows, `region ${i} should follow region ${i - 1}`).toBeTruthy();
     }
   });
-
   it("puts the right-column blocks inside .side and the grids outside it", () => {
     const side = one(".side");
-    for (const sel of ["#prediction-strip", ".actions", ".camera-rest", ".controls", "#status-panel", "footer"]) {
+    for (const sel of [".chrome-row", ".pk-controls", "#prediction-strip", ".actions", "#rest-area", "#status-panel", "footer"]) {
       expect(side.contains(one(sel)), sel).toBe(true);
     }
     expect(side.contains(one("#core-grid"))).toBe(false);
@@ -57,15 +57,18 @@ describe("board/index.html region order", () => {
     expect(side.contains(one("#phrases-grid"))).toBe(false);
     expect(side.contains(one("#message-bar"))).toBe(false);
   });
-
-  it("keeps the camera toggle and rest area in one row, Status panel a sibling of Controls", () => {
-    const row = one(".camera-rest");
-    expect(row.contains(one('[data-planchette-target="camera-toggle"]'))).toBe(true);
-    expect(row.contains(one("#rest-area"))).toBe(true);
-    expect([...row.children].map((c) => (c as HTMLElement).dataset.planchetteTarget)).toEqual(["camera-toggle", "phrases-toggle", "rest-area"]);
-    expect(one("#status-panel").parentElement).toBe(one(".controls").parentElement);
+  it("puts home, the camera toggle and Phrases in the chrome row, and the Status panel inside the rest area", () => {
+    const row = one(".chrome-row");
+    expect([...row.children].map((c) => (c as HTMLElement).dataset.planchetteTarget)).toEqual(["home", "camera-toggle", "phrases-toggle"]);
+    for (const c of [...row.children]) expect(c.classList.contains("target"), (c as HTMLElement).dataset.planchetteTarget).toBe(true);
+    const rest = one("#rest-area");
+    expect(rest.getAttribute("data-role")).toBe("rest-area");
+    expect(rest.contains(one("#status-panel"))).toBe(true);
+    // The rest area carries no selectable content: no target inside it.
+    expect(rest.querySelector("[data-planchette-target]")).toBeNull();
+    // The camera state is in words, inside the camera button.
+    expect(one('[data-planchette-target="camera-toggle"] #camera-state').textContent).toBe("Camera off");
   });
-
   it("has a Phrases section (hidden) and a hidden live region for the page position", () => {
     const section = one("#phrases-grid").closest("section")!;
     expect(section.hasAttribute("hidden")).toBe(true);
@@ -90,8 +93,10 @@ describe("board/index.html region order", () => {
 
 describe("Controls row and Settings dialog", () => {
   it("holds the label, the mode selector and the Settings button, and no Calibrate", () => {
-    const row = one(".controls-row");
-    expect([...row.children].map((c) => c.tagName + (c.id ? "#" + c.id : ""))).toEqual(["LABEL", "SELECT#mode", "BUTTON#settings-button"]);
+    const row = one(".pk-controls");
+    expect([...row.children].map((c) => c.className + (c.id ? "#" + c.id : ""))).toEqual(["pk-mode", "pk-button#settings-button"]);
+    expect(row.querySelector(".pk-mode")!.firstElementChild!.tagName).toBe("LABEL");
+    expect(row.querySelector("select#mode")).not.toBeNull();
     expect(row.querySelector("label")!.getAttribute("for")).toBe("mode");
     expect(row.querySelector("#calibrate")).toBeNull();
     expect(row.querySelector("#settings-button")!.hasAttribute("data-planchette-target")).toBe(false);
@@ -111,7 +116,7 @@ describe("Controls row and Settings dialog", () => {
   it("keeps the strip at four columns and lets a second row add height only when needed", () => {
     expect(declarations(".prediction-strip")).toMatch(/grid-template-columns:\s*repeat\(4, 1fr\)/);
     expect(declarations(".prediction-strip")).toMatch(/min-height:\s*var\(--target-size\)/);
-    expect(declarations(".side")).toMatch(/grid-template-rows:\s*auto calc\(var\(--target-size\) \* 2/);
+    expect(declarations(".side")).toMatch(/grid-template-rows:\s*var\(--target-size\) 48px auto calc\(var\(--target-size\) \* 2/);
   });
   it("makes the dialog fit the viewport or scroll inside itself", () => {
     const d = declarations("#settings");
@@ -121,8 +126,8 @@ describe("Controls row and Settings dialog", () => {
 });
 
 describe("board.css Camera row and Phrases view", () => {
-  it("gives the Camera row three equal columns and no span 2", () => {
-    expect(declarations(".camera-rest")).toMatch(/grid-template-columns:\s*repeat\(3, 1fr\)/);
+  it("gives the chrome row (home, camera, Phrases) three equal columns and no span 2", () => {
+    expect(declarations(".chrome-row")).toMatch(/grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
     expect(css).not.toMatch(/span 2/);
   });
   it("sizes .phrases-grid as two columns of half the six-column grid width", () => {

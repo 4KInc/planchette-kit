@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InputMode, Planchette } from '@planchette/skeleton';
 import { mountBoardControls, type BoardControls, type ControlsHost } from '../src/board-controls';
@@ -8,9 +6,9 @@ import { KEY_SETTINGS, readSettings, writeSettings } from '../src/board-storage'
 import { startBoard } from '../src/main';
 import { messages } from '../src/messages';
 import { FakeHost as DomFakeHost, installDialogStub } from './board-dom-helpers';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
-const bodyHtml = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script[\s\S]*?<\/script>/g, '');
+const bodyHtml = boardBodyHtml();
 
 /** A fake Planchette: spies for the camera and calibration, and a way to emit events. */
 class FakeHost extends EventTarget {
@@ -97,13 +95,13 @@ describe('mountBoardControls', () => {
     host.emitMode('head + gesture');
     host.emitMode('mouse');
     expect(host.startCamera).not.toHaveBeenCalled();
-    expect(toggle().textContent).toBe(messages.controls.startCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.startCamera);
   });
 
   it('starts the camera once when the toggle is selected while off, and reads "Stop camera"', () => {
     host.emitSelect('camera-toggle');
     expect(host.startCamera).toHaveBeenCalledTimes(1);
-    expect(toggle().textContent).toBe(messages.controls.stopCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.stopCamera);
   });
 
   it('ignores a select for another target', () => {
@@ -115,21 +113,21 @@ describe('mountBoardControls', () => {
     host.emitSelect('camera-toggle');
     host.emitSelect('camera-toggle');
     expect(host.stopCamera).toHaveBeenCalledTimes(1);
-    expect(toggle().textContent).toBe(messages.controls.startCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.startCamera);
     expect($<HTMLElement>('controls-message').textContent).toBe(messages.controls.cameraStopped);
   });
 
   it.each(['denied', 'load-failed', 'no-face-timeout'])('resets the toggle on tracking failure %s', (status) => {
     host.emitSelect('camera-toggle');
-    expect(toggle().textContent).toBe(messages.controls.stopCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.stopCamera);
     host.emit('tracking-status', { status });
-    expect(toggle().textContent).toBe(messages.controls.startCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.startCamera);
     expect(toggle().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('shows "Stop camera" when tracking reports found', () => {
     host.emit('tracking-status', { status: 'found' });
-    expect(toggle().textContent).toBe(messages.controls.stopCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.stopCamera);
   });
 
   it('resets the toggle when startCamera rejects', async () => {
@@ -137,7 +135,7 @@ describe('mountBoardControls', () => {
     host.emitSelect('camera-toggle');
     await Promise.resolve();
     await Promise.resolve();
-    expect(toggle().textContent).toBe(messages.controls.startCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.startCamera);
   });
 
   it('Calibrate with the camera off keeps the dialog open and says why in the dialog line', () => {
@@ -273,7 +271,7 @@ describe('startBoard camera start on load', () => {
     const fake = makeFake();
     startBoard(document, () => fake);
     expect(fake.startCamera).toHaveBeenCalledTimes(1);
-    expect(toggle().textContent).toBe(messages.controls.stopCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.stopCamera);
   });
 
   it('resets the toggle when the on-load start is rejected', async () => {
@@ -284,7 +282,7 @@ describe('startBoard camera start on load', () => {
     startBoard(document, () => fake);
     await Promise.resolve();
     await Promise.resolve();
-    expect(toggle().textContent).toBe(messages.controls.startCamera);
+    expect(toggle().querySelector("[data-pk-camera-action]")!.textContent).toBe(messages.controls.startCamera);
   });
 });
 

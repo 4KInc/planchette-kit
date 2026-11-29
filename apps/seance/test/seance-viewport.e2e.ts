@@ -15,8 +15,9 @@ interface Box {
 const REGIONS = [
   ['spelled line', '#spelled'],
   ['action row', '.actions'],
-  ['camera row', '.camera-rest'],
-  ['Controls row', '.controls-row'],
+  ['chrome row (home, camera toggle, Sound)', '.chrome-row'],
+  ['Controls row', '.pk-controls'],
+  ['Suggest row with the rest area', '#suggest-row'],
   ['Status panel', '#status-panel'],
   ['rest area', '#rest-area'],
   ['notice', '#notice'],
@@ -67,10 +68,10 @@ async function checkFits(page: Page, size: (typeof SIZES)[number], expectedTarge
 }
 for (const size of SIZES) {
   test.describe(`${size.width}x${size.height}`, () => {
-    test('the playing view: 35 targets, cell size and positions as designed, no scroll', async ({ page }) => {
+    test('the playing view: 36 targets (the home link is one), cell size and positions as designed, no scroll', async ({ page }) => {
       await open(page, size);
       await chooseMode(page, 'mouse');
-      await checkFits(page, size, 35);
+      await checkFits(page, size, 36);
       const rects = new Map((await targets(page)).map((t) => [t.id, t.rect]));
       const cellW = (8 * size.cell + 5 * 16 - 6 * 16) / 7; // (grid width - 6 gaps) / 7
       expect(rects.get('letter-a')!.width).toBeCloseTo(cellW, 0);
@@ -99,7 +100,7 @@ for (const size of SIZES) {
       await open(page, size);
       await chooseMode(page, 'mouse');
       await playToSummary(page);
-      await checkFits(page, size, 7);
+      await checkFits(page, size, 8);
       const panel = (await page.locator('#summary').boundingBox())!;
       expect(panel.height).toBeCloseTo(6 * size.cell + 5 * 16, 0);
       const next = (await target(page, 'next-round').boundingBox())!;
@@ -122,20 +123,20 @@ for (const size of SIZES) {
       await tap(page, (await nextId(page))!);
       await tap(page, 'stop');
       await expect(page.locator('#summary-section')).toBeVisible();
-      await checkFits(page, size, 7);
+      await checkFits(page, size, 8);
     });
-    test('head + dwell: the Suggestion open (37 targets) and the Summary with Carry (8) fit, and the actions are three gaps apart', async ({ page }) => {
+    test('head + dwell: the Suggestion open (38 targets) and the Summary with Carry (9) fit, and the actions are three gaps apart', async ({ page }) => {
       await open(page, size);
       let t = await startHeadDwell(page);
       t = await missFourByDwell(page, t);
       await expect(target(page, 'suggest-apply')).toBeVisible();
-      await checkFits(page, size, 37);
-      // the Suggestion uses the reserved slots: the side column kept its rows
+      await checkFits(page, size, 38);
+      // the Suggestion uses the reserved slots: the side column kept its rows (chrome row, controls, Suggest row, actions)
       const stop = (await target(page, 'stop').boundingBox())!;
-      expect(stop.y).toBeCloseTo(8 + size.cell + 16, 0);
+      expect(stop.y).toBeCloseTo(8 + size.cell + 16 + 48 + 16 + size.cell + 16, 0);
       for (let i = 0; i < 3; i++) t = await dwellOn(page, (await nextId(page))!, t);
       await expect(target(page, 'carry-dwell')).toBeVisible();
-      await checkFits(page, size, 8);
+      await checkFits(page, size, 9);
       const carry = (await target(page, 'carry-dwell').boundingBox())!;
       const next = (await target(page, 'next-round').boundingBox())!;
       expect(next.x - (carry.x + carry.width), 'the two actions are three gaps apart').toBeGreaterThanOrEqual(3 * 16 - 0.5);

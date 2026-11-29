@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planchette Kit: dwell simulator</title>
+    <link rel="stylesheet" href="../skeleton/assets/app-chrome.css" />
+    <link rel="stylesheet" href="../site/site.css" />
+  </head>
+  <!-- A static page: the numbers are copied from docs/board-gate.md and docs/seance-gate.md, and
+       skeleton/test/site-pages.test.ts fails if a number here is not in those files. The page's text
+       lives here, in one place. The shared header and footer are added by site/simulator.ts. -->
+  <body class="simulator">
+    <main>
+      <p class="lede">
+        The Board and Séance select a target after the pointer stays on it for <strong>2100 ms</strong>, chosen with the
+        head-pointing simulator <code>dwell-sim-mcp</code>. Its users are models built from published group averages, not
+        real people. Numbers are accidental selections per 100 intended.
+      </p>
+      <div class="col">
+        <section aria-labelledby="rule-title">
+          <h2 id="rule-title">Board gate: the rule and the sweep</h2>
+          <p>
+            The rule: <code>reads-while-pointing</code> (a reader who stops on a target, then moves on slowly) makes at most
+            10 per 100 on all four Board layouts, worst of seeds 1 to 10. The default is the smallest tested time that passes.
+          </p>
+          <table id="board-sweep">
+            <caption>reads-while-pointing, seed 1</caption>
+            <thead><tr><th scope="col">Dwell (ms)</th><th scope="col">core-1920</th><th scope="col">core-1366</th><th scope="col">spell-1920</th><th scope="col">spell-1366</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1000</th><td>81.2</td><td>78.2</td><td>81.6</td><td>76.8</td></tr>
+              <tr><th scope="row">1400</th><td>52.1</td><td>50.6</td><td>58.6</td><td>57.6</td></tr>
+              <tr><th scope="row">1600</th><td>33.5</td><td>32.6</td><td>41.0</td><td>39.9</td></tr>
+              <tr><th scope="row">1800</th><td>16.7</td><td>16.4</td><td>23.4</td><td>19.4</td></tr>
+              <tr><th scope="row">1900</th><td>10.9</td><td>9.6</td><td>15.2</td><td>11.5</td></tr>
+              <tr><th scope="row">2000</th><td>5.8</td><td>4.1</td><td>9.8</td><td>6.3</td></tr>
+              <tr><th scope="row">2200</th><td>1.7</td><td>1.2</td><td>4.1</td><td>2.3</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <details class="limits">
+          <summary>What the numbers are not</summary>
+          <p>The simulated users are models, not people. They do not cover every user or every habit. Test with the people who will use the app, and with their therapist.</p>
+          <p class="note">small-range (a head range of 3 degrees) stays under 10 but was not investigated. Sources and models: <code>tools/dwell-sim-mcp/METHODOLOGY.md</code>.</p>
+        </details>
+      </div>
+      <div class="col">
+        <section aria-labelledby="seeds-title">
+          <h2 id="seeds-title">Board gate: worst of seeds 1 to 10</h2>
+          <table id="board-seeds">
+            <caption>One seed can pass by luck, so the worst seed decides.</caption>
+            <thead><tr><th scope="col">Dwell</th><th scope="col">core-1920</th><th scope="col">core-1366</th><th scope="col">spell-1920</th><th scope="col">spell-1366</th><th scope="col">Gate</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">2000</th><td>10.6</td><td>8.2</td><td>12.7</td><td>9.5</td><td>miss</td></tr>
+              <tr class="chosen"><th scope="row">2100</th><td>7.9</td><td>4.9</td><td>8.3</td><td>6.1</td><td>pass</td></tr>
+              <tr><th scope="row">2200</th><td>5.4</td><td>4.0</td><td>5.9</td><td>4.3</td><td>pass</td></tr>
+              <tr><th scope="row">2100*</th><td>8.3</td><td>5.1</td><td>9.2</td><td>5</td><td>pass</td></tr>
+            </tbody>
+          </table>
+          <p class="note">* The rerun of 28 Nov 2026, after the shared header moved the side-column targets.</p>
+        </section>
+        <section aria-labelledby="compare-title">
+          <h2 id="compare-title">The cost: 1400 ms against 2100 ms</h2>
+          <table id="compare">
+            <caption><code>compare</code> on core-1366, seed 1, 10 trials</caption>
+            <thead><tr><th scope="col">User</th><th scope="col">Accidental</th><th scope="col">Time added</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">reads-while-pointing</th><td>50.6 → 2.4</td><td>+700 ms</td></tr>
+              <tr><th scope="row">slow</th><td>0.1 → 0.1</td><td>+700 ms</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Time added is per selection. steady's median time to select goes from 2533 to 3233 ms. Not a test of statistical significance.</p>
+        </section>
+      </div>
+      <div class="col">
+        <section aria-labelledby="seance-title">
+          <h2 id="seance-title">Séance gate at 2100 ms</h2>
+          <table id="seance-seeds">
+            <caption>Same rule, playing view and Summary, worst of seeds 1 to 10</caption>
+            <thead><tr><th scope="col">Run</th><th scope="col">play-1920</th><th scope="col">play-1366</th><th scope="col">sum-1920</th><th scope="col">sum-1366</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">27 Nov</th><td>7.1</td><td>5.2</td><td>0.8</td><td>0</td></tr>
+              <tr class="chosen"><th scope="row">28 Nov*</th><td>5.1</td><td>5.2</td><td>1.3</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <p class="note">Both runs pass (at most 10). "sum" is the Summary. * The rerun after the shared header.</p>
+        </section>
+        <section aria-labelledby="power-title">
+          <h2 id="power-title">Run it on your own layout</h2>
+          <p>The Kiro power <code>planchette</code> bundles the simulator. In Kiro IDE: Powers panel, Add Custom Power, Import power from a repository URL:</p>
+          <p class="install"><code>https://github.com/4KInc/planchette-kit/tree/main/power-planchette</code></p>
+          <p>Then ask Kiro to check your layout for accidental selections. Needs Node.js 20 or later.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="../site/simulator.ts"></script>
+  </body>
+</html>

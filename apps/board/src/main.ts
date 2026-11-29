@@ -7,6 +7,7 @@
 /// <reference types="vite/client" />
 import { createPlanchette, type Planchette, type Profile } from '@planchette/skeleton';
 import { createDwellRing, createScanHighlight } from '@planchette/skeleton/ui';
+import { mountBoardChrome } from './board-chrome.js';
 import { mountBoardControls } from './board-controls.js';
 import { mountBoardDom, type BoardDom } from './board-dom.js';
 import { mountBoardSettings } from './board-settings-dom.js';
@@ -196,6 +197,8 @@ export function startBoard(
       return speak(text, { voice, rate: speechRate }, win.speechSynthesis);
     },
   });
+  // The shared chrome (board-chrome.ts), before the DOM layer registers every `data-planchette-target`.
+  const chrome = mountBoardChrome(doc, import.meta.env.BASE_URL, planchette);
   // First: the saved or imported Profile, or the Board's 2100 ms dwell default (Req 11 AC 5, 6).
   planchette.setProfile(app.initialProfile);
   // Remember the mode and the dwell default. board-controls.ts calls this on a mode change
@@ -206,7 +209,13 @@ export function startBoard(
   createScanHighlight(planchette);
   // Mounted before the DOM layer so the toggle has its label (and size) when it is registered.
   // The Profile is saved here, on a mode change and when calibration ends (Task 18.1).
-  const controls = mountBoardControls({ host: planchette, document: doc, saveProfile: saveCurrentProfile, firstRun: app.firstRun });
+  const controls = mountBoardControls({
+    host: planchette,
+    document: doc,
+    saveProfile: saveCurrentProfile,
+    firstRun: app.firstRun,
+    onCameraState: (on) => chrome.setCameraState(on),
+  });
   // The Settings dialog's contents. Saved Board-only settings go through the app; Profile changes
   // are applied with `setProfile` / `importProfile`, then saved and the targets re-measured.
   mountBoardSettings({

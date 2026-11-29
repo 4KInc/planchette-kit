@@ -1,5 +1,5 @@
 /**
- * Task 17 — the demo page (and the two app stubs) in a real browser, under the dev server
+ * Task 17 — the demo page (/demo/), and the CSP on every page, in a real browser, under the dev server
  * and again from the production build (the `built` project in playwright.config.ts).
  *
  * Synthetic samples only: no real or fake camera. `navigator.mediaDevices.getUserMedia` is
@@ -13,7 +13,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['/', '/board/', '/seance/'] as const;
+const PAGES = ['/', '/demo/', '/board/', '/seance/', '/simulator/'] as const;
+/** The skeleton demo moved from / to /demo/ (the landing page is at /). */
+const DEMO = '/demo/';
 
 interface Watch {
   requests: string[];
@@ -123,7 +125,7 @@ test.describe('Content-Security-Policy', () => {
   }
 
   test('the guard works: a script from a CDN is blocked and reported', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     await page.evaluate(() => {
       const s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/left-pad@1.3.0/index.js';
@@ -135,9 +137,11 @@ test.describe('Content-Security-Policy', () => {
 
 test.describe('the demo page', () => {
   test('loads with no console problems, and nothing leaves localhost', async ({ page }) => {
-    const watch = await open(page, '/');
+    const watch = await open(page, DEMO);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator('[data-planchette-target]')).toHaveCount(9 + 2 + 1); // grid, cancel and undo, rest area
+    // grid, cancel and undo, rest area, and the shared header's home link and camera toggle
+    await expect(page.locator('[data-planchette-target]')).toHaveCount(9 + 2 + 1 + 2);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skeleton demo: summon a spirit');
     expect(watch.consoleProblems).toEqual([]);
     expect(watch.pageErrors).toEqual([]);
     expect(await violations(page)).toEqual([]);
@@ -150,7 +154,7 @@ test.describe('the demo page', () => {
   });
 
   test('the camera is not started on load; only the button starts it', async ({ page }) => {
-    const watch = await open(page, '/');
+    const watch = await open(page, DEMO);
     expect(await page.evaluate(() => (window as unknown as Win).__gum)).toBe(0);
     expect(watch.requests.filter((u) => u.includes('/mediapipe/'))).toEqual([]);
     await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
@@ -167,7 +171,7 @@ test.describe('the demo page', () => {
   });
 
   test('a dwell select works on the grid (head + dwell, synthetic samples)', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     let t = await lookAt(page, 'centre', 60, 0); // the start-up centre step
     t = await lookAt(page, 'bat', 15, t);
     await expect(page.locator('svg[data-planchette="dwell-ring"]')).toBeVisible();
@@ -178,7 +182,7 @@ test.describe('the demo page', () => {
   });
 
   test('undo and cancel targets work by dwell', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     let t = await lookAt(page, 'centre', 60, 0);
     t = await lookAt(page, 'moon', 45, t);
     await expect(page.locator('#log-list li')).toHaveText(['Moon']);
@@ -191,7 +195,7 @@ test.describe('the demo page', () => {
   });
 
   test('a scan select works on the grid with the keyboard only, without the camera', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     // The listener and the interval first, then the mode: scanning starts with the mode
     // change, and the first highlight (row 1) must not be missed. A long interval, so the
     // poll below (up to half a second late) still sees row 1 before it moves on.
@@ -220,7 +224,7 @@ test.describe('the demo page', () => {
   });
 
   test('mouse mode selects with a real quick click (down and up inside one frame), without the camera', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     await page.locator('#mode').selectOption('mouse');
     // page.mouse.click sends pointerdown and pointerup back to back, like a trackpad tap.
     const box = (await page.locator('[data-planchette-target="witch"]').boundingBox())!;
@@ -230,8 +234,10 @@ test.describe('the demo page', () => {
     await expect(page.locator('#log-list li')).toHaveText(['Witch']);
   });
 
-  test('profile export and import round-trip through the box', async ({ page }) => {
-    await open(page, '/');
+  test('profile export and import round-trip through the box behind "Advanced"', async ({ page }) => {
+    await open(page, DEMO);
+    await expect(page.locator('#profile-json')).toBeHidden();
+    await page.getByText('Advanced', { exact: true }).click();
     await page.getByRole('button', { name: 'Export profile' }).click();
     const json = JSON.parse(await page.locator('#profile-json').inputValue());
     expect(json.mode).toBe('head + dwell');
@@ -244,13 +250,13 @@ test.describe('the demo page', () => {
   });
 
   test('the calibration button asks for the camera first', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     await page.getByRole('button', { name: 'Calibrate' }).click();
-    await expect(page.locator('#message')).toContainText('press Start camera');
+    await expect(page.locator('#controls-message')).toContainText('press Start camera');
   });
 
   test('axe finds nothing: at rest, with the dwell ring and with the scan highlight', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     const axe = async () => {
       const r = await new AxeBuilder({ page }).analyze();
       expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
@@ -293,7 +299,7 @@ function over(top: number[], bottom: number[]): number[] {
 
 test.describe('Halloween colours meet WCAG AA', () => {
   test('text 4.5:1, target outlines and focus ring 3:1, against the dark background', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     const found = await page.evaluate(() => {
       const bgOf = (el: Element): string => {
         for (let e: Element | null = el; e !== null; e = e.parentElement) {
@@ -319,7 +325,7 @@ test.describe('Halloween colours meet WCAG AA', () => {
   });
 
   test('text on a scan-highlighted target (yellow tint over the target) stays above 4.5:1', async ({ page }) => {
-    await open(page, '/');
+    await open(page, DEMO);
     await page.locator('#mode').selectOption('scan');
     await demo(page, 'setProfile', { scanInterval: 500 });
     // Item highlight: select the first row so single items are highlighted (any frame has some highlight).

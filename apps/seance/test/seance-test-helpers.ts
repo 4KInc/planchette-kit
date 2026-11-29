@@ -3,18 +3,28 @@ import { resolve } from 'node:path';
 import type { InputMode, Rect, TargetOptions } from '@planchette/skeleton';
 import { vi } from 'vitest';
 import type { SeanceHost } from '../src/seance-dom';
+import { mountSeanceChrome } from '../src/seance-chrome';
 const html = readFileSync(resolve(import.meta.dirname, '../../../seance/index.html'), 'utf8');
-export const bodyHtml = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script[\s\S]*?<\/script>/g, '');
+/** seance/index.html's body as main.ts leaves it before the DOM layer runs: scripts removed, the shared chrome mounted. */
+function pageBody(): string {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script').forEach((s) => s.remove());
+  mountSeanceChrome(d, '/');
+  return d.body.innerHTML;
+}
+export const bodyHtml = pageBody();
 const CELL_W = (848 - 6 * 16) / 7;
+// The side column at 1366x768 (docs/shared-chrome.md): chrome row, controls, Suggest row with the rest area, actions.
 const SIDE: Record<string, [number, number]> = {
-  'suggest-apply': [876, 8],
-  'suggest-dismiss': [1041, 8],
-  stop: [876, 120],
-  undo: [1041, 120],
-  cancel: [1205, 120],
-  'camera-toggle': [876, 232],
-  'sound-toggle': [1041, 232],
-  'rest-area': [1205, 232],
+  home: [876, 8],
+  'camera-toggle': [1041, 8],
+  'sound-toggle': [1205, 8],
+  'suggest-apply': [876, 184],
+  'suggest-dismiss': [1041, 184],
+  'rest-area': [1205, 184],
+  stop: [876, 296],
+  undo: [1041, 296],
+  cancel: [1205, 296],
 };
 /** The rectangle the real page gives each target at 1366x768 with the default sizes (checked in a browser). */
 export function expectedRect(el: HTMLElement): Rect {

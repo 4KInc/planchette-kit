@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeHost } from './board-dom-helpers';
 import { mountBoardDom, type BoardDomApp, type BoardHost } from '../src/board-dom';
 import { createBoardApp } from '../src/main';
 import { createQuickPhrasesStore } from '../src/quick-phrases';
 import type { StorageLike } from '../src/board-storage';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
 
 const memory = (): StorageLike => {
   const m = new Map<string, string>();
@@ -29,7 +27,7 @@ class SpyHost extends FakeHost {
 }
 
 function setup(phraseTexts?: string[]) {
-  document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
+  document.body.innerHTML = boardBodyHtml();
   const storage = memory();
   const quickPhrases = createQuickPhrasesStore({ storage });
   if (phraseTexts !== undefined) {

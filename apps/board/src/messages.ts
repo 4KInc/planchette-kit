@@ -8,6 +8,12 @@ export const messages = {
   /** Shown on the About screen (Req 12). */
   notMedicalDevice:
     'The board is not a medical device and not a replacement for an AAC system assessed by a speech-language therapist.',
+  /** The shared header and footer (skeleton/src/ui/app-chrome.ts). */
+  chrome: {
+    homeLabel: 'Planchette Kit',
+    cameraOff: 'Camera off',
+    cameraOn: 'Camera on',
+  },
   /** Page text. board-dom.ts fills every `[data-text="<key>"]` element from `page`. */
   page: {
     title: 'Planchette — Communication Board',

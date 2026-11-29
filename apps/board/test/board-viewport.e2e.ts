@@ -26,17 +26,19 @@ const SIZES = [
 
 /** Prediction slots registered with the default 4 slots (a slot with no word is not a target). */
 const SLOTS = 4;
-/** Core view: 36 grid targets + speak, backspace, clear, undo, spell, cancel, camera toggle, Phrases toggle, rest area + filled slots. */
-const CORE_TARGETS = 36 + 9 + SLOTS;
-/** Spell mode: 28 letter-board targets + the same 9 + slots (filled while the Partial word is empty). */
-const SPELL_TARGETS = 28 + 9 + SLOTS;
+/** Side-column targets: home, camera toggle, Phrases toggle (the chrome row), the six actions and the rest area. */
+const SIDE_TARGETS = 10;
+/** Core view: 36 grid targets + the side column's 10 + filled slots. */
+const CORE_TARGETS = 36 + SIDE_TARGETS + SLOTS;
+/** Spell mode: 28 letter-board targets + the same 10 + slots (filled while the Partial word is empty). */
+const SPELL_TARGETS = 28 + SIDE_TARGETS + SLOTS;
 
 const REGIONS = [
   ['Message bar', '#message-bar'],
   ['prediction strip', '#prediction-strip'],
   ['action row', '.actions'],
-  ['camera toggle and rest area', '.camera-rest'],
-  ['Controls row', '.controls-row'],
+  ['chrome row (home, camera toggle, Phrases)', '.chrome-row'],
+  ['Controls row', '.pk-controls'],
   ['Status panel', '#status-panel'],
   ['rest area', '#rest-area'],
   ['notice', '#notice'],
@@ -86,7 +88,7 @@ async function checkFits(page: Page, activeGrid: string, expectedTargets: number
   expect(targets.length, 'registered targets').toBe(expectedTargets);
   const ids = targets.map((t) => t.id);
   for (let i = 0; i < SLOTS; i++) expect(ids, `target prediction-slot-${i}`).toContain(`prediction-slot-${i}`);
-  for (const id of ['speak', 'backspace-action', 'clear', 'undo', 'spell-toggle', 'cancel', 'camera-toggle', 'phrases-toggle', 'rest-area']) {
+  for (const id of ['home', 'speak', 'backspace-action', 'clear', 'undo', 'spell-toggle', 'cancel', 'camera-toggle', 'phrases-toggle', 'rest-area']) {
     expect(ids, `target ${id}`).toContain(id);
   }
   for (const t of targets) {
@@ -131,7 +133,7 @@ interface Scale {
   g: number;
   /** A Phrases cell spans three of the six Core columns: 3 * (4s/3) + 2g. */
   phraseW: number;
-  /** Message-bar-independent figure: the Camera row's three targets share `.camera-rest`'s width. */
+  /** Message-bar-independent figure: the chrome row's three targets share `.chrome-row`'s width. */
   cameraW: number;
 }
 async function readScale(page: Page): Promise<Scale> {
@@ -140,7 +142,7 @@ async function readScale(page: Page): Promise<Scale> {
     return {
       s: parseFloat(cs.getPropertyValue('--target-size')),
       g: parseFloat(cs.getPropertyValue('--target-gap')),
-      row: document.querySelector('.camera-rest')!.getBoundingClientRect().width,
+      row: document.querySelector('.chrome-row')!.getBoundingClientRect().width,
     };
   });
   return { h: v.s, g: v.g, phraseW: (4 * v.s) / 3 * 3 + 2 * v.g, cameraW: (v.row - 2 * v.g) / 3 };
@@ -217,33 +219,43 @@ async function loadPhrases(page: Page, count: number): Promise<string[]> {
   return texts;
 }
 
-/** The Camera row: three equal targets, s high, with --target-gap gaps; the rest area is one unclipped line "Rest area". */
+/**
+ * The chrome row (docs/shared-chrome.md): home, the camera toggle and Phrases, three equal targets, s high,
+ * --target-gap apart; the camera toggle says its state in words. The rest area is the Status panel's box:
+ * the side column's full width, at least the Profile's target size high, its "Rest area" label on one unclipped line, no target in it.
+ */
 async function checkCameraRow(page: Page, sc: Scale): Promise<void> {
   const rects = [];
-  for (const id of ['camera-toggle', 'phrases-toggle', 'rest-area']) {
+  for (const id of ['home', 'camera-toggle', 'phrases-toggle']) {
     const b = (await page.locator(`[data-planchette-target="${id}"]`).boundingBox())!;
     expect(near(b.width, sc.cameraW), `${id} width ${b.width} vs ${sc.cameraW}`).toBe(true);
     expect(near(b.height, sc.h), `${id} height ${b.height}`).toBe(true);
     rects.push(b);
   }
-  expect(near(rects[1]!.x - (rects[0]!.x + rects[0]!.width), sc.g), 'gap camera/phrases').toBe(true);
-  expect(near(rects[2]!.x - (rects[1]!.x + rects[1]!.width), sc.g), 'gap phrases/rest').toBe(true);
+  expect(near(rects[1]!.x - (rects[0]!.x + rects[0]!.width), sc.g), 'gap home/camera').toBe(true);
+  expect(near(rects[2]!.x - (rects[1]!.x + rects[1]!.width), sc.g), 'gap camera/phrases').toBe(true);
+  await expect(page.locator('[data-planchette-target="camera-toggle"] #camera-state')).toHaveText('Camera off');
   const rest = page.locator('#rest-area');
   await expect(rest).toBeVisible();
-  await expect(rest).toHaveText('Rest area');
+  await expect(rest.locator('.rest-label')).toHaveText('Rest area');
   await expect(rest).toHaveAttribute('aria-label', 'Rest area. Nothing here is selected.');
+  expect(await rest.locator('[data-planchette-target]').count(), 'no target inside the rest area').toBe(0);
+  const box = (await rest.boundingBox())!;
+  // Req 14 AC 8: at least the Profile's target size (96 at the defaults) in both directions. Its height is a
+  // fixed 136 px row, so at 1920x1080 (s = 139) it is not a scaled cell.
+  expect(box.height, 'rest area at least the Profile target size high').toBeGreaterThanOrEqual(96);
+  expect(box.width, 'rest area at least 148 px wide').toBeGreaterThanOrEqual(148);
   const p = await page.evaluate(() => {
-    const el = document.querySelector<HTMLElement>('#rest-area p')!;
+    const el = document.querySelector<HTMLElement>('#rest-area .rest-label')!;
     const r = el.getBoundingClientRect();
-    const box = document.getElementById('rest-area')!.getBoundingClientRect();
+    const b = document.getElementById('rest-area')!.getBoundingClientRect();
     const lh = parseFloat(getComputedStyle(el).lineHeight);
-    return { h: r.height, lh, scrollW: el.scrollWidth, clientW: el.clientWidth, inside: r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom };
+    return { h: r.height, lh, scrollW: el.scrollWidth, clientW: el.clientWidth, inside: r.left >= b.left && r.right <= b.right && r.top >= b.top && r.bottom <= b.bottom };
   });
-  expect(p.h, 'rest area text is one line').toBeLessThanOrEqual(p.lh * 1.5);
+  expect(p.h, 'rest area label is one line').toBeLessThanOrEqual(p.lh * 1.5);
   expect(p.scrollW).toBeLessThanOrEqual(p.clientW);
-  expect(p.inside, 'rest area text inside its box').toBe(true);
+  expect(p.inside, 'rest area label inside its box').toBe(true);
 }
-
 /**
  * Phrase cells: each is (4s+2g) x s and shows the full phrase as text content. A long phrase is clamped, so
  * scrollHeight > clientHeight is expected; instead assert that nothing is drawn outside the cell: the cell
@@ -319,13 +331,26 @@ for (const size of SIZES) {
       await expect(page.locator('#core-grid')).toBeHidden();
       const starters = await page.evaluate(() => (window as unknown as Hook).planchetteBoard.quickPhrases.phrases.map((p) => p.text));
       expect(starters.length).toBe(6);
-      // 6 phrases, no Previous, no Next: 9 actions + 4 slots + 6 phrases.
-      await checkFits(page, '#phrases-grid', 9 + SLOTS + 6);
+      // 6 phrases, no Previous, no Next: the side column's 10 + 4 slots + 6 phrases.
+      await checkFits(page, '#phrases-grid', SIDE_TARGETS + SLOTS + 6);
       const ts = await targetsOf(page);
       expect(phraseIds(ts).length).toBe(6);
       expect(ts.map((t) => t.id)).not.toContain('phrases-next');
       expect(ts.map((t) => t.id)).not.toContain('phrases-prev');
       await checkPhraseCells(page, starters, sc);
+      // Live-site review: the four empty phrase slots on this page draw nothing but keep their cells.
+      const empty = await page.evaluate(() =>
+        Array.from(document.querySelectorAll<HTMLElement>('#phrases-grid .phrase[data-empty="true"]')).map((e) => {
+          const r = e.getBoundingClientRect();
+          return { visibility: getComputedStyle(e).visibility, w: r.width, h: r.height, hidden: e.getAttribute('aria-hidden') };
+        }),
+      );
+      expect(empty.length, 'empty phrase slots on page 1').toBe(4);
+      for (const e of empty) {
+        expect(e.visibility).toBe('hidden');
+        expect(near(e.w, sc.phraseW) && near(e.h, sc.h), `empty slot keeps its cell ${JSON.stringify(e)}`).toBe(true);
+        expect(e.hidden).toBe('true');
+      }
       await checkEqualWidths(page, '#phrases-grid .phrase, #phrases-grid [data-row="5"]', { ...sc, h: (3 * sc.phraseW) / 4 });
       await checkTargetsMatchDom(page);
       await checkCoverage(page, size);
@@ -358,7 +383,7 @@ for (const size of SIZES) {
       for (let p = 0; p < 3; p++) {
         const expectedTexts = texts.slice(p * 10, p * 10 + pageSizes[p]!);
         const extra = (p > 0 ? 1 : 0) + (p < 2 ? 1 : 0); // Previous and Next
-        await checkFits(page, '#phrases-grid', 9 + SLOTS + pageSizes[p]! + extra);
+        await checkFits(page, '#phrases-grid', SIDE_TARGETS + SLOTS + pageSizes[p]! + extra);
         const ts = await targetsOf(page);
         const ids = ts.map((t) => t.id);
         expect(phraseIds(ts).length, `phrase targets on page ${p}`).toBe(pageSizes[p]);

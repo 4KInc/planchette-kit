@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { boardDocument } from './board-page';
 
 /**
  * Task 27.1: text 4.5:1, UI parts 3:1, text at least 24 px, no motion in board.css (Req 9 AC 1-7, 10).
@@ -10,7 +11,6 @@ import { beforeAll, describe, expect, it } from "vitest";
  * the cascade and inheritance are then jsdom's. :focus-visible, the viewport and the elements the
  * app builds at run time are checked in board-colours.e2e.ts.
  */
-const html = readFileSync(resolve(__dirname, "../../../board/index.html"), "utf8");
 const rawCss = readFileSync(resolve(__dirname, "../board.css"), "utf8");
 
 const vars = new Map<string, string>();
@@ -50,7 +50,7 @@ const isClear = (c: string) => c === "" || c === "transparent" || /rgba\(.*,\s*0
 let doc: Document;
 let win: Window & typeof globalThis;
 beforeAll(() => {
-  document.documentElement.innerHTML = new DOMParser().parseFromString(html, "text/html").documentElement.innerHTML;
+  document.documentElement.innerHTML = boardDocument().documentElement.innerHTML;
   document.querySelectorAll("link[rel=stylesheet], script").forEach((n) => n.remove());
   const style = document.createElement("style");
   style.textContent = css;

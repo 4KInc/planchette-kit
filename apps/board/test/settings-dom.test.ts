@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Planchette, Profile } from '@planchette/skeleton';
 import { mountBoardControls, type ControlsHost } from '../src/board-controls';
@@ -11,9 +9,9 @@ import { CORE_VOCABULARY } from '../src/core-vocabulary';
 import { createBoardApp, type BoardApp } from '../src/main';
 import { messages } from '../src/messages';
 import { FakeHost as DomFakeHost, installDialogStub } from './board-dom-helpers';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
-const bodyHtml = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script[\s\S]*?<\/script>/g, '');
+const bodyHtml = boardBodyHtml();
 
 const memory = (): StorageLike => {
   const m = new Map<string, string>();

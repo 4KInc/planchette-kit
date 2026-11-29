@@ -106,7 +106,7 @@ describe("deploy/nginx.conf", () => {
   });
   it("repeats every directive of the pages' own <meta> CSP", () => {
     const csp = cspOf(conf);
-    for (const page of ["index.html", "board/index.html", "seance/index.html"]) {
+    for (const page of ["index.html", "demo/index.html", "board/index.html", "seance/index.html", "simulator/index.html"]) {
       const meta = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(read(page))?.[1] ?? "";
       expect(meta).not.toBe("");
       for (const directive of meta.split(";").map((d) => d.trim())) expect(csp).toContain(directive);

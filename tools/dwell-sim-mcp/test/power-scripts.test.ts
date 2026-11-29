@@ -9,7 +9,11 @@ import { powerDir, repoRoot } from "./power-helpers.js";
 
 const run = promisify(execFile);
 const sweep = `${powerDir}/skills/check-dwell-layout/scripts/sweep.mjs`;
-const core1366 = `${repoRoot}/tools/dwell-sim-mcp/board-layout-core-1366x768.json`;
+// The Board's core-1366 layout as it was when docs/board-gate.md's first tables were recorded (27 Nov 2026),
+// before the shared chrome moved the side column. Those tables are reproduced from this copy.
+const core1366 = `${repoRoot}/tools/dwell-sim-mcp/test/fixtures/board-layout-core-1366x768-before-chrome.json`;
+// The current layout, exported after the shared chrome (docs/board-gate.md, "Rerun after the shared chrome").
+const core1366Now = `${repoRoot}/tools/dwell-sim-mcp/board-layout-core-1366x768.json`;
 const boardGate = readFileSync(`${repoRoot}/docs/board-gate.md`, "utf8");
 
 async function sweepRun(args: string[], cwd: string): Promise<{ stdout: string; code: number }> {
@@ -34,6 +38,14 @@ describe("sweep.mjs reproduces the numbers recorded in docs/board-gate.md, throu
     expect(code).toBe(0);
   }, 120_000);
 
+  it("seeds 1 to 10 at 2100 ms on the current core-1366: the rerun's seeds, worst 5.1, PASS", async () => {
+    const { stdout, code } = await sweepRun(["--layout", core1366Now, "--dwell", "2100", "--presets", "reads-while-pointing"], elsewhere);
+    const recorded = "2.1, 3.1, 4.1, 4, 4.9, 3.3, 5.1, 2.3, 3.6, 4.1";
+    expect(boardGate.includes(`| core-1366 | ${recorded} | 5.1 (seed 7) |`), "the rerun is in docs/board-gate.md").toBe(true);
+    expect(stdout.includes(`| ${recorded} | 5.1 |`), stdout).toBe(true);
+    expect(stdout).toContain("**PASS: at 2100 ms");
+    expect(code).toBe(0);
+  }, 120_000);
   it("seed 1, 1400 and 2100 ms: accidental rates and times to select match the recorded tables", async () => {
     const { stdout } = await sweepRun(["--layout", core1366, "--dwell", "1400,2100", "--seeds", "1", "--presets", "steady,slow,reads-while-pointing"], elsewhere);
     const [at1400, at2100] = stdout.split("### Dwell time 2100 ms") as [string, string];

@@ -26,12 +26,14 @@ const EXPECTED_EXPORTS = ['createPlanchette', 'pointToRotation', 'rotationToPoin
 /** The runtime names of the `./ui` entry point (Task 16). */
 const EXPECTED_UI_EXPORTS = [
   'PAGE_FIT',
+  'chromeIcon',
   'createDwellRing',
   'createScanHighlight',
   'createSettingsGate',
   'createTargetRegistry',
   'elementRect',
   'fitCellSize',
+  'mountAppChrome',
   'mountInputControls',
   'renderedCellSize',
   'roleOptionsOf',

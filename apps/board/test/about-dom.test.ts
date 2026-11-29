@@ -8,9 +8,9 @@ import { mountBoardSettings, type BoardSettingsDom } from '../src/board-settings
 import { createBoardApp } from '../src/main';
 import { messages } from '../src/messages';
 import { FakeHost, installDialogStub } from './board-dom-helpers';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
-const bodyHtml = /<body>([\s\S]*)<\/body>/.exec(html)![1]!.replace(/<script[\s\S]*?<\/script>/g, '');
+const bodyHtml = boardBodyHtml();
 const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8')) as { version: string };
 
 let cleanup: Array<() => void> = [];

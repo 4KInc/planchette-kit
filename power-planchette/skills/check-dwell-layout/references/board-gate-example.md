@@ -101,3 +101,23 @@ Task 37.1, 27 Nov 2026. `compare` on core-1366, seed 1, task `{ eachTarget: 2 }`
 | reads-while-pointing, 1000 → 2100 ms | b did better (10 of 10) | 78.2 → 2.4 (−75.8) | a did better (6 wins, 4 ties) | a did better (10 of 10) | +1100 / +1100 ms (range 1033–1100) |
 | slow, 1400 → 2100 ms | tie (10 of 10) | 0.1 → 0.1 | tie | a did better (10 of 10) | +700 / +700 ms |
 `slow` absolute time-to-select, median / p90: 3967 / 4967 ms → 4667 / 5667 ms. `steady`: median 2533 → 3233 ms. The delta median and p90 are computed from the `pairs` list, because `compare` gives only win counts and verdicts.
+## Rerun after the shared chrome (28 Nov 2026)
+The shared chrome moved targets in the side column. The home link (`home`) is new, the camera toggle moved to the top row, and the rest area is now the Status panel box (docs/shared-chrome.md). The grid cell sizes did not change. The four layouts were exported again from the built site, and the gate was run again at 2100 ms with the same settings: task `{ eachTarget: 2 }`, 30 fps, 10 trials.
+### reads-while-pointing, seeds 1 to 10
+| Layout | Seeds 1 to 10 | Worst |
+| --- | --- | --- |
+| core-1920 | 4, 4.2, 4.9, 6.2, 6, 4.7, 8.3, 5.3, 6.7, 6.3 | 8.3 (seed 7) |
+| core-1366 | 2.1, 3.1, 4.1, 4, 4.9, 3.3, 5.1, 2.3, 3.6, 4.1 | 5.1 (seed 7) |
+| spell-1920 | 7.6, 7.6, 5, 5, 8.3, 7.1, 8, 7, 7.7, 9.2 | 9.2 (seed 10) |
+| spell-1366 | 4.7, 2.9, 3.9, 3.5, 2.9, 3.8, 4.4, 4.1, 5, 3.9 | 5 (seed 9) |
+**Pass.** The worst value is 9.2 (spell-1920, seed 10), at or below 10. It was 8.3 before the move, so the margin is smaller.
+### The six presets, seed 1, 2100 ms
+| Preset | core-1920 | core-1366 | spell-1920 | spell-1366 |
+| --- | --- | --- | --- | --- |
+| steady | 0.6 | 0.3 | 0.6 | 0.6 |
+| slow | 0.4 | 0.2 | 0.5 | 0.1 |
+| head-tremor | 0.3 | 0.2 | 0.1 | 0 |
+| strong-head-tremor | 0.3 | 0.1 | 0.3 | 0 |
+| small-range | 6.5 | 6.6 | 5.7 | 5.9 |
+| reads-while-pointing | 4 | 2.1 | 7.6 | 4.7 |
+small-range is still under 10 and still not investigated. It is the same open question as above.

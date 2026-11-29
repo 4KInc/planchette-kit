@@ -34,7 +34,7 @@ const SIZES = [
   { width: 1920, height: 1080 },
 ] as const;
 
-const REGIONS = ['#message-bar', '#prediction-strip', '.actions', '.camera-rest', '.controls-row', '#status-panel', '#rest-area', '#notice'];
+const REGIONS = ['#message-bar', '#prediction-strip', '.actions', '.chrome-row', '.pk-controls', '#status-panel', '#rest-area', '#notice'];
 
 const DWELL_RING = 'svg[data-planchette="dwell-ring"][data-shape="outline"]';
 

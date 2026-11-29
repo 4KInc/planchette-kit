@@ -1950,3 +1950,6 @@ policy.
   cited human-factors source (unlike the simulator's own movement-model figures, which
   are cited in METHODOLOGY.md) — it is this design's own choice, justified above. The
   user may want a stricter or looser number once the Task 36 measurement is in hand.
+
+## Shared chrome (28 Nov 2026, live-site review)
+The side column now starts with the shared chrome from the skeleton (`mountAppChrome`, column layout). The Camera row described above became the chrome row (home link, camera toggle, and this app's own toggle), and the rest area moved. The cell sizes and the fit formula did not change. The layout, the reasons and every trade-off are recorded in [docs/shared-chrome.md](../../../docs/shared-chrome.md). Where this file and that one differ about the side column, that one is current.

@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mountBoardDom, type BoardDomApp, type BoardHost } from '../src/board-dom';
@@ -8,8 +6,8 @@ import { CORE_VOCABULARY } from '../src/core-vocabulary';
 import { LETTER_BOARD } from '../src/letter-board';
 import { createQuickPhrasesStore } from '../src/quick-phrases';
 import { FakeHost, stubRectWith } from './board-dom-helpers';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
 
 type Op =
   | { kind: 'select'; id: string }
@@ -91,7 +89,7 @@ describe('Feature: board, Property 1: Fixed-grid position stability', () => {
 
   /** Mounts a fresh Board DOM with the given (unedited) Quick-phrases list. */
   function mount(phraseTexts: readonly string[]) {
-    document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
+    document.body.innerHTML = boardBodyHtml();
     document.documentElement.removeAttribute('style');
     host = new FakeHost();
     const data = new Map<string, string>();

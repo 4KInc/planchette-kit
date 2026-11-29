@@ -6,6 +6,13 @@
 export const messages = {
   notice:
     'Séance is a practice game. It is not a medical device, not therapy, and not a replacement for an assessment by a speech-language therapist.',
+  /** The shared header and footer (skeleton/src/ui/app-chrome.ts). */
+  chrome: {
+    homeLabel: 'Planchette Kit',
+    cameraOff: 'Camera off',
+    cameraOn: 'Camera on',
+    privacy: 'Everything stays on this device. No camera picture is stored or sent.',
+  },
   page: {
     title: 'Séance',
     heading: 'Séance',

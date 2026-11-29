@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Rect, TargetOptions } from '@planchette/skeleton';
 import { mountBoardDom, type BoardDomApp, type BoardHost } from '../src/board-dom';
 import { messages } from '../src/messages';
+import { boardBodyHtml } from './board-page';
 
-const html = readFileSync(resolve(import.meta.dirname, '../../../board/index.html'), 'utf8');
 
 class FakeHost extends EventTarget {
   registered = new Map<string, { rect: Rect; options: TargetOptions | undefined }>();
@@ -25,7 +23,7 @@ class FakeHost extends EventTarget {
 }
 
 function setup(message: string) {
-  document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
+  document.body.innerHTML = boardBodyHtml();
   const calls: string[] = [];
   const listeners = new Set<(m: string) => void>();
   const model = {
