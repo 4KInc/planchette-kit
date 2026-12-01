@@ -26,9 +26,17 @@ function ratio(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi! + 0.05) / (lo! + 0.05);
 }
+/** The page's custom properties, with var() resolved through the shared tokens (app-chrome.css); hex values only. */
 function vars(css: string): Map<string, string> {
+  const chrome = read('skeleton/assets/app-chrome.css').replace(/@media[^{]*\{[\s\S]*?\n\}/g, '');
+  const raw = new Map<string, string>();
+  for (const m of (chrome + css).matchAll(/(--[\w-]+):\s*([^;]+);/g)) raw.set(m[1]!, m[2]!.trim());
   const out = new Map<string, string>();
-  for (const m of css.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6});/g)) out.set(m[1]!, m[2]!);
+  for (const [k] of raw) {
+    let v = raw.get(k)!;
+    for (let i = 0; i < 6 && v.startsWith('var('); i++) v = raw.get(v.slice(4, -1)) ?? '';
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) out.set(k, v);
+  }
   return out;
 }
 const cells = (doc: Document, id: string): string[][] =>

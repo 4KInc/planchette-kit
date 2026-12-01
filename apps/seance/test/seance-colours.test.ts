@@ -1,12 +1,26 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-const css = readFileSync(resolve(import.meta.dirname, '../seance.css'), 'utf8');
+const chrome = readFileSync(resolve(import.meta.dirname, '../../../skeleton/assets/app-chrome.css'), 'utf8').replace(/@media[^{]*\{[\s\S]*?\n\}/g, '');
+const rawCss = readFileSync(resolve(import.meta.dirname, '../seance.css'), 'utf8');
+const css = rawCss;
+/** Every custom property from the shared tokens (app-chrome.css) and the page, with var() resolved. */
+const resolved = ((): Map<string, string> => {
+  const decls = new Map<string, string>();
+  for (const m of (chrome + rawCss).matchAll(/(--[\w-]+):\s*([^;]+);/g)) decls.set(m[1]!, m[2]!.trim());
+  const out = new Map<string, string>();
+  for (const [k, v] of decls) {
+    let r = v;
+    for (let i = 0; i < 6; i++) r = r.replace(/var\((--[\w-]+)\)/g, (_, n: string) => decls.get(n) ?? '');
+    out.set(k, r);
+  }
+  return out;
+})();
 const html = readFileSync(resolve(import.meta.dirname, '../../../seance/index.html'), 'utf8');
 function token(name: string): string {
-  const m = new RegExp(`--${name}:\\s*([^;]+);`).exec(css);
-  if (m === null) throw new Error(`--${name} is not defined`);
-  return m[1]!.trim();
+  const v = resolved.get(`--${name}`);
+  if (v === undefined) throw new Error(`--${name} is not defined`);
+  return v;
 }
 type RGB = [number, number, number];
 function parse(v: string): { rgb: RGB; a: number } {
@@ -32,11 +46,11 @@ describe('Séance colours (Requirement 10 AC 3, Requirement 11 AC 5)', () => {
   it('defines every colour as a custom property in :root', () => {
     for (const n of ['ground', 'surface', 'surface-2', 'bone', 'muted', 'dim-text', 'lantern', 'moss', 'edge', 'moon-glow', 'ornament', 'fog']) expect(() => token(n), n).not.toThrow();
   });
-  it('the ground is a near-black blue, never #000', () => {
+  it('the ground is a near-black warm ink, never #000', () => {
     expect(token('ground').toLowerCase()).not.toBe('#000000');
     const [r, g, b] = ground;
-    expect(b).toBeGreaterThan(r);
-    expect(b).toBeGreaterThan(g - 1);
+    expect(r).toBeGreaterThanOrEqual(g);
+    expect(g).toBeGreaterThanOrEqual(b);
     expect(Math.max(r, g, b)).toBeLessThan(50);
   });
   it('text is at least 4.5:1 on every surface it sits on; primary text 7:1', () => {
@@ -113,7 +127,7 @@ describe('seance.css and the page', () => {
     expect(css).toMatch(/\.letter\s*\{\s*font:\s*40px/);
     const sizes = [...css.matchAll(/font-size:\s*(\d+)px/g)].map((m) => Number(m[1]));
     for (const s of sizes) expect(s).toBeGreaterThanOrEqual(24);
-    expect(css).toMatch(/font:\s*24px\/1\.3 system-ui/);
+    expect(css).toMatch(/font:\s*24px\/1\.3 var\(--pk-font-sans\)/);
   });
 });
 describe('level 2 (dimmed letters) and the marker', () => {

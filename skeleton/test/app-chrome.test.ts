@@ -163,8 +163,9 @@ describe('the stylesheet', () => {
   it('sizes the bar header dwell targets at the Profile target size', () => {
     expect(css).toMatch(/\.pk-header \.pk-home, \.pk-header \.pk-camera-button \{[^}]*min-height: var\(--target-size, 96px\);[^}]*min-width: var\(--target-size, 96px\);/);
   });
-  it('takes every colour from the page (--pk-* properties) and hard-codes none', () => {
-    const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(noComments).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|oklch\(/i);
+  it('declares every colour once, as a token in :root, and its rules hard-code none', () => {
+    // The token blocks (:root and the prefers-contrast override) are the one place a colour value is written.
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{[\s\S]*?\n\}/g, '').replace(/:root \{[\s\S]*?\n\}/, '');
+    expect(rules).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|oklch\(/i);
   });
 });

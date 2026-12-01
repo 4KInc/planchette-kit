@@ -6,24 +6,24 @@
  * under reduced motion nothing moves at all.
  */
 :root {
-  /* colour tokens */
-  --ground: #12141f;
-  --surface: #1c2030;
-  --surface-2: #262b40;
-  --bone: #f1ede2;
-  --muted: #b9b4a6;
-  --dim-text: #9a96a8;
-  --lantern: #f2b84b;
-  --lantern-halo: rgba(242, 184, 75, 0.45);
-  --moss: #8fae7e;
-  --edge: #6f7694;
-  --moon-glow: #2a3150;
-  --ornament: #343a55;
+  /* colour tokens: names the page uses, mapped onto the shared design system (skeleton/assets/app-chrome.css) */
+  --ground: var(--pk-ink-950);
+  --surface: var(--pk-ink-900);
+  --surface-2: var(--pk-ink-800);
+  --bone: var(--pk-bone);
+  --muted: var(--pk-bone-muted);
+  --dim-text: var(--pk-bone-dim);
+  --lantern: var(--pk-brass-300);
+  --lantern-halo: var(--pk-brass-halo);
+  --moss: var(--pk-verdigris);
+  --edge: var(--pk-edge-dark);
+  --moon-glow: var(--pk-ink-700);
+  --ornament: var(--pk-ink-700);
   /* The planchette (Requirement 19): the body, the window (the ground, so the letter in it is as readable as on the page) and the rim. */
-  --planchette-body: #2b2438;
-  --planchette-window: #12141f;
+  --planchette-body: var(--pk-ink-800);
+  --planchette-window: var(--pk-ink-950);
   --planchette-rim: var(--moss);
-  --fog: rgba(185, 190, 215, 0.07);
+  --fog: var(--pk-fog);
   /* sizes: the Profile defaults (accessibility.md); the page never shrinks below them */
   --target-size: 96px;
   --target-gap: 16px;
@@ -36,12 +36,13 @@
   --pk-muted: var(--muted);
   --pk-edge: var(--edge);
   --pk-focus: var(--lantern);
+  --pk-accent: var(--lantern);
 }
 * { box-sizing: border-box; }
 html { background: var(--ground); }
 body {
   margin: 0;
-  font: 24px/1.3 system-ui, sans-serif;
+  font: 24px/1.3 var(--pk-font-sans);
   color: var(--bone);
   background: var(--ground);
 }
@@ -68,7 +69,7 @@ body {
   width: 520px;
   height: 520px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, var(--moon-glow) 0%, rgba(42, 49, 80, 0) 68%);
+  background: radial-gradient(circle at 50% 50%, var(--moon-glow) 0%, transparent 68%);
 }
 /* Fog: a soft ellipse that fades to nothing on every side, so there is no edge or band to see. */
 .fog { position: absolute; left: -20%; width: 140%; height: 340px; background: radial-gradient(ellipse closest-side at 50% 50%, var(--fog) 0%, transparent 100%); }
@@ -114,7 +115,7 @@ section { margin: 0; padding: 0; }
   display: flex;
   align-items: center;
   gap: 16px;
-  font: 48px/1 Georgia, 'Times New Roman', serif;
+  font: 48px/1 var(--pk-font-serif);
   color: var(--bone);
   background: var(--surface);
   border: 3px solid var(--edge);
@@ -187,8 +188,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
 .board [data-col="6"] { grid-column-start: 7; }
 .board [data-span="3"] { grid-column-end: span 3; }
 .board [data-span="5"] { grid-column-end: span 5; }
-.letter { font: 40px/1 Georgia, 'Times New Roman', serif; }
-.word { font: 32px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.06em; }
+.letter { font: 40px/1 var(--pk-font-serif); }
+.word { font: 32px/1 var(--pk-font-serif); letter-spacing: 0.06em; }
 /* Decorative cells: not targets, not focusable, hidden from assistive technology. */
 .decor { display: flex; align-items: center; justify-content: center; border: 0; background: transparent; }
 /* Board ornaments: a crescent and a star, original shapes, drawn faintly with no border and no text. */
@@ -236,7 +237,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
 }
 .stats { flex: 1 1 auto; max-height: calc(var(--target-size) * 2.6); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--target-gap); align-items: stretch; min-height: 0; }
 .stat { margin: 0; display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 6px; padding: 8px; text-align: center; background: var(--surface-2); border-radius: 8px; }
-.stat-value { font-family: Georgia, 'Times New Roman', serif; font-size: calc(var(--target-size) * 0.75); line-height: 1; color: var(--bone); }
+.stat-value { font-family: var(--pk-font-serif); font-size: calc(var(--target-size) * 0.75); line-height: 1; color: var(--bone); }
 .stat-label { color: var(--muted); }
 /* The lines under the figures share the spare height and grow with the cell size (never below 24 px). */
 .details { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; font-size: max(24px, calc(var(--target-size) * 0.22)); }
@@ -263,7 +264,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
 }
 .type-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--target-gap) * 3); }
 .type-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--target-size) * 1.5); padding: 8px 16px; text-align: center; }
-.type-title { font: 36px/1.1 Georgia, 'Times New Roman', serif; }
+.type-title { font: 36px/1.1 var(--pk-font-serif); }
 .type-line { font-size: 24px; }
 .type-card .tick { position: absolute; top: 10px; right: 14px; }
 .type-card[data-disabled="true"] { border-style: dashed; color: var(--muted); cursor: default; }
@@ -331,6 +332,8 @@ select, input[type="number"] {
 #camera-status [data-planchette="tracking-indicator"] p { margin: 0; }
 #camera-status button { margin: 8px 8px 0 0; padding: 4px 8px; }
 #controls-message { margin: 0; max-height: 112px; overflow-y: auto; color: var(--bone); }
+/* Below the 1366 px design size the page scrolls sideways and the message box is not a fixed 768 px layout, so the message shows in full (a scrolling box nobody can focus fails axe). */
+@media (max-width: 1200px) { #controls-message { max-height: none; overflow-y: visible; } }
 /* Settings dialog */
 #settings {
   box-sizing: border-box;
@@ -343,7 +346,7 @@ select, input[type="number"] {
   border: 3px solid var(--edge);
   border-radius: 12px;
 }
-#settings::backdrop { background: rgba(0, 0, 0, 0.6); }
+#settings::backdrop { background: var(--pk-veil); }
 #settings h2, #settings h3 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
 #settings .settings-group { margin: 0 0 16px; padding: 0 0 8px; border-bottom: 1px solid var(--edge); }
 #settings .settings-row { display: grid; gap: 4px; margin: 0 0 12px; }
