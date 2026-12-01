@@ -191,6 +191,19 @@
   background: var(--pk-bg);
   border-top: 2px solid var(--pk-edge);
 }
+/* ---- bar, narrow screens: the header wraps instead of overlapping ----------------------------------------------------
+   At 780 px and below the bar's items (home link, name, input mode, camera state, camera button) do not fit one row. They
+   wrap onto a second row, in the same order, and the targets keep their size (the Profile's 96 px). Nothing here applies
+   above 780 px, so the exported 1366x768 and 1920x1080 layouts cannot change. */
+@media (max-width: 780px) {
+  .pk-header { flex-wrap: wrap; row-gap: var(--pk-space-2); column-gap: var(--pk-space-3); padding: var(--pk-space-2) var(--pk-space-3); }
+  .pk-header .pk-app-name { flex: 1 1 8em; font-size: var(--pk-fs-md); }
+  .pk-header-end { margin-left: 0; width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: var(--pk-space-2) var(--pk-space-3); }
+  .pk-header .pk-mode { flex: 1 1 100%; }
+  .pk-header .pk-select { flex: 1 1 auto; }
+  .pk-header .pk-select select { width: 100%; }
+  .pk-header .pk-camera-state { flex: 1 1 auto; }
+}
 /* ---- column: the slots at the top of a side column (the Board, Séance) --------------------- */
 /* The cells inherit the page's `.target` style and size; these rules only arrange their content. */
 .pk-cell.pk-home, .pk-cell.pk-camera-button {

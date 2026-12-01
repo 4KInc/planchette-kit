@@ -20,5 +20,5 @@ Cloud Run revision planchette-kit-00002-w8v. 1366 x 768 CSS pixels at 2x, Chromi
 | simulator.png | Dwell simulator page: the Board and Séance gates and the 1400 vs 2100 ms cost |
 
 `known-issues/` holds phone-width shots (390 x 844) that show the documented reflow limit
-(README, "What has and hasn't been tested"): pages scroll sideways and the landing header overlaps.
+(README, "What has and hasn't been tested"): the Board and Séance scroll sideways. (The landing header overlap in `mobile-landing.png` is fixed in the source after revision 00002: the header wraps at 780 px and below, and the page no longer scrolls sideways; the picture shows the earlier state.)
 They are evidence for that limit, not for the submission.
