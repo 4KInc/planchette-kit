@@ -1,4 +1,4 @@
-<!-- Copy of docs/seance-gate.md in https://github.com/4KInc/planchette-kit, taken on 29 Nov 2026, as a worked example of the dwell gate. Everything after the line "=== copy starts ===" is verbatim. Links in the copy that start with ../ point to files in that repository. -->
+<!-- Copy of docs/seance-gate.md in https://github.com/4KInc/planchette-kit, taken on 1 Dec 2026, as a worked example of the dwell gate. Everything after the line "=== copy starts ===" is verbatim. Links in the copy that start with ../ point to files in that repository. -->
 === copy starts ===
 # Séance gate: the default dwell time
 27 Nov 2026. Séance's default dwell time is 2100 ms, the Board's default. This file records whether the Séance layout passes the same gate at that dwell time.
@@ -60,3 +60,7 @@ What changed: Séance now opens on a Start view (Round type, Follow speed, Begin
 **Pass.** The worst value is 8 (start-1920x1080, seed 7), at or below 10. The Summary's worst is now 0.6 on both sizes (it was 1.3 and 0).
 The six presets, seed 1, 2100 ms (per 100 intended; play-1920, play-1366, summary-1920, summary-1366, start-1920, start-1366): steady 0.7, 0.1, 0.6, 0, 0.4, 0; slow 0.3, 0.4, 0.6, 0, 0.4, 0; head-tremor 0.4, 0.1, 0.6, 0, 0.4, 0; strong-head-tremor 0.4, 0.1, 0.6, 0, 0.4, 0; small-range 7.8, 5.5, 0, 0, 0.5, 0.5; reads-while-pointing 4.1, 4.4, 0.6, 0, 5.1, 2.5.
 The Board's gate was rerun as well (the Board's four layouts, `reads-while-pointing`, 2100 ms, seeds 1 to 10): every figure equals the one in [docs/board-gate.md](board-gate.md) ("Rerun after the shared chrome"; worst 9.2, spell-1920, seed 10). No file under `skeleton/src/` or `apps/board/` changed.
+
+## Note (1 Dec 2026): causes on the play layouts
+
+On Séance's play layouts most accidental selections come from passing over a letter, not reading pauses (147 vs 40 on play-1366, seeds 1-10, 2100 ms); all within the gate; dwell length alone does not address pass-overs. Source: the cause check in docs/kiro-journal.md, 1 Dec 2026 (Séance O2), `reads-while-pointing` through `handleSimulate`.
