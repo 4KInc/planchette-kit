@@ -9,11 +9,26 @@
     <link rel="stylesheet" href="site/site.css" />
   </head>
   <body class="landing">
-    <p class="no-camera-line" data-text="landing.noCamera"></p>
+    <aside class="no-camera-line" data-text="landing.noCamera"></aside>
     <!-- The shared header (skeleton app-chrome.ts, bar layout) is inserted above <main>, the footer after it.
          Every card is a link (it works with no script) and a dwell target. -->
     <main>
-      <p class="intro" data-text="landing.intro"></p>
+      <section class="hero" data-aria-label="landing.heroLabel">
+        <div class="hero-copy">
+          <h2 class="hero-title" data-text="landing.heroTitle"></h2>
+          <p class="hero-line" data-text="landing.heroLine"></p>
+          <p class="intro" data-text="landing.intro"></p>
+        </div>
+        <!-- Decorative: a planchette (the pointer of a spirit board) resting over the letter F. The window shows the letter. -->
+        <svg class="hero-art" viewBox="0 0 442 160" aria-hidden="true" focusable="false">
+          <rect class="strip" x="6" y="92" width="430" height="48" rx="10" />
+          <g class="letters"><text x="26" y="124">A</text><text x="58" y="124">B</text><text x="90" y="124">C</text><text x="122" y="124">D</text><text x="154" y="124">E</text><text x="186" y="124">F</text><text x="218" y="124">G</text><text x="250" y="124">H</text><text x="282" y="124">I</text><text x="314" y="124">J</text><text x="346" y="124">K</text><text x="378" y="124">L</text><text x="410" y="124">M</text></g>
+          <ellipse class="shadow" cx="186" cy="154" rx="46" ry="5" />
+          <path class="body" d="M186 58C216 78 238 98 238 120C238 140 216 150 186 150C156 150 134 140 134 120C134 98 156 78 186 58ZM186 98a20 20 0 1 0 0.01 0Z" />
+          <circle class="rim" cx="186" cy="118" r="20" />
+          <circle class="rim" cx="186" cy="118" r="26" opacity="0.5" />
+        </svg>
+      </section>
       <nav class="cards" data-aria-label="landing.cardsLabel">
         <a class="card target" href="board/" data-planchette-target="card-board" data-card="board"></a>
         <a class="card target" href="seance/" data-planchette-target="card-seance" data-card="seance"></a>
@@ -21,9 +36,13 @@
         <a class="card target" href="simulator/" data-planchette-target="card-simulator" data-card="simulator"></a>
       </nav>
       <div class="landing-row">
-        <button type="button" class="target cancel" data-planchette-target="cancel" data-role="cancel" data-text="landing.cancel"></button>
+        <button type="button" class="target cancel" data-planchette-target="cancel" data-role="cancel">
+          <span class="box-title" data-text="landing.cancel"></span>
+          <span class="box-help" data-text="landing.cancelHelp"></span>
+        </button>
         <div class="rest" id="rest-area" data-planchette-target="rest-area" data-role="rest-area" role="group" data-aria-label="landing.restAreaHelp">
-          <p data-text="landing.restArea"></p>
+          <p class="box-title" data-text="landing.restArea"></p>
+          <p class="box-help" data-text="landing.restAreaShort"></p>
         </div>
         <div class="status">
           <div id="camera-status"></div>

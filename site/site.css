@@ -1,17 +1,18 @@
 /*
- * The landing page (/) and the simulator page (/simulator/). A calm night palette between the Board's plain
- * light look and Séance's churchyard: near-black blue ground, bone text, one lantern amber for focus.
- * Every colour is a custom property; the pairs are checked at 4.5:1 for text and 3:1 for edges by
+ * The landing page (/) and the simulator page (/simulator/): the warm dark ink of the shared design system
+ * (skeleton/assets/app-chrome.css) with brass for focus and edges. This file declares no colour; every
+ * name below maps onto a shared token, and the pairs are checked at 4.5:1 for text and 3:1 for edges by
  * skeleton/test/site-pages.test.ts. No animation. A file, not inline, because of the page's CSP.
  */
 :root {
-  --ground: #14161f;
-  --surface: #1f2333;
-  --surface-2: #2a2f45;
-  --bone: #f1ede2;
-  --muted: #c4bfb2;
-  --edge: #8a92b5;
-  --lantern: #f2b84b;
+  --ground: var(--pk-ink-950);
+  --surface: var(--pk-ink-900);
+  --surface-2: var(--pk-ink-800);
+  --surface-3: var(--pk-ink-700);
+  --bone: var(--pk-bone);
+  --muted: var(--pk-bone-muted);
+  --edge: var(--pk-edge-dark);
+  --lantern: var(--pk-brass-300);
   --target-size: 96px;
   --target-gap: 16px;
   --pk-bg: var(--ground);
@@ -20,13 +21,14 @@
   --pk-muted: var(--muted);
   --pk-edge: var(--edge);
   --pk-focus: var(--lantern);
+  --pk-accent: var(--lantern);
 }
 * { box-sizing: border-box; }
 html { background: var(--ground); }
 body {
   margin: 0;
   min-height: 100vh;
-  font: 20px/1.4 system-ui, sans-serif;
+  font: 20px/1.4 var(--pk-font-sans);
   color: var(--bone);
   background: var(--ground);
   /* room for the fixed footer */
@@ -40,8 +42,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
   background: var(--surface);
   border: var(--pk-border) solid var(--edge);
   border-radius: var(--pk-radius);
+  box-shadow: var(--pk-shadow-raised);
   cursor: pointer;
 }
+.target:hover { border-color: var(--lantern); }
 /* ---- landing -------------------------------------------------------------------------------- */
 .landing main {
   display: grid;
@@ -50,7 +54,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
   max-width: 1880px;
   margin: 0 auto;
 }
-.intro { margin: 0; font-size: 24px; line-height: 1.3; max-width: 60em; }
+/* The hero: the planchette idea in one line, with a drawing of a planchette over a row of letters. */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 440px); gap: var(--pk-space-5); align-items: center; }
+.hero-copy { min-width: 0; display: grid; gap: var(--pk-space-2); }
+.hero-title { margin: 0; font: bold 36px/1.1 var(--pk-font-serif); letter-spacing: 0.01em; }
+.hero-line { margin: 0; font-size: 24px; line-height: 1.3; }
+.intro { margin: 0; font-size: 18px; line-height: 1.35; color: var(--muted); max-width: 60em; }
+.hero-art { display: block; width: 100%; height: auto; max-height: 150px; }
+.hero-art .strip { fill: var(--surface); stroke: var(--edge); stroke-width: 2; }
+.hero-art .letters { fill: var(--muted); font: 26px var(--pk-font-serif); text-anchor: middle; }
+.hero-art .shadow { fill: var(--pk-shadow); }
+.hero-art .body { fill: var(--surface-3); stroke: var(--lantern); stroke-width: 2.5; stroke-linejoin: round; fill-rule: evenodd; }
+.hero-art .rim { fill: none; stroke: var(--lantern); stroke-width: 2; }
+.hero-art .pick { fill: var(--lantern); font: bold 26px var(--pk-font-serif); text-anchor: middle; }
 .cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -62,14 +78,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
   align-items: flex-start;
   justify-content: flex-end;
   gap: 8px;
-  min-height: max(var(--target-size), calc(100vh - 520px));
+  min-height: max(var(--target-size), calc(100vh - 620px));
   max-height: 420px;
   padding: 20px;
   text-decoration: none;
   background: linear-gradient(160deg, var(--surface-2), var(--surface) 70%);
 }
-.card-icon { width: 56px; height: 56px; color: var(--lantern); margin-bottom: auto; }
-.card-title { font-size: 28px; line-height: 1.2; font-weight: bold; }
+/* The four cards are one set: the same plate, the same brass medallion, the same serif title. */
+.card-icon {
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  padding: 11px;
+  color: var(--lantern);
+  border: 2px solid var(--lantern);
+  border-radius: 50%;
+  background: var(--surface);
+  margin-bottom: auto;
+}
+.card-title { font: bold 28px/1.2 var(--pk-font-serif); }
 .card-text { font-size: 20px; line-height: 1.3; color: var(--muted); }
 .landing-row {
   display: grid;
@@ -78,13 +105,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
   align-items: stretch;
 }
 .landing-row .cancel { min-height: var(--target-size); }
+/* The Cancel and Rest area boxes each carry one short label: what they are, then what they do. */
+.landing-row .cancel, .landing-row .rest { flex-direction: column; display: flex; align-items: center; justify-content: center; gap: var(--pk-space-1); text-align: center; }
+.box-title { font: bold 22px/1.2 var(--pk-font-serif); }
+.box-help { font-size: 18px; line-height: 1.25; color: var(--muted); }
 .rest {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 112px;
   border: 3px dotted var(--muted);
-  border-radius: 12px;
+  border-radius: var(--pk-radius-lg);
   text-align: center;
 }
 .rest p { margin: 0; }
@@ -93,7 +124,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
 #camera-status [data-planchette="tracking-indicator"] {
   padding: 8px 12px;
   border: 3px solid var(--edge);
-  border-radius: 8px;
+  border-radius: var(--pk-radius);
   background: var(--surface);
   color: var(--bone);
 }
@@ -113,7 +144,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
 }
 .simulator main .lede { grid-column: 1 / -1; margin: 0; font-size: 17px; }
 .simulator section { background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 10px 14px; min-width: 0; }
-.simulator h2 { margin: 0 0 4px; font-size: 19px; line-height: 1.25; color: var(--bone); }
+.simulator h2 { font-family: var(--pk-font-serif); margin: 0 0 4px; font-size: 19px; line-height: 1.25; color: var(--bone); }
 .simulator main p { margin: 0 0 6px; }
 .simulator .note { color: var(--muted); }
 .simulator table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; }
@@ -122,7 +153,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
 .simulator th, .simulator td { padding: 2px 4px; text-align: right; border-bottom: 1px solid var(--surface-2); }
 .simulator th:first-child, .simulator td:first-child { text-align: left; }
 .simulator tr.chosen td, .simulator tr.chosen th { color: var(--lantern); font-weight: bold; }
-.simulator code { font-family: ui-monospace, monospace; font-size: 15px; overflow-wrap: anywhere; color: var(--bone); }
+.simulator code { font-family: var(--pk-font-mono); font-size: 15px; overflow-wrap: anywhere; color: var(--bone); }
 .simulator .install { background: var(--ground); border: 1px solid var(--edge); border-radius: 6px; padding: 8px; margin: 0 0 8px; }
 .simulator a { color: var(--lantern); }
 .simulator .col { display: grid; gap: 12px; align-content: start; min-width: 0; }

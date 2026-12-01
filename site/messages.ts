@@ -11,6 +11,10 @@ export const messages = {
   landing: {
     title: 'Planchette Kit',
     appName: 'Planchette Kit',
+    heroLabel: 'About Planchette Kit',
+    heroTitle: 'Point. Hold. Select.',
+    /** The planchette idea in one line. */
+    heroLine: 'A planchette glides to a letter and waits; your app can select the same way, with a head, a switch or a pause.',
     intro:
       'Planchette Kit is a hands-free web template, with a head pointer, dwell selection and switch scanning, and it is not a medical device.',
     /** Shown at the top of narrow screens, where the first-run hint is out of view. */
@@ -23,7 +27,9 @@ export const messages = {
       simulator: { title: 'Dwell simulator', text: 'How the 2100 ms default dwell time was chosen.' },
     },
     cancel: 'Cancel',
+    cancelHelp: 'Stops a selection in progress',
     restArea: 'Rest area',
+    restAreaShort: 'Look here to pause',
     restAreaHelp: 'Rest area. Nothing here is selected.',
     going: (title: string): string => `Opening ${title}.`,
     cancelled: 'Cancelled. Nothing was opened.',
