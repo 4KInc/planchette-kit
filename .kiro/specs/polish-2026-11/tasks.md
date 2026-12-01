@@ -1,6 +1,6 @@
 # Polish pass, November 2026: tasks
 
-- [ ] 1. Deployment readiness: dry-run the deploy script logic; Docker build, run and smoke; README live-URL
+- [x] 1. Deployment readiness: dry-run the deploy script logic; Docker build, run and smoke; README live-URL
   line and `npm run check:submission`; mark input-core 18.1 to 18.3 as superseded by Cloud Run.
 - [ ] 2. Judges without a webcam: a no-camera line above the fold (landing, Board, Séance); camera-failure
   messages point to mouse dwell and keyboard scanning; camera-denied e2e; input-core 14.9.

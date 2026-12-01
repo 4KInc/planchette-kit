@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "build": "vite build",
     "dev": "vite",
-    "bundle:power": "npm run bundle:power --workspace=tools/dwell-sim-mcp"
+    "bundle:power": "npm run bundle:power --workspace=tools/dwell-sim-mcp",
+    "check:submission": "node scripts/check-submission.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

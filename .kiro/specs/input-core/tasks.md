@@ -288,9 +288,9 @@ Wire all engines and UI helpers into the demo page at `skeleton/demo/`.
 
 Set up CI so judges always have a live URL.
 
-- [ ] 18.1 Create `.github/workflows/deploy.yml`: on push to `main`, run `npm ci`, `npm run build`, upload the `dist/` output with `actions/upload-pages-artifact`, then deploy with `actions/deploy-pages`. No `gh-pages` branch.
-- [ ] 18.2 In the same workflow, add a step that sets the repository's Pages source to "GitHub Actions" using the GitHub API (or document the one-time manual step in `README.md` if the API step is impractical).
-- [ ] 18.3 Set `base` in `vite.config.ts` to the repository name (e.g. `/planchette-kit/`) so asset paths resolve correctly on GitHub Pages.
+- [ ] 18.1 Create `.github/workflows/deploy.yml`: on push to `main`, run `npm ci`, `npm run build`, upload the `dist/` output with `actions/upload-pages-artifact`, then deploy with `actions/deploy-pages`. No `gh-pages` branch. **Superseded by Cloud Run** (see `deploy/` and `scripts/deploy-cloud-run.sh`): GitHub Pages cannot send the `Content-Security-Policy` and `Permissions-Policy` response headers that `deploy/nginx.conf` sets. Not done, by design.
+- [ ] 18.2 In the same workflow, add a step that sets the repository's Pages source to "GitHub Actions" using the GitHub API (or document the one-time manual step in `README.md` if the API step is impractical). **Superseded by Cloud Run** (see `deploy/` and `scripts/deploy-cloud-run.sh`): GitHub Pages cannot send the `Content-Security-Policy` and `Permissions-Policy` response headers that `deploy/nginx.conf` sets. Not done, by design.
+- [ ] 18.3 Set `base` in `vite.config.ts` to the repository name (e.g. `/planchette-kit/`) so asset paths resolve correctly on GitHub Pages. **Superseded by Cloud Run** (see `deploy/` and `scripts/deploy-cloud-run.sh`): GitHub Pages cannot send the `Content-Security-Policy` and `Permissions-Policy` response headers that `deploy/nginx.conf` sets. Not done, by design.
 - [ ] 18.4 Add the live URL to `README.md` once the first deploy succeeds.
 
 **Covers:** product.md hosting; structure.md deploy requirement; judges need one URL.

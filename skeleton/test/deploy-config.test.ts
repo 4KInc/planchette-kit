@@ -139,6 +139,65 @@ describe("scripts/deploy-cloud-run.sh", () => {
   });
 });
 
+describe("scripts/deploy-cloud-run.sh, dry run with stub npm and gcloud", () => {
+  // The script is copied into a scratch repo and run with stub `npm` and `gcloud` programs, so no
+  // build runs and nothing leaves this machine. The gcloud stub records the folder it was run in.
+  const scratch = mkdtempSync(join(tmpdir(), "deploy-dry-"));
+  const bin = join(scratch, "bin");
+  const repo = join(scratch, "repo");
+  const log = join(scratch, "gcloud.log");
+  afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+  mkdirSync(bin);
+  mkdirSync(join(repo, "scripts"), { recursive: true });
+  mkdirSync(join(repo, "deploy"));
+  mkdirSync(join(repo, "dist/assets"), { recursive: true });
+  cpSync(resolve(root, "scripts/deploy-cloud-run.sh"), join(repo, "scripts/deploy-cloud-run.sh"));
+  cpSync(resolve(root, "deploy/Dockerfile"), join(repo, "deploy/Dockerfile"));
+  cpSync(resolve(root, "deploy/nginx.conf"), join(repo, "deploy/nginx.conf"));
+  writeFileSync(join(repo, "dist/index.html"), "<html></html>");
+  writeFileSync(join(repo, "dist/assets/a.js"), "x");
+  writeFileSync(join(repo, "README.md"), "must not be staged");
+  writeFileSync(join(bin, "npm"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  writeFileSync(
+    join(bin, "gcloud"),
+    `#!/bin/sh
+if [ "$2" = "deploy" ]; then
+  { echo "ARGS $*"; echo "PWD $PWD"; (cd "$PWD" && find . -type f | sort | sed 's/^/FILE /'); } >> "${log}"
+else
+  echo "https://example.invalid"
+fi
+`,
+    { mode: 0o755 },
+  );
+  const run = (env: Record<string, string | undefined>) =>
+    spawnSync("bash", [join(repo, "scripts/deploy-cloud-run.sh")], {
+      env: { PATH: `${bin}:/usr/bin:/bin`, HOME: scratch, ...env },
+      encoding: "utf8",
+    });
+  it("stops without calling gcloud when PROJECT is unset", () => {
+    const r = run({});
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("PROJECT");
+    expect(() => statSync(log)).toThrow();
+  });
+  it("stops when the build leaves no dist/index.html", () => {
+    rmSync(join(repo, "dist/index.html"));
+    const r = run({ PROJECT: "p" });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("dist/index.html");
+    expect(() => statSync(log)).toThrow();
+    writeFileSync(join(repo, "dist/index.html"), "<html></html>");
+  });
+  it("runs gcloud in a staged folder with Dockerfile, deploy/nginx.conf and dist/ only", () => {
+    const r = run({ PROJECT: "p" });
+    expect(r.status).toBe(0);
+    const out = readFileSync(log, "utf8");
+    expect(out).toContain("ARGS run deploy planchette-kit --source . --region us-central1 --project p");
+    expect(out).not.toContain(`PWD ${repo}`);
+    const files = out.split("\n").filter((l) => l.startsWith("FILE ")).map((l) => l.slice(5));
+    expect(files).toEqual(["./Dockerfile", "./deploy/nginx.conf", "./dist/assets/a.js", "./dist/index.html"]);
+  });
+});
 describe("no project ID, account or e-mail in the deploy files", () => {
   for (const f of [".gcloudignore", "deploy/Dockerfile", "deploy/nginx.conf", "scripts/deploy-cloud-run.sh", "deploy/smoke/playwright.config.ts"]) {
     it(f, () => {
