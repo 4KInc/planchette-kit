@@ -94,10 +94,19 @@ export function createScanHighlight(planchette: Planchette, options: ScanHighlig
     // 'none': scanning paused; nothing highlighted.
   };
 
+  // The highlight is cleared by the next `highlight` event, and scanning sends none when the person leaves a scanning mode
+  // for another one (Mouse, head pointing): the last group stayed lit, on screen, with nothing scanning. Leaving the
+  // scanning modes clears it.
+  const onModeChange = (e: Event): void => {
+    const { mode } = (e as CustomEvent<{ mode: string }>).detail;
+    if (mode !== 'scan' && mode !== 'gesture scan') clear();
+  };
   planchette.addEventListener('highlight', onHighlight);
+  planchette.addEventListener('mode-change', onModeChange);
   return {
     destroy(): void {
       planchette.removeEventListener('highlight', onHighlight);
+      planchette.removeEventListener('mode-change', onModeChange);
       clear();
       bar.remove();
     },
