@@ -9,7 +9,7 @@
   copy and tests say click.
 - [x] 3. Present it as a skeleton: README section "One skeleton, two apps"; test that `minimal.ts` compiles
   and stays within 25 lines.
-- [ ] 4. Evidence and honest limits in the README: "Why 2100 ms", "What has and hasn't been tested",
+- [x] 4. Evidence and honest limits in the README: "Why 2100 ms", "What has and hasn't been tested",
   "Who it is for" and "What it is not".
 - [ ] 5. `?rec=1` recording panel on the Board and Séance, with tests and one README line.
 - [ ] 6. `docs/kiro-usage.md` in the judges' order, linked from the README.

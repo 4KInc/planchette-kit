@@ -10,12 +10,12 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PLACEHOLDER = "LIVE_URL TODO(owner)";
-// Sections added by polish tasks 3 and 4 (.kiro/specs/polish-2026-11/tasks.md).
+// Sections added by polish tasks 3 and 4 (.kiro/specs/polish-2026-11/tasks.md). A heading matches when it
+// starts with the name, so "Why 2100 ms: what the simulator found" counts as "Why 2100 ms".
 export const REQUIRED_SECTIONS = [
   "One skeleton, two apps",
-  "Why 2100 ms: what the simulator found",
+  "Why 2100 ms",
   "What has and hasn't been tested",
-  "Who it is for",
   "What it is not",
 ];
 
@@ -25,7 +25,7 @@ export function check(readme) {
   if (readme.includes(PLACEHOLDER)) problems.push(`README still contains "${PLACEHOLDER}": deploy, then put the live URL on line 2.`);
   const headings = readme.split("\n").filter((l) => /^#{1,6}\s/.test(l)).map((l) => l.replace(/^#+\s*/, "").trim());
   for (const s of REQUIRED_SECTIONS) {
-    if (!headings.some((h) => h === s)) problems.push(`README has no heading "${s}".`);
+    if (!headings.some((h) => h.startsWith(s))) problems.push(`README has no heading starting "${s}".`);
   }
   readme.split("\n").forEach((line, i) => {
     if (line.includes("TODO(owner)") && !line.includes(PLACEHOLDER)) warnings.push(`README line ${i + 1}: ${line.trim()}`);

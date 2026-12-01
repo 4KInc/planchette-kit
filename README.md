@@ -74,6 +74,51 @@ window.addEventListener('resize', () => planchette.setScreen(screen()));
 void planchette.startCamera();
 ```
 
+## Why 2100 ms: what the simulator found
+
+The dwell simulator (`tools/dwell-sim-mcp`) drives the skeleton's real dwell engine with six simulated users on the Board's four layouts. The gate: the `reads-while-pointing` user makes at most 10 accidental selections per 100 intended, on every layout, for the worst of seeds 1 to 10.
+At the old default of 1400 ms, `reads-while-pointing` made 52.1 / 50.6 / 58.6 / 57.6 accidental selections per 100 intended (core-1920, core-1366, spell-1920, spell-1366), so it failed on all four.
+2000 ms failed on its worst seed (12.7 on spell-1920). 2100 ms is the smallest tested value that passes: worst seed 9.2 per 100 (spell-1920, seed 10) after the shared chrome moved the side column.
+Séance passes the same gate at 2100 ms on its six still-target layouts (worst 8, start-1920x1080, seed 7).
+The simulated users are models built from published group averages, not real people.
+Sources: [`docs/board-gate.md`](docs/board-gate.md), [`docs/seance-gate.md`](docs/seance-gate.md), and the [`/simulator/`](simulator/index.html) page.
+
+## What has and hasn't been tested
+
+There has been no testing with real users, with or without motor impairments.
+
+| Tested | Evidence |
+| --- | --- |
+| Unit and property tests (Vitest, fast-check) | `npm test` on 30 Nov 2026: skeleton 813 tests in 48 files (14 property-test files), dwell-sim-mcp 769 in 93 (27), board 389 in 39 (10), seance 278 in 39 (14) |
+| Simulator gates, with simulated users only | Board, four layouts ([`docs/board-gate.md`](docs/board-gate.md)); Séance Spell rounds, Start view and Summary, six layouts ([`docs/seance-gate.md`](docs/seance-gate.md)) |
+| axe, keyboard and switch-scanning e2e in Chromium (Playwright), on the dev server and the production build | `npm run test:e2e` on 30 Nov 2026: 342 passed, 2 skipped (the real-camera test, which needs a face clip that is kept out of git) |
+| Camera refused: the failure message, then mouse click and Space scanning on the Board and Séance | `apps/board/test/board-no-camera.e2e.ts`, `apps/seance/test/seance-no-camera.e2e.ts` |
+| Smoke tests under the production CSP (nginx image, Chromium's built-in fake camera) | `deploy/smoke/`: 7 of 7 passed against the local image on 30 Nov 2026 |
+| The power installed in Kiro IDE | Imported from the folder on 28 Nov 2026; the simulator server showed Connected with 3 tools ([journal](docs/kiro-journal.md)) |
+
+| Not tested, or known limits | Notes |
+| --- | --- |
+| Real users with motor impairments | None yet. |
+| Face-gesture switch reliability across lighting, faces and cameras | Only synthetic landmark streams and Chromium's fake camera. |
+| Head tracking on a real face in automated tests | Input-core task 14.9 is not done: it needs an owner-recorded clip, kept out of git. |
+| Long-session fatigue | Not modelled and not tested. |
+| Séance Follow rounds | Moving targets are outside the simulator gate, which models still targets only. |
+| The `small-range` simulated user | Under the gate but not investigated: Board 5.7 to 6.6 per 100 at seed 1 after the shared chrome; Séance worst 9.2 over seeds 1 to 10 (before the Start view was added). |
+| Narrow windows scroll sideways (WCAG 1.4.10 Reflow, which asks for no sideways scrolling at 320 CSS px, is not met) | Measured on 30 Nov 2026: the Board scrolls sideways at 1195 px wide and below, Séance at 1110 px, the demo at 951 px, the simulator page at 816 px, the landing page at 760 px. At 700 px and below one no-camera line stays in view at the top. |
+| The Status panel's first-run hint overflows its box on narrow windows | The box scrolls (and axe flags it as a scrollable region) on the Board from 1071 to 1230 px wide and on Séance from 1051 to 1210 px. At 1240 px and wider it fits. |
+
+Expert review: TODO(owner)
+
+## Who it is for
+
+People who cannot use their hands or speak reliably, for example people living with ALS, cerebral palsy, spinal cord injury or after a stroke, and the carers and therapists who set things up for them. Also web developers who want to make their own app usable hands-free: the toolkit is aimed at them.
+
+## What it is not
+
+- Not a medical device.
+- Not a replacement for an AAC system assessed by a speech-language therapist. It has not been clinically validated or tried with real users.
+- The input layer is not new. Google's Project Gameface, Camera Mouse and the head tracking built into operating systems already turn head movement into a cursor for one person's computer. What is new here is aimed at the app developer: the dwell simulator that tests a layout against simulated users before anyone uses it, and the Kiro power that brings the simulator and the accessibility rules into Kiro.
+
 ## Run it
 
 ```

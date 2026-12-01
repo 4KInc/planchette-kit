@@ -3,7 +3,7 @@
  * section is missing. (The script itself is not run by `npm test`; its logic is tested here.)
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -21,6 +21,14 @@ describe("check-submission", () => {
   it("flags each missing section", () => {
     const { problems } = check("# Planchette Kit\nLive: https://example.invalid\n");
     expect(problems).toHaveLength((REQUIRED_SECTIONS as string[]).length);
+  });
+  it("matches a heading by its start, at any level", () => {
+    const readme = "# P\nLive: https://example.invalid\n## One skeleton, two apps\n## Why 2100 ms: what the simulator found\n### What has and hasn't been tested\n## What it is not\n";
+    expect(check(readme).problems).toEqual([]);
+  });
+  it("the repository README has every required section (only the live URL is missing until deploy)", () => {
+    const readme = readFileSync(resolve(import.meta.dirname, "../../README.md"), "utf8");
+    expect(check(readme).problems.filter((p: string) => !p.includes("LIVE_URL"))).toEqual([]);
   });
   it("lists other TODO(owner) lines as warnings only", () => {
     const r = check(full("Live: https://example.invalid") + "Expert review: TODO(owner)\n");
