@@ -57,14 +57,15 @@ Nothing is written until the spec is approved.
     change code outside this spec to make them pass.
   - [x] 6.2 Run `date`, add one dated line to `docs/kiro-journal.md`.
 
-- [ ] 7. Commit and push
-  - [ ] 7.1 `git log -1 --format='%an <%ae>'` for the previous commit's author and set the
+- [x] 7. Commit and push (verified in the polish pass, 1 Dec 2026: commit `f0c8f94` is in `origin/main` as of the last fetch)
+  - [x] 7.1 `git log -1 --format='%an <%ae>'` for the previous commit's author and set the
     commit's author to the same through git's existing configuration (no email typed in any
     command or file). Check `git status` for files that are not mine and leave them.
-  - [ ] 7.2 Commit and `git push origin main` (no force). If the push is rejected, stop and
+    (`f0c8f94` has the same author as the commit before it, `f0bf3eb`.)
+  - [x] 7.2 Commit and `git push origin main` (no force). If the push is rejected, stop and
     report.
 
-- [ ] 8. Hand-off: stop and tell the user (Req 3.4)
+- [ ] 8. Hand-off: stop and tell the user (Req 3.4) **Not done as recorded: the hand-off message itself is not in the repo.** Its content is in the README ("Kiro power": the clicks, the prompt, the three tools and the fallback), and the owner's install check on 28 Nov 2026 followed it (journal, "Power install verified in Kiro"). The owner may tick it.
   - The exact clicks to import from the folder (Powers panel, Add Custom Power, Import power
     from a folder, select `power-planchette`, Install).
   - What to type to check activation, for example "My dwell targets keep selecting by accident,

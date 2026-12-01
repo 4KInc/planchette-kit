@@ -1488,7 +1488,7 @@ tasks that involve writing, modifying, or testing code.
       until the user replies.
     - _Requirements: none (design.md "Running the six presets", "The acceptance target")_
 
-  - [ ]* 36.3 Pin any surfaced counterexample.
+  - [ ]* 36.3 Pin any surfaced counterexample. **Not done: no counterexample surfaced** (see the note below; checked again in the polish pass, 1 Dec 2026).
     - WHERE a `simulate` run from Task 36.2 surfaces an accidental selection whose
       cause is not the expected `reading-pause` cause at or below the target rate,
       write `apps/board/test/layout-regressions.test.ts`: a fixed regression test that

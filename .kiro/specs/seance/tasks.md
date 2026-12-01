@@ -442,11 +442,11 @@ journal line**, not silently edited.
 Marked `*`, outside the 15.25 h above. O1 (scaling) and O6 (the gliding planchette) were made required by the user and are done (Task 15a). **If time allows, after Task 18: O5.**
 O2 and O7 are skipped unless a property test finds a counterexample (then pinning it, O2, is required
 anyway, because tech.md says to keep it as a regression test).
-- [ ]* O5. `compare` run (0.5 h). A `compare` of Séance's play layout at 1400 ms against 2100 ms, same seed
+- [x]* O5. `compare` run (0.5 h). Done in the polish pass, 1 Dec 2026 (journal, "Séance O5"). A `compare` of Séance's play layout at 1400 ms against 2100 ms, same seed
   and task, appended to the journal, to show the time cost as the Board's Task 37 did.
-- [ ]* O2. Pin counterexamples (0.5 h). `apps/seance/test/layout-regressions.test.ts`, as the Board's 36.3;
+- [ ]* O2. Pin counterexamples (0.5 h). **Not done: no failure to pin.** Every layout passes the gate. A cause check in the polish pass (1 Dec 2026, reads-while-pointing, 2100 ms, seeds 1 to 10) found that on the playing layouts most accidental selections are pass-over (play-1366 147, play-1920 125) rather than reading-pause (40, 52), all within the gate; whether that counts as an unexpected cause is the owner's call (journal, "Séance O2"). `apps/seance/test/layout-regressions.test.ts`, as the Board's 36.3;
   required if the gate run or a property finds an accidental selection or failure with an unexpected cause.
-- [ ]* O7. Longer messages (1 h). Skipped. Words of 7 or more letters unlock after clean Rounds; needs the
+- [ ]* O7. Longer messages (1 h). **Not done: skipped**, it needs the letter count in the requirements to change first. Words of 7 or more letters unlock after clean Rounds; needs the
   letter count in the requirements to change first.
 ## Notes
 - Tasks 10 and 11 were done in the order 11, then 10, so that Séance's DOM layer used the shared target registry from the start instead of a local copy. The list keeps the original order.

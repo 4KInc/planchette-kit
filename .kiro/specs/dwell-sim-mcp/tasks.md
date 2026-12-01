@@ -356,16 +356,16 @@ Each task references the requirements (Req N AC M) and properties (P N) it cover
 
   - **Covers:** Req 5 AC 1–8; P5.
 
-- [ ] 12. Scan mode (optional, lower priority)
+- [ ] 12. Scan mode (optional, lower priority) **Not done: deferred, scan mode is outside this release** (Req 1 AC 6; polish pass, 1 Dec 2026).
 
   - Deferred: not in this release (see Req 1 AC 6, Req 4 AC 7, 8, 24).
 
-  - [ ]* 12.1 Scan trial driver.
+  - [ ]* 12.1 Scan trial driver. **Not done: deferred with Task 12.**
     - Write `src/run-scan-trial.ts`: profile `mode: 'scan'`, no warm-up, no centre step and no start of session (Req 1 AC 6), `source: 'synthetic'` ticks, watching `highlight` events, the right highlight (an item with the aimed id, or a row that contains it), a press after `scanReactionTime`, a late press one item later with the late-press chance (`ScanLatePress` stream), a press held for `scanPressDurationMs` (below `cancelHoldTime`), the `'none'` highlight answered with one press that resumes and selects nothing, `$back` and `$cancel` never pressed, resolution and miss as in head mode, phases `waiting` and `holding` only.
     - Write `test/run-scan-trial.test.ts`: the right item is selected; a late press with chance 100 selects the next item; a resume press selects nothing; a deadline gives a miss; time-to-select starts at `tEntry`; a press shorter than `cancelHoldTime` never produces a cancel.
     - _Requirements: 1.6, 4.7, 4.8, 4.24_
 
-  - [ ]* 12.2 Wire scan mode into the runner and the result.
+  - [ ]* 12.2 Wire scan mode into the runner and the result. **Not done: deferred with Task 12.**
     - Edit `src/run-user.ts` and `src/simulate.ts` to dispatch `scan` to `run-scan-trial.ts` (this removes the temporary scan error from Task 9.4); reading-pause and tremor-at-edge suggestions are skipped in scan mode (they need head movement); the missing rest area and cancel target warnings apply to `head + dwell` only.
     - Write `test/simulate-scan.test.ts`: a scan request returns the same result shape; the suggestions skip rules apply; `compare` works in scan mode; the head-mode tests still pass.
     - _Requirements: 4.1, 4.7, 4.8, 4.24_

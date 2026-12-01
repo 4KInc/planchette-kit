@@ -20,6 +20,6 @@
   "Who it is for" and "What it is not".
 - [x] 5. `?rec=1` recording panel on the Board and Séance, with tests and one README line.
 - [x] 6. `docs/kiro-usage.md` in the judges' order, linked from the README.
-- [ ] 7. Tidy the specs: do each small unchecked task or mark it "not done: <reason>".
+- [x] 7. Tidy the specs: do each small unchecked task or mark it "not done: <reason>".
 - [ ] 8. Drafts, not published: `docs/devpost-draft.md`, `docs/blog-outline.md`, `docs/video-shot-list.md`.
 - [ ] 9. Fresh-clone check, then `docs/polish-report-2026-11-30.md` and the journal line.
