@@ -10,3 +10,6 @@ tools/dwell-sim-mcp/dist-scripts/
 *.code-workspace
 # Face clips for the camera-real e2e test (input-core 14.9) stay on the owner's machine, never in git (owner decision, 30 Nov 2026).
 test-media/
+
+# Devpost draft: kept local only
+docs/devpost-draft.md

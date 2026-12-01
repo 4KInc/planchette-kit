@@ -1,5 +1,5 @@
 # Planchette Kit
-Live: LIVE_URL TODO(owner)
+Live: https://planchette-kit-lwmxdereeq-uc.a.run.app
 
 
 Hands-free input for web apps: head pointing with dwell, a face-gesture switch, single-switch
