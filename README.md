@@ -89,9 +89,9 @@ There has been no testing with real users, with or without motor impairments.
 
 | Tested | Evidence |
 | --- | --- |
-| Unit and property tests (Vitest, fast-check) | `npm test` on 30 Nov 2026: skeleton 813 tests in 48 files (14 property-test files), dwell-sim-mcp 769 in 93 (27), board 389 in 39 (10), seance 278 in 39 (14) |
+| Unit and property tests (Vitest, fast-check) | `npm test` on 1 Dec 2026: skeleton 824 tests in 49 files (14 property-test files), dwell-sim-mcp 769 in 93 (27), board 389 in 39 (10), seance 278 in 39 (14) |
 | Simulator gates, with simulated users only | Board, four layouts ([`docs/board-gate.md`](docs/board-gate.md)); Séance Spell rounds, Start view and Summary, six layouts ([`docs/seance-gate.md`](docs/seance-gate.md)) |
-| axe, keyboard and switch-scanning e2e in Chromium (Playwright), on the dev server and the production build | `npm run test:e2e` on 30 Nov 2026: 342 passed, 2 skipped (the real-camera test, which needs a face clip that is kept out of git) |
+| axe, keyboard and switch-scanning e2e in Chromium (Playwright), on the dev server and the production build | `npm run test:e2e` on 1 Dec 2026: 366 passed, 2 skipped (the real-camera test, which needs a face clip that is kept out of git) |
 | Camera refused: the failure message, then mouse click and Space scanning on the Board and Séance | `apps/board/test/board-no-camera.e2e.ts`, `apps/seance/test/seance-no-camera.e2e.ts` |
 | Smoke tests under the production CSP (nginx image, Chromium's built-in fake camera) | `deploy/smoke/`: 7 of 7 passed against the local image on 30 Nov 2026 |
 | The power installed in Kiro IDE | Imported from the folder on 28 Nov 2026; the simulator server showed Connected with 3 tools ([journal](docs/kiro-journal.md)) |
@@ -121,8 +121,13 @@ People who cannot use their hands or speak reliably, for example people living w
 
 ## Run it
 
+Needs **Node.js 22 (22.12 or later) or Node.js 24**; Node 23 and 25 are not supported: `vitest` 5.1.1 requires `^22.12.0 || ^24.0.0 || >=26.0.0`
+and `@axe-core/playwright` 4.14.0 requires `>=22.12.0` (from `package-lock.json`). Checked on Node 24.6.0 and npm 11.5.1.
+The Kiro power on its own needs only Node 20 or later. `npm run test:e2e` needs Chromium for Playwright
+(`npx playwright install chromium`) and ffmpeg only if you keep a face clip in `test-media/`.
+
 ```
-npm install
+npm ci
 npm run dev     # the landing page at /, with links to the four pages below
 npm test        # unit and property tests
 npm run build   # production build in dist/
