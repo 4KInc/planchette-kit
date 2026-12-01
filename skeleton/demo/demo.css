@@ -1,18 +1,19 @@
 /*
- * Halloween theme for the skeleton demo. Contrast (WCAG AA): every text colour is at least
- * 4.5:1 and every outline at least 3:1 against the dark background; the scan highlight's
- * yellow tint is darkened by the target's own very dark fill so text on it stays above 4.5:1
- * (checked by skeleton/test/demo.e2e.ts). The stylesheet is a file, not inline, because the
- * page's Content-Security-Policy allows styles from the same origin only.
+ * The skeleton demo, in the shared design system (skeleton/assets/app-chrome.css): warm dark ink, bone text,
+ * brass for edges and focus. This file declares no colour; every name below maps onto a shared token, so the
+ * demo reads as the same product as the landing page, the Board and Séance. Contrast (WCAG AA): text 4.5:1 and
+ * outlines 3:1 against the dark ground; the scan highlight's yellow tint is darkened by the target's own very dark
+ * fill so text on it stays above 4.5:1 (checked by skeleton/test/demo.e2e.ts). The stylesheet is a file, not inline,
+ * because the page's Content-Security-Policy allows styles from the same origin only.
  */
 :root {
-  --bg: #0c0414;
-  --panel: #1a0b2b;
-  --text: #fff4e0;
-  --orange: #ff9a3c;
-  --purple: #c9a2ff;
-  --focus: #ffe14d;
-  --muted: #e0cfee;
+  --bg: var(--pk-ink-950);
+  --panel: var(--pk-ink-900);
+  --text: var(--pk-bone);
+  --accent: var(--pk-brass-300);
+  --edge: var(--pk-edge-dark);
+  --focus: var(--pk-brass-300);
+  --muted: var(--pk-bone-muted);
   --target-size: 96px;
   --target-gap: 16px;
   /* The shared header and footer (skeleton/assets/app-chrome.css) in the demo's palette. */
@@ -20,21 +21,22 @@
   --pk-surface: var(--panel);
   --pk-text: var(--text);
   --pk-muted: var(--muted);
-  --pk-edge: var(--purple);
+  --pk-edge: var(--edge);
   --pk-focus: var(--focus);
+  --pk-accent: var(--accent);
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   min-height: 100vh;
-  font: 20px/1.4 system-ui, sans-serif;
+  font: 20px/1.4 var(--pk-font-sans);
   color: var(--text);
   background: var(--bg);
 }
-.pk-header .pk-app-name { color: var(--orange); }
+.pk-header .pk-app-name { color: var(--accent); }
 /* Room under the page for the fixed footer. */
 body { padding-bottom: 64px; }
-h2 { margin: 0 0 12px; font-size: 24px; color: var(--purple); }
+h2 { margin: 0 0 12px; font: bold 24px/1.4 var(--pk-font-serif); color: var(--accent); }
 main {
   display: flex;
   flex-wrap: wrap;
@@ -47,12 +49,12 @@ main {
   main { flex-wrap: nowrap; }
   .log, .controls { flex: 1 1 0; width: auto; }
 }
-section { background: var(--panel); border: 3px solid var(--purple); border-radius: 12px; padding: 16px; }
+section { background: var(--panel); border: 3px solid var(--edge); border-radius: var(--pk-radius-lg); padding: 16px; }
 #camera-status { min-height: 1px; }
 #camera-status [data-planchette="tracking-indicator"] {
   padding: 8px 12px;
-  border: 3px solid var(--orange);
-  border-radius: 8px;
+  border: 3px solid var(--accent);
+  border-radius: var(--pk-radius);
   background: var(--panel);
   color: var(--text);
   max-width: 34em;
@@ -62,8 +64,9 @@ button, select, textarea {
   font: inherit;
   color: var(--text);
   background: var(--panel);
-  border: 3px solid var(--orange);
-  border-radius: 8px;
+  border: 3px solid var(--accent);
+  border-radius: var(--pk-radius);
+  box-shadow: var(--pk-shadow-raised);
   padding: 8px 14px;
   min-height: 48px;
 }
@@ -71,7 +74,7 @@ button { cursor: pointer; }
 button[hidden] { display: none; }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 label { display: block; margin: 12px 0 4px; }
-textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 16px; }
+textarea { width: 100%; font-family: var(--pk-font-mono); font-size: 16px; }
 .advanced { margin-top: 12px; }
 .advanced summary { cursor: pointer; min-height: 48px; line-height: 48px; color: var(--text); }
 .advanced summary:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
@@ -83,7 +86,7 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 16px; }
 .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--target-gap); margin-top: var(--target-gap); }
 .target {
   background: var(--bg);
-  border-color: var(--orange);
+  border-color: var(--accent);
   font-size: 20px;
   font-weight: bold;
   padding: 4px 6px;
@@ -96,8 +99,8 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 16px; }
   justify-content: center;
   line-height: 1.2;
 }
-.target[data-role="cancel"], .target[data-role="undo"] { border-color: var(--purple); }
-.target .icon { width: 36px; height: 36px; flex: 0 0 auto; color: var(--orange); }
+.target[data-role="cancel"], .target[data-role="undo"] { border-color: var(--edge); }
+.target .icon { width: 36px; height: 36px; flex: 0 0 auto; color: var(--accent); }
 .target .label { white-space: nowrap; }
 .target.picked { border-style: dashed; }
 .log { width: 22em; max-width: 100%; }
@@ -109,7 +112,7 @@ textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 16px; }
   justify-content: center;
   text-align: center;
   border: 3px dotted var(--text);
-  border-radius: 12px;
+  border-radius: var(--pk-radius-lg);
   padding: 8px;
 }
 .rest p { margin: 0; }
