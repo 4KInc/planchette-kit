@@ -105,7 +105,7 @@ describe('P6 scan coverage', () => {
       }),
       { numRuns: 200 },
     );
-  });
+  }, 15_000); // about 3.5 s alone; 5 s timed out once with two test runs at once (polish pass, 30 Nov 2026)
 
   it('a grid: every row once per loop in order, then cancel, for each loop, then a pause', () => {
     fc.assert(
