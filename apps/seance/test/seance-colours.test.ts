@@ -223,3 +223,30 @@ describe('board ornaments', () => {
     expect(css).toMatch(/\.ornament path, \.ornament polygon\s*\{\s*fill: var\(--ornament\);\s*stroke: none;/);
   });
 });
+describe('the aged board and the candle (design pass)', () => {
+  it('the candle glow is a brass wash of at most 0.12, and text on it keeps its ratios', () => {
+    const candle = parse(token('candle'));
+    expect(candle.a).toBeLessThanOrEqual(0.12);
+    for (const under of [ground, c('moon-glow')]) {
+      const lit = blend(candle, under);
+      expect(ratio(c('bone'), lit)).toBeGreaterThanOrEqual(7);
+      expect(ratio(c('muted'), lit)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('the candle is drawn only when motion is allowed, flickers no faster than 5 s, and is off otherwise', () => {
+    expect(css).toMatch(/\.candle\s*\{\s*display:\s*none;\s*\}/);
+    const motion = css.slice(css.indexOf('@media (prefers-reduced-motion: no-preference)'));
+    expect(motion).toMatch(/\.candle\s*\{[^}]*display:\s*block[^}]*animation:\s*flicker\s+5s/);
+    expect(motion).toMatch(/@keyframes flicker \{ from \{ opacity: 0\.85; \} to \{ opacity: 1; \} \}/);
+  });
+  it('the board panel and the tiles are decoration behind the tiles: no size, no pointer, under the tile fill', () => {
+    const panel = /\.board-area::before\s*\{[^}]*\}/.exec(css)![0];
+    expect(panel).toMatch(/position:\s*absolute/);
+    expect(panel).toMatch(/z-index:\s*-2/);
+    expect(panel).toMatch(/pointer-events:\s*none/);
+    expect(panel).not.toMatch(/(^|[^-])(width|height|margin|padding):/);
+    expect(c('edge')).toEqual(parse(token('brass-rim')).rgb);
+    // Tile text sits on the lightest stop of the tile gradient (surface-2): 7:1.
+    expect(ratio(c('bone'), surface2)).toBeGreaterThanOrEqual(7);
+  });
+});

@@ -60,6 +60,33 @@ try {
   await page.locator('#board-section').waitFor({ state: 'visible' });
   await page.waitForTimeout(1200);
   await shot(page, 'seance-play');
+
+  // The head pointer: synthetic head samples (no camera), the planchette cursor part-way through a dwell.
+  const lookAt = (page, id, n, t0) => page.evaluate(([target, count, start]) => {
+    const planchette = (window.planchetteSeance ?? window.planchetteBoard ?? window.planchetteLanding).planchette;
+    let x = (innerWidth - 1) / 2, y = (innerHeight - 1) / 2;
+    if (target !== 'centre') { const r = document.querySelector(`[data-planchette-target="${target}"]`).getBoundingClientRect(); x = r.x + r.width / 2; y = r.y + r.height / 2; }
+    const inv = (u) => { const dz = (u - 0.5) * 2 * 14.5; return dz === 0 ? 0 : Math.sign(dz) * (Math.abs(dz) + 0.5); };
+    const rotation = { yaw: inv(x / (innerWidth - 1)), pitch: inv(1 - y / (innerHeight - 1)) };
+    const samples = []; let t = start;
+    for (let i = 0; i < count; i++) samples.push({ now: (t += 33), source: 'camera', faces: [{ bbox: { cx: 0.5, cy: 0.5, w: 0.3, h: 0.3 }, rotation, confidence: 1, gestureScores: { jawOpen: 0, browRaise: 0 } }] });
+    planchette.feedSamples(samples);
+    return t;
+  }, [id, n, t0]);
+  for (const [name, url, begin, goal] of [['seance-head', '/seance/', true, 'letter-h'], ['board-head', '/board/', false, 'core-want'], ['landing-head', '/', false, 'card-board']]) {
+    const page = await open(url);
+    await page.locator('#mode').selectOption('head + dwell');
+    let t = (await page.evaluate(() => performance.now())) + 300;
+    t = await lookAt(page, 'centre', 60, t);
+    if (begin) {
+      t = await lookAt(page, 'begin', 100, t);
+      await page.locator('#board-section').waitFor({ state: 'visible' });
+      t = await lookAt(page, 'rest-area', 60, t);
+    }
+    t = await lookAt(page, goal, 38, t);
+    await page.screenshot({ path: path.join(outDir, `${name}-${label}.png`) });
+    await page.context().close();
+  }
 } finally {
   await browser.close();
   await server.close();

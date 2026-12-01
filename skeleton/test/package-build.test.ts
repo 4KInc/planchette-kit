@@ -28,6 +28,7 @@ const EXPECTED_UI_EXPORTS = [
   'PAGE_FIT',
   'chromeIcon',
   'createDwellRing',
+  'createPointerCursor',
   'createRecordingPanel',
   'createScanHighlight',
   'createSettingsGate',

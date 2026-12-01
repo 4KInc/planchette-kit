@@ -6,7 +6,7 @@
  */
 /// <reference types="vite/client" />
 import { createPlanchette, type Planchette, type Profile } from '@planchette/skeleton';
-import { createDwellRing, createRecordingPanel, createScanHighlight, modeLabelsOf, mountInputControls, recordingPanelRequested } from '@planchette/skeleton/ui';
+import { createDwellRing, createPointerCursor, createRecordingPanel, createScanHighlight, modeLabelsOf, mountInputControls, recordingPanelRequested } from '@planchette/skeleton/ui';
 import { mountSeanceChrome } from './seance-chrome.js';
 import { messages } from './messages.js';
 import { mountSeanceDom, type SeanceDom } from './seance-dom.js';
@@ -60,6 +60,7 @@ export function startSeance(doc: Document = document, options: StartOptions = {}
     writeSeanceProfile(storage, JSON.parse(planchette.exportProfile()) as Partial<Profile>, prefs);
   };
   createDwellRing(planchette, { shape: 'outline' });
+  createPointerCursor(planchette);
   createScanHighlight(planchette);
   // Mounted before the DOM layer so the camera toggle has its label when it is registered.
   const controls = mountInputControls({

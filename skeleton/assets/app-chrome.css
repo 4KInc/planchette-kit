@@ -38,6 +38,7 @@
   --pk-shadow: rgba(10, 6, 2, 0.45);
   --pk-veil: rgba(10, 6, 2, 0.6);
   --pk-fog: rgba(203, 189, 159, 0.07);
+  --pk-candle: rgba(224, 176, 79, 0.12);
   /* palette: AAC word categories on paper (the Board). Fill / edge; docs/design/visual-pass.md lists the key. */
   --pk-cat-pronoun-fill: #f6e08a;
   --pk-cat-pronoun-edge: #6b5400;
@@ -259,3 +260,23 @@
   pointer-events: none;
 }
 .pk-rec p { margin: 0; }
+/*
+ * The pointer cursor (src/ui/pointer-cursor.ts): a planchette with a viewing window; the dwell ring is drawn inside
+ * the window. Fixed to the viewport, no pointer events, so it takes no space and moves no target. Shown in the head
+ * modes only. Drawn in the shared tokens: a dark halo (so it reads on paper and on ink), a brass rim, an open window,
+ * and in the window a ring: a bone edge, a dark track and a brass arc (arc on track 9:1, track on edge 15:1).
+ */
+.pk-cursor { position: fixed; left: 0; top: 0; z-index: 2147483645; display: none; overflow: visible; pointer-events: none; }
+.pk-cursor[data-visible="true"] { display: block; }
+.pk-cursor-halo { fill: none; stroke: var(--pk-ink-950); stroke-width: 9; stroke-linejoin: round; }
+.pk-cursor-body { fill: var(--pk-ink-800); fill-opacity: 0.6; stroke: var(--pk-brass-300); stroke-width: 3.5; stroke-linejoin: round; }
+.pk-cursor-window { fill: none; stroke: var(--pk-brass-300); stroke-width: 3; }
+.pk-cursor-edge { fill: none; stroke: var(--pk-bone); stroke-width: 10; }
+.pk-cursor-track { fill: none; stroke: var(--pk-ink-950); stroke-width: 7; }
+.pk-cursor-arc { fill: none; stroke: var(--pk-brass-300); stroke-width: 4; stroke-linecap: butt; }
+.pk-cursor-tick { display: none; fill: none; stroke: var(--pk-bone); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.pk-cursor[data-state="selected"] .pk-cursor-tick { display: block; }
+.pk-cursor[data-state="selected"] .pk-cursor-arc { stroke: var(--pk-bone); }
+@media (prefers-contrast: more) {
+  .pk-cursor-body, .pk-cursor-window { stroke-width: 5; }
+}

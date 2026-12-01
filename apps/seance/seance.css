@@ -24,6 +24,12 @@
   --planchette-window: var(--pk-ink-950);
   --planchette-rim: var(--moss);
   --fog: var(--pk-fog);
+  /* The aged board: dark wood in two tones, a brass rim, and a candle glow (a brass wash at 12 %). */
+  --wood-1: var(--pk-ink-800);
+  --wood-2: var(--pk-ink-900);
+  --wood-grain: var(--pk-ink-700);
+  --brass-rim: var(--pk-edge-dark);
+  --candle: var(--pk-candle);
   /* sizes: the Profile defaults (accessibility.md); the page never shrinks below them */
   --target-size: 96px;
   --target-gap: 16px;
@@ -98,6 +104,21 @@ body {
 section { margin: 0; padding: 0; }
 .spell { grid-area: spell; min-height: 0; }
 .board-area { grid-area: board; position: relative; isolation: isolate; }
+/* The aged board: a panel of dark wood drawn behind the tiles and a little beyond them (into the gaps and the page's
+   padding), with a faint grain and a brass rim. Decoration only: it takes no space, so no tile moves. */
+.board-area::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  z-index: -2;
+  border: 2px solid var(--brass-rim);
+  border-radius: var(--pk-radius-lg);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, var(--wood-grain) 7px 8px),
+    linear-gradient(160deg, var(--wood-1), var(--wood-2));
+  box-shadow: inset 0 0 0 4px var(--wood-2), inset 0 0 0 5px var(--wood-grain);
+  pointer-events: none;
+}
 .side {
   grid-area: side;
   display: grid;
@@ -117,9 +138,10 @@ section { margin: 0; padding: 0; }
   gap: 16px;
   font: 48px/1 var(--pk-font-serif);
   color: var(--bone);
-  background: var(--surface);
+  background: linear-gradient(175deg, var(--surface-2), var(--surface));
   border: 3px solid var(--edge);
   border-radius: 10px;
+  box-shadow: inset 0 1px 0 var(--wood-grain), var(--pk-shadow-raised);
   overflow: hidden;
   white-space: nowrap;
 }
@@ -135,6 +157,7 @@ button {
   background: var(--surface);
   border: var(--pk-border) solid var(--edge);
   border-radius: var(--pk-radius);
+  box-shadow: var(--pk-shadow-raised);
   padding: 8px 14px;
   min-height: 48px;
   cursor: pointer;
@@ -153,7 +176,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
   word-break: normal;
   hyphens: none;
 }
-.target[aria-pressed="true"] { background: var(--surface-2); border-width: 4px; }
+.target[aria-pressed="true"] { background: var(--surface-2); border-width: 4px; box-shadow: var(--pk-shadow-inset); }
+.target:hover { border-color: var(--lantern); }
 /* An empty Suggestion slot keeps its place but cannot be seen, focused or selected. */
 .target[data-empty="true"] { visibility: hidden; }
 .target[data-held="true"] { border-style: dashed; background: transparent; cursor: default; }
@@ -170,7 +194,18 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
    behind the labels: the planchette is before the board in the page, and the buttons are positioned, so their text and
    borders paint over it (Requirement 19 AC 3). */
 .board .target { background: transparent; }
-.board .target::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--surface); border-radius: calc(var(--pk-radius) - 2px); }
+.board .target::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* an engraved tile: a lit top edge, a shadowed foot, a faint lighter wood at the top */
+  background: linear-gradient(175deg, var(--surface-2), var(--surface));
+  box-shadow: inset 0 1px 0 var(--wood-grain), 0 2px 0 var(--pk-shadow);
+  border-radius: calc(var(--pk-radius) - 2px);
+}
+/* The letters are engraved: a dark cut above and a light edge below. */
+.board .letter, .board .word { text-shadow: 0 -1px 0 var(--ground), 0 1px 0 var(--wood-grain); }
 .board .target[data-held="true"]::before { background: transparent; }
 .board.following .target { pointer-events: none; }
 .board [data-row="0"] { grid-row: 1; }
@@ -230,9 +265,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
   gap: var(--target-gap);
   height: calc(var(--target-size) * 6 + var(--target-gap) * 5);
   padding: 16px;
-  background: var(--surface);
+  background: linear-gradient(175deg, var(--surface-2), var(--surface) 40%);
   border: 2px solid var(--edge);
   border-radius: 10px;
+  box-shadow: inset 0 1px 0 var(--wood-grain);
   overflow: hidden;
 }
 .stats { flex: 1 1 auto; max-height: calc(var(--target-size) * 2.6); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--target-gap); align-items: stretch; min-height: 0; }
@@ -257,9 +293,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
   gap: calc(var(--target-gap) * 3);
   height: calc(var(--target-size) * 6 + var(--target-gap) * 5);
   padding: 16px;
-  background: var(--surface);
+  background: linear-gradient(175deg, var(--surface-2), var(--surface) 40%);
   border: 2px solid var(--edge);
   border-radius: 10px;
+  box-shadow: inset 0 1px 0 var(--wood-grain);
   overflow: hidden;
 }
 .type-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--target-gap) * 3); }
@@ -359,7 +396,22 @@ select, input[type="number"] {
 #about-body p { margin: 0 0 8px; }
 /* Motion: only when the person has not asked for less. The glow is a change of at most 15 % in
    opacity over 4 s; the fog drifts on 40 s and 90 s cycles, at most 0.12 opacity. */
+/* The candle: a warm glow low on the left, behind the board. It exists only when motion is allowed; under
+   reduced motion it is not drawn at all. Opacity 0.85 to 1 over 5 s, no faster. */
+.candle { display: none; }
 @media (prefers-reduced-motion: no-preference) {
+  .candle {
+    display: block;
+    position: absolute;
+    left: -160px;
+    bottom: -120px;
+    width: 640px;
+    height: 640px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--candle) 0%, transparent 68%);
+    animation: flicker 5s ease-in-out infinite alternate;
+  }
+  @keyframes flicker { from { opacity: 0.85; } to { opacity: 1; } }
   .glide { transition: transform var(--glide-ms, 900ms) ease-in-out; }
   .glide[data-snap="true"] { transition: none; }
   .glide-art { animation: breathe 4s ease-in-out infinite alternate; }

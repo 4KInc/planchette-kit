@@ -4,6 +4,7 @@
  * The tracking indicator is built in: see the `trackingIndicator` option.
  */
 export { createDwellRing, type DwellRing, type DwellRingOptions, type DwellRingShape } from './dwell-ring.js';
+export { createPointerCursor, type PointerCursor, type PointerCursorOptions } from './pointer-cursor.js';
 export { createScanHighlight, type ScanHighlight, type ScanHighlightOptions } from './scan-highlight.js';
 export {
   mountInputControls,
