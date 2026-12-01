@@ -6,7 +6,7 @@
  */
 /// <reference types="vite/client" />
 import { createPlanchette, type Planchette, type Profile } from '@planchette/skeleton';
-import { createDwellRing, createScanHighlight, mountInputControls } from '@planchette/skeleton/ui';
+import { createDwellRing, createRecordingPanel, createScanHighlight, modeLabelsOf, mountInputControls, recordingPanelRequested } from '@planchette/skeleton/ui';
 import { mountSeanceChrome } from './seance-chrome.js';
 import { messages } from './messages.js';
 import { mountSeanceDom, type SeanceDom } from './seance-dom.js';
@@ -90,6 +90,19 @@ export function startSeance(doc: Document = document, options: StartOptions = {}
   if (planchette.getProfile().startCameraOnLoad) {
     controls.setCameraOn(true);
     planchette.startCamera().catch(() => controls.setCameraOn(false)); // the indicator shows the failure
+  }
+  // ?rec=1: the recording panel for screen recordings (time, selections, Undo, input mode).
+  // Off by default; it stores and sends nothing, and it is not a target.
+  const side = doc.querySelector<HTMLElement>('.side');
+  const rest = doc.querySelector<HTMLElement>('[data-planchette-target="rest-area"]');
+  if (recordingPanelRequested(win.location.search) && side !== null && rest !== null) {
+    createRecordingPanel(planchette, {
+      document: doc,
+      undoIds: ['undo'],
+      modeLabels: modeLabelsOf(messages.controls.modes),
+      column: side,
+      restArea: rest,
+    });
   }
   // For the end-to-end tests and for people trying Séance in the console.
   (win as unknown as { planchetteSeance: { planchette: Planchette } }).planchetteSeance = { planchette };

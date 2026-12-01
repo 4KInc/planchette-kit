@@ -21,6 +21,12 @@ export const messages = {
   lowConfidence: 'The camera can only just see your face. Move into the middle of the picture, a little closer, or into better light.',
   /** Said after every failure message: the person is never left without a way to go on. */
   alternatives: 'You can keep going now with switch scanning or the mouse.',
+  /** The ?rec=1 recording panel (ui/recording-panel.ts). */
+  recordingPanel: {
+    label: 'Recording panel',
+    time: (elapsed: string | null): string => `Since first selection: ${elapsed ?? 'not started'}`,
+    counts: (selections: number, undos: number, mode: string): string => `Selections ${selections}. Undo or delete ${undos}. ${mode}.`,
+  },
   failure: {
     /** Permission denied (the browser rejected getUserMedia), by cause. */
     denied:

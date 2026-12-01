@@ -6,8 +6,9 @@
  */
 /// <reference types="vite/client" />
 import { createPlanchette, type Planchette, type Profile } from '@planchette/skeleton';
-import { createDwellRing, createScanHighlight } from '@planchette/skeleton/ui';
+import { createDwellRing, createRecordingPanel, createScanHighlight, modeLabelsOf, recordingPanelRequested } from '@planchette/skeleton/ui';
 import { mountBoardChrome } from './board-chrome.js';
+import { messages } from './messages.js';
 import { mountBoardControls } from './board-controls.js';
 import { mountBoardDom, type BoardDom } from './board-dom.js';
 import { mountBoardSettings } from './board-settings-dom.js';
@@ -230,6 +231,19 @@ export function startBoard(
   if (shouldStartCameraOnLoad(planchette.getProfile())) {
     controls.setCameraOn(true);
     planchette.startCamera().catch(() => controls.setCameraOn(false)); // the indicator shows the failure
+  }
+  // ?rec=1: the recording panel for screen recordings (time, selections, Undo and Delete, input mode).
+  // Off by default; it stores and sends nothing, and it is not a target.
+  const side = doc.querySelector<HTMLElement>('.side');
+  const rest = doc.querySelector<HTMLElement>('[data-planchette-target="rest-area"]');
+  if (recordingPanelRequested(win.location.search) && side !== null && rest !== null) {
+    createRecordingPanel(planchette, {
+      document: doc,
+      undoIds: ['undo', 'backspace-action', 'clear'],
+      modeLabels: modeLabelsOf(messages.controls.modes),
+      column: side,
+      restArea: rest,
+    });
   }
   // For the end-to-end tests and for people trying the Board in the console.
   (win as unknown as { planchetteBoard: { planchette: Planchette; quickPhrases: QuickPhrasesStore } }).planchetteBoard = {

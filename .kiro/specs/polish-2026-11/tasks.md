@@ -11,7 +11,7 @@
   and stays within 25 lines.
 - [x] 4. Evidence and honest limits in the README: "Why 2100 ms", "What has and hasn't been tested",
   "Who it is for" and "What it is not".
-- [ ] 5. `?rec=1` recording panel on the Board and Séance, with tests and one README line.
+- [x] 5. `?rec=1` recording panel on the Board and Séance, with tests and one README line.
 - [ ] 6. `docs/kiro-usage.md` in the judges' order, linked from the README.
 - [ ] 7. Tidy the specs: do each small unchecked task or mark it "not done: <reason>".
 - [ ] 8. Drafts, not published: `docs/devpost-draft.md`, `docs/blog-outline.md`, `docs/video-shot-list.md`.

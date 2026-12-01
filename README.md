@@ -135,6 +135,8 @@ npm run build   # production build in dist/
 | [`/seance/`](seance/index.html) | App B, Séance, a head-pointer practice game ([`apps/seance/`](apps/seance/)) |
 | [`/demo/`](demo/index.html) | The skeleton demo: summon a spirit ([`skeleton/demo/`](skeleton/demo/)) |
 | [`/simulator/`](simulator/index.html) | How the 2100 ms default dwell time was chosen ([`docs/board-gate.md`](docs/board-gate.md), [`docs/seance-gate.md`](docs/seance-gate.md)) |
+`?rec=1` shows timing for screen recordings: add it to the Board or Séance address (for example `/board/?rec=1`) for a small panel with the time since the first selection, the number of selections, the number of Undo and Delete actions, and the input mode. It is off by default, is not a target, is skipped by scanning, and stores and sends nothing (`skeleton/src/ui/recording-panel.ts`).
+
 Séance opens on a Start view where you choose a Round type and the choice is remembered. **Spell**: point at the
 letter the spirit marks, while a planchette (an original drawing) glides to it. **Follow**: the planchette is the
 target; it moves from letter to letter at a slow, medium or fast speed, you keep the pointer on it, and it waits

@@ -23361,6 +23361,12 @@ var init_messages = __esm({
       lowConfidence: "The camera can only just see your face. Move into the middle of the picture, a little closer, or into better light.",
       /** Said after every failure message: the person is never left without a way to go on. */
       alternatives: "You can keep going now with switch scanning or the mouse.",
+      /** The ?rec=1 recording panel (ui/recording-panel.ts). */
+      recordingPanel: {
+        label: "Recording panel",
+        time: (elapsed) => `Since first selection: ${elapsed ?? "not started"}`,
+        counts: (selections, undos, mode) => `Selections ${selections}. Undo or delete ${undos}. ${mode}.`
+      },
       failure: {
         /** Permission denied (the browser rejected getUserMedia), by cause. */
         denied: "The camera is blocked for this page. To use head pointing, allow the camera in your browser settings, then try the camera again.",

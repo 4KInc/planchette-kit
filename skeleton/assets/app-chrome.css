@@ -171,3 +171,23 @@
     border-bottom: var(--pk-border) solid var(--pk-edge);
   }
 }
+
+/*
+ * The ?rec=1 recording panel (src/ui/recording-panel.ts). Placed by script in free space (or over the
+ * rest area, which holds no target). It ignores the pointer and holds nothing focusable. No animation.
+ */
+.pk-rec {
+  position: fixed;
+  z-index: 20;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 2px var(--pk-space-3);
+  font: 18px/1.25 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--pk-text);
+  background: var(--pk-surface);
+  border: 2px solid var(--pk-edge);
+  border-radius: var(--pk-radius);
+  pointer-events: none;
+}
+.pk-rec p { margin: 0; }

@@ -23,3 +23,13 @@ export {
   type AppChromeText,
   type ChromeHost,
 } from './app-chrome.js';
+export {
+  createRecordingPanel,
+  formatElapsed,
+  modeLabelsOf,
+  recordingPanelRequested,
+  placeRecordingPanel,
+  type RecordingPanel,
+  type RecordingPanelOptions,
+  type RecordingPanelText,
+} from './recording-panel.js';
