@@ -6,7 +6,7 @@
  */
 /// <reference types="vite/client" />
 import { createPlanchette, type Planchette, type Profile } from '@planchette/skeleton';
-import { createDwellRing, createRecordingPanel, createScanHighlight, modeLabelsOf, recordingPanelRequested } from '@planchette/skeleton/ui';
+import { createDwellRing, createPointerCursor, createRecordingPanel, createScanHighlight, modeLabelsOf, recordingPanelRequested } from '@planchette/skeleton/ui';
 import { mountBoardChrome } from './board-chrome.js';
 import { messages } from './messages.js';
 import { mountBoardControls } from './board-controls.js';
@@ -207,6 +207,7 @@ export function startBoard(
   const saveCurrentProfile = (): void => app.saveProfile(JSON.parse(planchette.exportProfile()) as Partial<Profile>);
   const dom = mountBoardDom({ host: planchette, app, document: doc });
   createDwellRing(planchette, { shape: 'outline' });
+  createPointerCursor(planchette);
   createScanHighlight(planchette);
   // Mounted before the DOM layer so the toggle has its label (and size) when it is registered.
   // The Profile is saved here, on a mode change and when calibration ends (Task 18.1).

@@ -12,7 +12,7 @@
  */
 /// <reference types="vite/client" />
 import { createPlanchette, type Planchette, type Profile } from '@planchette/skeleton';
-import { chromeIcon, createDwellRing, createScanHighlight, mountAppChrome, mountInputControls } from '@planchette/skeleton/ui';
+import { chromeIcon, createDwellRing, createPointerCursor, createScanHighlight, mountAppChrome, mountInputControls } from '@planchette/skeleton/ui';
 import { SPIRIT_ICONS } from './icons.js';
 import { messages } from './messages.js';
 const SPIRITS = Object.keys(messages.spirits) as Array<keyof typeof messages.spirits>;
@@ -50,6 +50,7 @@ for (const id of SPIRITS) {
 }
 const labels = new Map<string, string>(SPIRITS.map((id) => [id, messages.spirits[id]]));
 createDwellRing(planchette);
+createPointerCursor(planchette);
 createScanHighlight(planchette);
 mountInputControls({
   host: planchette,

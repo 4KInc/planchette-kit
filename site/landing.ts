@@ -9,6 +9,7 @@ import { createPlanchette, type Planchette } from '@planchette/skeleton';
 import {
   chromeIcon,
   createDwellRing,
+  createPointerCursor,
   createScanHighlight,
   createTargetRegistry,
   mountAppChrome,
@@ -71,6 +72,7 @@ const chrome = mountAppChrome({
   text: { ...messages.chrome, appName: messages.landing.appName },
 });
 createDwellRing(planchette, { shape: 'outline' });
+createPointerCursor(planchette);
 createScanHighlight(planchette);
 mountInputControls({
   host: planchette,

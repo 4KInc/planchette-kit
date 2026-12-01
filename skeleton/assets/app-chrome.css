@@ -269,7 +269,7 @@
 .pk-cursor { position: fixed; left: 0; top: 0; z-index: 2147483645; display: none; overflow: visible; pointer-events: none; }
 .pk-cursor[data-visible="true"] { display: block; }
 .pk-cursor-halo { fill: none; stroke: var(--pk-ink-950); stroke-width: 9; stroke-linejoin: round; }
-.pk-cursor-body { fill: var(--pk-ink-800); fill-opacity: 0.6; stroke: var(--pk-brass-300); stroke-width: 3.5; stroke-linejoin: round; }
+.pk-cursor-body { fill: var(--pk-ink-800); fill-opacity: 0.2; stroke: var(--pk-brass-300); stroke-width: 3.5; stroke-linejoin: round; }
 .pk-cursor-window { fill: none; stroke: var(--pk-brass-300); stroke-width: 3; }
 .pk-cursor-edge { fill: none; stroke: var(--pk-bone); stroke-width: 10; }
 .pk-cursor-track { fill: none; stroke: var(--pk-ink-950); stroke-width: 7; }

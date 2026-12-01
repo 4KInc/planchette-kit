@@ -89,6 +89,15 @@ describe('the cursor in app-chrome.css', () => {
     return (hi! + 0.05) / (lo! + 0.05);
   };
   const rule = (sel: string): string => css.slice(css.indexOf(sel), css.indexOf('}', css.indexOf(sel)));
+  it('the ring is told from every page background: its dark track or its light edge is 3:1 or more on each, and the arc is 7:1 on the track', () => {
+    const backgrounds = [...decl.keys()].filter((k) => /^--pk-(ink-(950|900|800|700)|paper-(0|100|300)|cat-[a-z]+-fill)$/.test(k));
+    expect(backgrounds.length).toBe(13);
+    for (const bg of backgrounds) {
+      const best = Math.max(ratio('--pk-ink-950', bg), ratio('--pk-bone', bg));
+      expect(best, `ring on ${bg}`).toBeGreaterThanOrEqual(3);
+    }
+    expect(ratio('--pk-brass-300', '--pk-ink-950')).toBeGreaterThanOrEqual(7);
+  });
   it('ignores the pointer and sits above the page', () => {
     expect(rule('.pk-cursor {')).toMatch(/pointer-events: none/);
     expect(rule('.pk-cursor {')).toMatch(/position: fixed/);
