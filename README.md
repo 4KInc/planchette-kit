@@ -148,6 +148,11 @@ styles in `skeleton/assets/app-chrome.css`): the "Planchette Kit" home link, the
 words, the input mode and the camera button, and the not-a-medical-device line. On the Board and Séance it sits at
 the top of the side column instead of across the page; [`docs/shared-chrome.md`](docs/shared-chrome.md) says why.
 
+## How it was built with Kiro
+
+[`docs/kiro-usage.md`](docs/kiro-usage.md): the power, the specs, steering, hooks and MCP settings, with evidence, and
+answers to the Kiroween write-up questions.
+
 ## Kiro power
 `power-planchette/` is a Kiro power (Agent Plugins format: `plugin.json`, `mcp.json`, `skills/`) for
 developers who are building a hands-free web app. After you install it you can:
