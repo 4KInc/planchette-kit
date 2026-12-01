@@ -51,7 +51,8 @@ export const messages = {
     needsCameraHint:
       'Head and gesture modes need the camera: press Start camera. Or choose switch scanning or the mouse; they work without it.',
     firstRunHint: 'Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.',
-    privacyHint: 'Everything stays on this device. No camera picture is stored or sent.',
+    /** Empty on purpose: this page already shows the privacy line in its footer, and one sentence is shown once. */
+    privacyHint: '',
     calibrationFinished: 'Calibration finished.',
     calibrationStopped: 'Calibration stopped.',
     calibrationWorking: 'Calibration…',
