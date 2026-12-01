@@ -2,7 +2,7 @@
 
 1 Dec 2026. Restyle only: no target moved or changed size, and no gate number changed. The brief and the proof are below.
 
-Screenshots at 1366x768, before and after, are in this folder: `landing`, `board-empty`, `board-message`, `seance-start`, `seance-play` (`-before.png`, `-after.png`), and the head-pointer shots `landing-head`, `board-head`, `seance-head` (`-after.png` only: the head pointer had no drawing before).
+Screenshots at 1366x768, before and after, are in this folder: `landing`, `board-empty`, `board-message`, `seance-start`, `seance-play` (`-before.png`, `-after.png`), and the head-pointer shots `landing-head`, `board-head` (dwelling on "different", the longest Board word), `seance-head` (dwelling on H) (`-after.png` only: the head pointer had no drawing before).
 
 ## What changed
 
@@ -10,10 +10,13 @@ Screenshots at 1366x768, before and after, are in this folder: `landing`, `board
 - **Landing**: a hero with the planchette idea in one line and an inline SVG of a planchette over a letter row (E and G show either side of the window), four cards styled as one set, and one short label on each of the Cancel and Rest area boxes.
 - **Board**: aged paper, dark ink, brass edges, word categories after the Modified Fitzgerald Key, a labelled empty state in the Message bar, designed hover and pressed states.
 - **Séance**: an aged wood board panel with a brass rim behind the tiles, engraved tiles, a candle glow that is not drawn under reduced motion.
-- **Pointer cursor**: one planchette-shaped cursor (`createPointerCursor`, `skeleton/src/ui/pointer-cursor.ts`) shared by the landing page, the Board, Séance and the demo. It is an SVG, `pointer-events: none`, `aria-hidden`, and shows in the head modes only. Its window is open, so the target under it shows through, and dwell progress is a ring inside the window.
+- **Pointer cursor** (`createPointerCursor`, `skeleton/src/ui/pointer-cursor.ts`), shared by the landing page, the Board, Séance and the demo. Two SVG drawings, both `pointer-events: none` and `aria-hidden`, shown in the head modes only:
+  - **Between targets**: a planchette with an open window, its centre on the pointer.
+  - **Over a target**: the planchette steps aside and a frame stands around the target's edge, just outside its border (4 px out, inside the 16 px gap). Dwell progress fills the frame (a thick bone arc on a dark halo and a thin line), in quarter steps under reduced motion.
+- **Why the label stays readable.** A first version drew the planchette over the target, and its body covered the word ("want" on the Board, the letter on Séance). The options were an outline-only body with a window as wide as the label, a smaller planchette off the label, or the ring around the target's edge. The window option fails on size: "different" at 24 px is about 105 px wide in a 128 px cell, so a window that frames it is as big as the cell. An offset planchette fails because the pointer is at the centre of the word, so any mark at the pointer is on the word. The frame uses space the label never occupies, reads the same on paper and on wood (dark halo with a bone arc), and costs nothing in layout. The cost is that the planchette is seen between targets, not on them; over a target the frame, and the dwell outline inside the border, show where the pointer is.
 - **Demo page**: on the same tokens (colours, type). Its home link stays sans: the bar's home link is as wide as its text, and its width is in the exported demo layout.
 
-One thing in this pass is code and not only CSS: the cursor is a new UI helper in the skeleton, of the same kind as `createDwellRing` (it listens to public events and decides nothing). The brief asks for a cursor drawn as a planchette with a ring in its window, which CSS alone cannot do. The other non-CSS changes are small: the hero markup, an `aside` for the no-camera line, the Message bar's placeholder element, and the copy for the labels.
+One thing in this pass is code and not only CSS: the cursor is a new UI helper in the skeleton, of the same kind as `createDwellRing` (it listens to public events and decides nothing). The brief asks for a cursor drawn as a planchette that carries the dwell progress, which CSS alone cannot do. The other non-CSS changes are small: the hero markup, an `aside` for the no-camera line, the Message bar's placeholder element, and the copy for the labels.
 
 ## Tokens
 
@@ -57,8 +60,9 @@ Ratios use the WCAG relative luminance. The colour tests (`board-colours`, `ring
 | Focus-paper on paper-100 / paper-0 | 5.9 / 6.4 | 3 |
 | Ink text on pressed paper-300 | 12.5 | 4.5 |
 | Bone on ink-700 (moon and wood grain) | 11.0 | 7 |
-| Cursor ring: brass-300 arc on ink-950 track | 9.5 | 7 (test), 3 needed |
-| Cursor ring: the dark track or the bone edge on every page background (13 tested) | at least 3 on each | 3 |
+| Cursor frame: bone arc on the ink-950 halo | 15.8 | 7 (test), 3 needed |
+| Cursor frame: edge-dark line on the ink-950 halo | 5.4 | 3 |
+| Cursor frame: the dark halo or the bone arc on every page background (13 tested) | at least 3 on each | 3 |
 
 The dwell outline, the scan highlight and the tracking indicator keep their own fixed colours (white edge, near-black track, yellow arc; yellow tint), which are in TypeScript and unchanged. The Board's colour tests now also check the outline and the scan tint on every category fill.
 
@@ -90,6 +94,8 @@ OK: no layout moved, no gate number changed
 
 The pass changed two things that look like layout and are not. The demo's header buttons are as wide as their text, so the home link kept its sans type (a serif home link widened it and the check failed). The demo's panel headings kept a 1.4 line height for the same reason (24 px of serif at 1.2 moved every target down). The cursor test also compares every target's rectangle before and after the cursor appears, on the landing page, the Board, Séance and the demo.
 
+`skeleton/test/cursor-label.e2e.ts` checks the label rule. It puts the head pointer at the centre of "different" and "finished" (the two longest Board words, which the file also verifies) and of the Séance letters W and H, and holds it through a whole dwell, from arrival to just before the select. At five points it reads the label's text box from the DOM and samples it every 2 px against the drawn cursor geometry (`isPointInStroke` and `isPointInFill` on every visible cursor shape). No sample may be covered. A control puts the planchette over the label on purpose and requires the same check to find it. Run against the previous cursor, the check fails on all four cases.
+
 ## Accessibility
 
 `scripts/design-axe.mjs` runs axe on the landing page, the Board, Séance (Start and playing views) at 390, 1100, 1280, 1366 and 1920 px, each in the default setting, with `prefers-contrast: more`, and with `prefers-reduced-motion: reduce`. Final tree:
@@ -101,14 +107,14 @@ axe: 60 runs, 0 with violations
 Before this pass the same script found 15 violations at 390 and 1100 px (the no-camera line sat outside a landmark, and the Status message was a scrollable box nobody could focus). They are fixed: the line is an `aside`, and below 1200 px the message shows in full.
 
 - **Dwell, scan and focus**: the dwell outline and the scan highlight are unchanged, so they are exactly as visible as before; the colour tests check them on every new background (the category fills, with and without the scan tint). The focus ring is 4 px on every page: brass `#e0b04f` on ink (7.9 to 9.5:1) and rust `#9c3a0a` on paper (5.9 to 6.4:1).
-- **Reduced motion**: the candle is not drawn, the fog and glow are static, the cursor ring shows in quarter steps and the select tick has no pulse. With reduced motion requested, `document.getAnimations()` is empty on Séance.
+- **Reduced motion**: the candle is not drawn, the fog and glow are static, the cursor frame shows progress in quarter steps and has no pulse. With reduced motion requested, `document.getAnimations()` is empty on Séance.
 - **Motion allowed**: the candle flickers over 5 s (opacity 0.85 to 1); no animation is faster than 3 s.
 
 ## Tests
 
-- `npm test`: 833 skeleton, 769 dwell-sim-mcp, 403 Board and 281 Séance tests pass.
-- `npm run test:e2e`: 370 passed, 2 skipped (the real-camera test, which needs a local face clip, listed under two projects). The only edit after that full run was a type fix in `cursor.e2e.ts`, which was then run again alone: 4 passed.
-- New tests: `skeleton/test/pointer-cursor.test.ts`, `skeleton/test/cursor.e2e.ts`, the category and cursor-ring contrast tests in the Board's `board-colours` and `ring-contrast`, and the candle and board-panel tests in `seance-colours`.
+- `npm test`: 836 skeleton, 769 dwell-sim-mcp, 403 Board and 281 Séance tests pass.
+- `npm run test:e2e`: 375 passed, 2 skipped (the real-camera test, which needs a local face clip, listed under two projects).
+- New tests: `skeleton/test/pointer-cursor.test.ts`, `skeleton/test/cursor.e2e.ts`, `skeleton/test/cursor-label.e2e.ts`, the category contrast tests in the Board's `board-colours` and `ring-contrast`, and the candle and board-panel tests in `seance-colours`.
 
 ## What we do not claim
 

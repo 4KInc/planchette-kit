@@ -3,35 +3,55 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InputMode, Planchette } from '../src/api-types.js';
-import { CURSOR_RING_R, CURSOR_WINDOW, createPointerCursor } from '../src/ui/pointer-cursor.js';
-function fake(mode: InputMode): { p: Planchette; emit: (type: string, detail: unknown) => void } {
+import { CURSOR_WINDOW, FRAME_OUTSET, createPointerCursor } from '../src/ui/pointer-cursor.js';
+function fake(mode: InputMode, targets: ReadonlyArray<{ id: string; rect: { x: number; y: number; width: number; height: number } }> = []): { p: Planchette; emit: (type: string, detail: unknown) => void } {
   const t = new EventTarget();
   const p = {
     addEventListener: (type: string, fn: EventListener) => t.addEventListener(type, fn),
     removeEventListener: (type: string, fn: EventListener) => t.removeEventListener(type, fn),
     getProfile: () => ({ mode }),
+    getTargets: () => targets,
   } as unknown as Planchette;
   return { p, emit: (type, detail) => t.dispatchEvent(new CustomEvent(type, { detail })) };
 }
+const BOX = [{ id: 'a', rect: { x: 100, y: 50, width: 128, height: 96 } }];
 afterEach(() => {
   document.body.innerHTML = '';
   vi.useRealTimers();
 });
 describe('createPointerCursor', () => {
-  it('is an aria-hidden SVG that takes no pointer events and is hidden until the head moves', () => {
+  it('is aria-hidden SVG, takes no pointer events, and is hidden until the head moves', () => {
     const { p, emit } = fake('head + dwell');
     const c = createPointerCursor(p, { reducedMotion: true });
-    expect(c.element.getAttribute('aria-hidden')).toBe('true');
-    expect(c.element.getAttribute('focusable')).toBe('false');
-    expect(c.element.getAttribute('data-visible')).toBe('false');
+    for (const el of [c.element, c.frame]) {
+      expect(el.getAttribute('aria-hidden')).toBe('true');
+      expect(el.getAttribute('focusable')).toBe('false');
+      expect(el.getAttribute('data-visible')).toBe('false');
+    }
     emit('pointer-move', { x: 300, y: 200 });
     expect(c.element.getAttribute('data-visible')).toBe('true');
+    expect(c.frame.getAttribute('data-visible')).toBe('false');
   });
-  it('puts the centre of the window on the pointer', () => {
-    const { p, emit } = fake('head + dwell');
+  it('between targets: the centre of the window is the pointer', () => {
+    const { p, emit } = fake('head + dwell', BOX);
     const c = createPointerCursor(p, { size: 100, reducedMotion: true });
     emit('pointer-move', { x: 300, y: 200 });
     expect(c.element.style.transform).toBe(`translate(${300 - CURSOR_WINDOW.cx}px, ${200 - CURSOR_WINDOW.cy}px)`);
+  });
+  it('over a target: the planchette is not drawn (it would cover the label) and a frame stands just outside the border', () => {
+    const { p, emit } = fake('head + dwell', BOX);
+    const c = createPointerCursor(p, { reducedMotion: true });
+    emit('pointer-move', { x: 160, y: 100 });
+    expect(c.element.getAttribute('data-visible')).toBe('false');
+    expect(c.frame.getAttribute('data-visible')).toBe('true');
+    expect(c.frame.style.transform).toBe('translate(100px, 50px)');
+    const line = c.frame.querySelector('.pk-frame-line')!;
+    expect(Number(line.getAttribute('x'))).toBe(-FRAME_OUTSET);
+    expect(Number(line.getAttribute('width'))).toBe(128 + 2 * FRAME_OUTSET);
+    expect(Number(line.getAttribute('height'))).toBe(96 + 2 * FRAME_OUTSET);
+    emit('pointer-move', { x: 20, y: 20 });
+    expect(c.element.getAttribute('data-visible')).toBe('true');
+    expect(c.frame.getAttribute('data-visible')).toBe('false');
   });
   it('shows in the head modes only: not with the mouse or scanning', () => {
     const { p, emit } = fake('mouse');
@@ -43,39 +63,48 @@ describe('createPointerCursor', () => {
     expect(c.element.getAttribute('data-visible')).toBe('true');
     emit('mode-change', { mode: 'scan' });
     expect(c.element.getAttribute('data-visible')).toBe('false');
+    expect(c.frame.getAttribute('data-visible')).toBe('false');
   });
-  it('draws dwell progress as the ring inside the window: quarter steps when reduced, exact otherwise', () => {
-    for (const [reduced, expected] of [[true, 0.5], [false, 0.6]] as const) {
-      const { p, emit } = fake('head + dwell');
+  it('draws dwell progress along the frame: quarter steps when reduced, exact otherwise', () => {
+    for (const [reduced, expected] of [[true, 50], [false, 60]] as const) {
+      const { p, emit } = fake('head + dwell', BOX);
       const c = createPointerCursor(p, { reducedMotion: reduced });
-      emit('pointer-move', { x: 10, y: 10 });
+      emit('pointer-move', { x: 160, y: 100 });
       emit('dwell-progress', { targetId: 'a', progress: 0.6 });
-      const arc = c.element.querySelector('.pk-cursor-arc')!;
-      const len = 2 * Math.PI * CURSOR_RING_R;
-      expect(Number(arc.getAttribute('stroke-dashoffset'))).toBeCloseTo(len * (1 - expected));
-      expect(c.element.getAttribute('data-state')).toBe('filling');
-      expect(CURSOR_RING_R + 3).toBeLessThan(CURSOR_WINDOW.r); // the ring (with half its stroke) sits inside the window
+      const arc = c.frame.querySelector('.pk-frame-arc')!;
+      expect(Number(arc.getAttribute('stroke-dasharray')!.split(' ')[0])).toBeCloseTo(expected);
+      expect(arc.getAttribute('pathLength')).toBe('100');
+      expect(c.frame.getAttribute('data-state')).toBe('filling');
       c.destroy();
     }
   });
-  it('shows a tick on a head select, none on a scan select, and clears it; has no animation of its own', () => {
+  it('a head select fills the frame, a scan select does nothing, and it clears; no animation of its own', () => {
     vi.useFakeTimers();
-    const { p, emit } = fake('head + dwell');
+    const { p, emit } = fake('head + dwell', BOX);
     const c = createPointerCursor(p, { reducedMotion: true });
-    emit('pointer-move', { x: 10, y: 10 });
+    emit('pointer-move', { x: 160, y: 100 });
     emit('select', { targetId: 'a', source: 'scan' });
-    expect(c.element.getAttribute('data-state')).toBe('idle');
+    expect(c.frame.getAttribute('data-state')).toBe('idle');
     emit('select', { targetId: 'a', source: 'dwell' });
-    expect(c.element.getAttribute('data-state')).toBe('selected');
+    expect(c.frame.getAttribute('data-state')).toBe('selected');
+    expect(c.frame.querySelector('.pk-frame-arc')!.getAttribute('stroke-dasharray')).toBe('100 100');
     vi.advanceTimersByTime(700);
-    expect(c.element.getAttribute('data-state')).toBe('idle');
+    expect(c.frame.getAttribute('data-state')).toBe('idle');
     expect(c.element.getAnimations?.().length ?? 0).toBe(0);
   });
-  it('destroy removes it', () => {
+  it('draws nothing over the label: the planchette has no ring or tick, and the frame is outside the border box', () => {
+    const { p } = fake('head + dwell');
+    const c = createPointerCursor(p);
+    expect(c.element.querySelectorAll('circle').length).toBe(1); // the open window only
+    expect(c.element.querySelector('.pk-cursor-arc, .pk-cursor-tick, .pk-cursor-track')).toBeNull();
+    expect(FRAME_OUTSET).toBeGreaterThan(0);
+    expect(FRAME_OUTSET + 3.5).toBeLessThan(16); // halo included, it stays inside the 16 px gap between targets
+  });
+  it('destroy removes both drawings', () => {
     const { p } = fake('head + dwell');
     const c = createPointerCursor(p);
     c.destroy();
-    expect(document.querySelector('[data-planchette="pointer-cursor"]')).toBeNull();
+    expect(document.querySelector('[data-planchette="pointer-cursor"], [data-planchette="pointer-frame"]')).toBeNull();
   });
 });
 describe('the cursor in app-chrome.css', () => {
@@ -89,26 +118,28 @@ describe('the cursor in app-chrome.css', () => {
     return (hi! + 0.05) / (lo! + 0.05);
   };
   const rule = (sel: string): string => css.slice(css.indexOf(sel), css.indexOf('}', css.indexOf(sel)));
-  it('the ring is told from every page background: its dark track or its light edge is 3:1 or more on each, and the arc is 7:1 on the track', () => {
+  it('the frame is told from every page background: its dark halo or its bone arc is 3:1 or more on each', () => {
     const backgrounds = [...decl.keys()].filter((k) => /^--pk-(ink-(950|900|800|700)|paper-(0|100|300)|cat-[a-z]+-fill)$/.test(k));
     expect(backgrounds.length).toBe(13);
     for (const bg of backgrounds) {
       const best = Math.max(ratio('--pk-ink-950', bg), ratio('--pk-bone', bg));
-      expect(best, `ring on ${bg}`).toBeGreaterThanOrEqual(3);
+      expect(best, `frame on ${bg}`).toBeGreaterThanOrEqual(3);
     }
-    expect(ratio('--pk-brass-300', '--pk-ink-950')).toBeGreaterThanOrEqual(7);
   });
   it('ignores the pointer and sits above the page', () => {
-    expect(rule('.pk-cursor {')).toMatch(/pointer-events: none/);
-    expect(rule('.pk-cursor {')).toMatch(/position: fixed/);
+    expect(rule('.pk-cursor, .pk-cursor-frame {')).toMatch(/pointer-events: none/);
+    expect(rule('.pk-cursor, .pk-cursor-frame {')).toMatch(/position: fixed/);
   });
-  it('draws the arc on the track and the track on the light edge at 7:1 or more', () => {
-    expect(rule('.pk-cursor-arc')).toContain('var(--pk-brass-300)');
-    expect(rule('.pk-cursor-window')).toContain('fill: none'); // open: the target shows through
-    expect(rule('.pk-cursor-track')).toContain('var(--pk-ink-950)');
-    expect(rule('.pk-cursor-edge')).toContain('var(--pk-bone)');
-    expect(ratio('--pk-brass-300', '--pk-ink-950')).toBeGreaterThanOrEqual(7);
+  it('the frame: a dark halo, a thin line and a thick bone arc, the arc at 7:1 or more on the halo and thicker than the line', () => {
+    expect(rule('\n.pk-frame-halo {')).toContain('var(--pk-ink-950)');
+    expect(rule('\n.pk-frame-arc {')).toContain('var(--pk-bone)');
     expect(ratio('--pk-bone', '--pk-ink-950')).toBeGreaterThanOrEqual(7);
-    expect(ratio('--pk-bone', '--pk-ink-950')).toBeGreaterThanOrEqual(7); // the tick
+    expect(ratio('--pk-edge-dark', '--pk-ink-950')).toBeGreaterThanOrEqual(3);
+    const w = (sel: string): number => Number(/stroke-width:\s*([\d.]+)/.exec(rule(sel))![1]);
+    expect(w('\n.pk-frame-arc {')).toBeGreaterThan(w('\n.pk-frame-line {'));
+  });
+  it('the planchette window is open so what is under it shows', () => {
+    expect(rule('.pk-cursor-window')).toContain('fill: none');
+    expect(Number(/fill-opacity:\s*([\d.]+)/.exec(rule('.pk-cursor-body'))![1])).toBeLessThanOrEqual(0.25);
   });
 });

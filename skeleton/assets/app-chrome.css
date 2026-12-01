@@ -261,22 +261,26 @@
 }
 .pk-rec p { margin: 0; }
 /*
- * The pointer cursor (src/ui/pointer-cursor.ts): a planchette with a viewing window; the dwell ring is drawn inside
- * the window. Fixed to the viewport, no pointer events, so it takes no space and moves no target. Shown in the head
- * modes only. Drawn in the shared tokens: a dark halo (so it reads on paper and on ink), a brass rim, an open window,
- * and in the window a ring: a bone edge, a dark track and a brass arc (arc on track 9:1, track on edge 15:1).
+ * The pointer cursor (src/ui/pointer-cursor.ts). Two drawings, both fixed to the viewport with no pointer events, so
+ * they take no space and move no target; both show in the head modes only.
+ *   .pk-cursor        a planchette with an open window, drawn only while the pointer is between targets;
+ *   .pk-cursor-frame  a frame around the target's edge, just outside its border, drawn while the pointer is over a
+ *                     target. Dwell progress fills it. Nothing is drawn over the target's label.
+ * Drawn in the shared tokens. The planchette: a dark halo (so it reads on paper and on ink) and a brass rim, with a 20 %
+ * tint. The frame: a dark halo, a thin edge-dark line, and a thick bone arc (arc on halo 15:1, line on halo 5:1 or
+ * more); the arc differs from the line by thickness as well as colour.
  */
-.pk-cursor { position: fixed; left: 0; top: 0; z-index: 2147483645; display: none; overflow: visible; pointer-events: none; }
-.pk-cursor[data-visible="true"] { display: block; }
+.pk-cursor, .pk-cursor-frame { position: fixed; left: 0; top: 0; z-index: 2147483645; display: none; overflow: visible; pointer-events: none; }
+.pk-cursor[data-visible="true"], .pk-cursor-frame[data-visible="true"] { display: block; }
 .pk-cursor-halo { fill: none; stroke: var(--pk-ink-950); stroke-width: 9; stroke-linejoin: round; }
 .pk-cursor-body { fill: var(--pk-ink-800); fill-opacity: 0.2; stroke: var(--pk-brass-300); stroke-width: 3.5; stroke-linejoin: round; }
 .pk-cursor-window { fill: none; stroke: var(--pk-brass-300); stroke-width: 3; }
-.pk-cursor-edge { fill: none; stroke: var(--pk-bone); stroke-width: 10; }
-.pk-cursor-track { fill: none; stroke: var(--pk-ink-950); stroke-width: 7; }
-.pk-cursor-arc { fill: none; stroke: var(--pk-brass-300); stroke-width: 4; stroke-linecap: butt; }
-.pk-cursor-tick { display: none; fill: none; stroke: var(--pk-bone); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.pk-cursor[data-state="selected"] .pk-cursor-tick { display: block; }
-.pk-cursor[data-state="selected"] .pk-cursor-arc { stroke: var(--pk-bone); }
+.pk-frame-halo, .pk-frame-line, .pk-frame-arc { fill: none; }
+.pk-frame-halo { stroke: var(--pk-ink-950); stroke-width: 7; }
+.pk-frame-line { stroke: var(--pk-edge-dark); stroke-width: 2; }
+.pk-frame-arc { stroke: var(--pk-bone); stroke-width: 4; stroke-linecap: butt; }
+.pk-cursor-frame[data-state="selected"] .pk-frame-arc { stroke: var(--pk-brass-300); }
 @media (prefers-contrast: more) {
   .pk-cursor-body, .pk-cursor-window { stroke-width: 5; }
+  .pk-frame-line { stroke: var(--pk-bone-muted); }
 }

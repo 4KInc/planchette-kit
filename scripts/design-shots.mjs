@@ -73,7 +73,7 @@ try {
     planchette.feedSamples(samples);
     return t;
   }, [id, n, t0]);
-  for (const [name, url, begin, goal] of [['seance-head', '/seance/', true, 'letter-h'], ['board-head', '/board/', false, 'core-want'], ['landing-head', '/', false, 'card-board']]) {
+  for (const [name, url, begin, goal] of [['seance-head', '/seance/', true, 'letter-h'], ['board-head', '/board/', false, 'core-different'], ['landing-head', '/', false, 'card-board']]) {
     const page = await open(url);
     await page.locator('#mode').selectOption('head + dwell');
     let t = (await page.evaluate(() => performance.now())) + 300;

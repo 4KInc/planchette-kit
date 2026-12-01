@@ -1,8 +1,9 @@
 /**
  * The shared planchette cursor (src/ui/pointer-cursor.ts) on the landing page, the Board, Séance and the demo, from
- * synthetic head samples (no camera): it shows in head mode and not with the mouse, it is the planchette drawing with
- * its window centred on the pointer, it ignores the pointer, it moves no target, dwell progress fills the ring inside its
- * window, and the dwell outline on the target is still drawn (the cursor adds to it).
+ * synthetic head samples (no camera): it shows in head mode and not with the mouse; between targets it is the planchette
+ * with its window centred on the pointer; over a target the planchette steps aside and a frame stands just outside the
+ * target's border, and dwell progress fills that frame; it ignores the pointer, it moves no target, and the dwell outline
+ * on the target is still drawn (the cursor adds to it). That nothing covers a label is in cursor-label.e2e.ts.
  */
 import { expect, test, type Page } from '@playwright/test';
 const PAGES = [
@@ -26,7 +27,9 @@ function lookAt(page: Page, hook: string, targetId: string, n: number, t0: numbe
       const planchette = (window as unknown as Record<string, { planchette: { feedSamples(s: unknown[]): void } }>)[h as string]!.planchette;
       let x = (innerWidth - 1) / 2;
       let y = (innerHeight - 1) / 2;
-      if (id !== 'centre') {
+      if ((id as string).startsWith('xy:')) {
+        [x, y] = (id as string).slice(3).split(',').map(Number) as [number, number];
+      } else if (id !== 'centre') {
         const r = document.querySelector(`[data-planchette-target="${id}"]`)!.getBoundingClientRect();
         x = r.x + r.width / 2;
         y = r.y + r.height / 2;
@@ -67,36 +70,51 @@ for (const p of PAGES) {
       const before = await page.evaluate((h) => JSON.stringify((window as unknown as Record<string, { planchette: { getTargets(): Array<{ id: string }> } }>)[h]!.planchette.getTargets().filter((t) => !(h === 'planchetteDemo' && (t.id === 'home' || t.id === 'camera-toggle')))), hook);
       let t = (await page.evaluate(() => performance.now())) + 300;
       t = await lookAt(page, hook, 'centre', 60, t);
+      // Between targets: the planchette, with its window on the pointer; no frame.
+      const gap = await page.evaluate((h) => {
+        const targets = (window as unknown as Record<string, { planchette: { getTargets(): Array<{ rect: { x: number; y: number; width: number; height: number } }> } }>)[h]!.planchette.getTargets();
+        for (let y = 120; y < innerHeight - 40; y += 8) {
+          for (let x = 40; x < innerWidth - 40; x += 8) {
+            if (!targets.some((q) => x >= q.rect.x - 12 && x < q.rect.x + q.rect.width + 12 && y >= q.rect.y - 12 && y < q.rect.y + q.rect.height + 12)) return { x, y };
+          }
+        }
+        return null;
+      }, hook);
+      if (gap !== null) {
+        t = await lookAt(page, hook, `xy:${gap.x},${gap.y}`, 60, t);
+        await expect(cursor).toBeVisible();
+        await expect(page.locator('svg[data-planchette="pointer-frame"]')).toBeHidden();
+        await expect(cursor.locator('.pk-cursor-body')).toHaveCount(1);
+        await expect(cursor.locator('.pk-cursor-window')).toHaveCount(1);
+        expect(await cursor.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
+        expect(await cursor.getAttribute('aria-hidden')).toBe('true');
+        const where = await page.evaluate(() => {
+          const w = document.querySelector('svg[data-planchette="pointer-cursor"] .pk-cursor-window')!.getBoundingClientRect();
+          const last = (window as unknown as { __last: { x: number; y: number } }).__last;
+          return { cx: w.x + w.width / 2, cy: w.y + w.height / 2, px: last.x, py: last.y };
+        });
+        expect(Math.abs(where.cx - where.px)).toBeLessThan(1.5);
+        expect(Math.abs(where.cy - where.py)).toBeLessThan(1.5);
+      }
+      // Over a target: the planchette steps aside, a frame stands outside the border box, and its arc fills with the dwell.
       t = await lookAt(page, hook, targetId!, p.name === 'demo' ? 35 : 50, t);
-      await expect(cursor).toBeVisible();
-      // The drawing: the planchette's body and window, with the ring inside the window; nothing in it takes the pointer.
-      await expect(cursor.locator('.pk-cursor-body')).toHaveCount(1);
-      await expect(cursor.locator('.pk-cursor-window')).toHaveCount(1);
-      expect(await cursor.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
-      expect(await cursor.getAttribute('aria-hidden')).toBe('true');
-      // The window's centre is the pointer.
-      const where = await page.evaluate(() => {
-        const svg = document.querySelector('svg[data-planchette="pointer-cursor"]')!;
-        const w = svg.querySelector('.pk-cursor-window')!.getBoundingClientRect();
-        const last = (window as unknown as { __last: { x: number; y: number } }).__last;
-        return { cx: w.x + w.width / 2, cy: w.y + w.height / 2, px: last.x, py: last.y };
-      });
-      expect(Math.abs(where.cx - where.px)).toBeLessThan(1.5);
-      expect(Math.abs(where.cy - where.py)).toBeLessThan(1.5);
-      // The ring inside the window fills as the dwell builds, and sits inside the window.
-      const ring = await page.evaluate(() => {
-        const svg = document.querySelector('svg[data-planchette="pointer-cursor"]')!;
-        const win = svg.querySelector('.pk-cursor-window')!.getBoundingClientRect();
-        const arc = svg.querySelector('.pk-cursor-arc')!;
-        const a = arc.getBoundingClientRect();
-        return { progress: Number(svg.getAttribute('data-progress')), inside: a.left >= win.left && a.right <= win.right && a.top >= win.top && a.bottom <= win.bottom, stroke: getComputedStyle(arc).stroke };
-      });
-      expect(ring.progress, 'dwell progress shown in the ring').toBeGreaterThan(0);
-      expect(ring.inside, 'ring inside the window').toBe(true);
+      const frame = page.locator('svg[data-planchette="pointer-frame"]');
+      await expect(frame).toBeVisible();
+      await expect(cursor).toBeHidden();
+      expect(await frame.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
+      expect(await frame.getAttribute('aria-hidden')).toBe('true');
+      const geometry = await page.evaluate((id) => {
+        const cell = document.querySelector(`[data-planchette-target="${id}"]`)!.getBoundingClientRect();
+        const line = document.querySelector('svg[data-planchette="pointer-frame"] .pk-frame-line')!.getBoundingClientRect();
+        const frameEl = document.querySelector('svg[data-planchette="pointer-frame"]')!;
+        return { outside: [cell.left - line.left, cell.top - line.top, line.right - cell.right, line.bottom - cell.bottom], progress: Number(frameEl.getAttribute('data-progress')) };
+      }, targetId!);
+      for (const gapPx of geometry.outside) expect(gapPx, 'frame is outside the border box').toBeGreaterThanOrEqual(3);
+      expect(geometry.progress, 'dwell progress shown on the frame').toBeGreaterThan(0);
       // The dwell outline on the target is still drawn.
       await expect(page.locator('svg[data-planchette="dwell-ring"]').first()).toBeAttached();
       // No target moved or changed size (the demo's header buttons are as wide as their text, which changes with the camera state).
-      expect(await page.evaluate((h) => JSON.stringify((window as unknown as Record<string, { planchette: { getTargets(): Array<{ id: string }> } }>)[h]!.planchette.getTargets().filter((t) => !(h === 'planchetteDemo' && (t.id === 'home' || t.id === 'camera-toggle')))), hook)).toBe(before);
+      expect(await page.evaluate((h) => JSON.stringify((window as unknown as Record<string, { planchette: { getTargets(): Array<{ id: string }> } }>)[h]!.planchette.getTargets().filter((q) => !(h === 'planchetteDemo' && (q.id === 'home' || q.id === 'camera-toggle')))), hook)).toBe(before);
     });
   });
 }
