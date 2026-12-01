@@ -87,7 +87,7 @@ a speech-language therapist; this notice is shown in the app.
   (Requirement 13).
 - **First-run hint**: the one-line hint "Choose an input mode, or press Start camera",
   shown in the Status panel's message line while no saved Profile existed at load and
-  no `select` or camera start has happened yet (Requirement 13). (Polish pass, 30 Nov 2026: the hint is now "Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.", and pages at 700 px wide or less add one no-camera line above the page; see .kiro/specs/polish-2026-11, task 2.)
+  no `select` or camera start has happened yet (Requirement 13). (Polish pass, 30 Nov 2026: the hint was lengthened with a no-camera sentence, then restored to this text the same day because the longer text overflowed the Status panel from 1071 to 1230 px wide. The hint text is unchanged. Pages at 700 px wide or less add one no-camera line above the page; see .kiro/specs/polish-2026-11, task 2.)
 - **Rendered cell size**: the height, in CSS px, of one grid row (and the basis of the
   cell width, `4/3` of it). It equals the Profile's target size unless the viewport
   has room for larger cells (Requirement 14).
@@ -664,7 +664,7 @@ the box in whichever mode fits.
 10. WHILE no saved Profile existed when the page loaded, AND no `select` event has
     occurred since, AND the camera has not been started since, THE Board SHALL show the
     first-run hint "Choose an input mode, or press Start camera" in the Status panel's
-    message line, in place of the head-modes-need-the-camera hint and the privacy hint. (Polish pass, 30 Nov 2026: the hint is now "Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.", and pages at 700 px wide or less add one no-camera line above the page; see .kiro/specs/polish-2026-11, task 2.)
+    message line, in place of the head-modes-need-the-camera hint and the privacy hint. (Polish pass, 30 Nov 2026: the hint was lengthened with a no-camera sentence, then restored to this text the same day because the longer text overflowed the Status panel from 1071 to 1230 px wide. The hint text is unchanged. Pages at 700 px wide or less add one no-camera line above the page; see .kiro/specs/polish-2026-11, task 2.)
 11. WHEN the first `select` event occurs or the camera is started, whichever comes
     first, THE Board SHALL replace the first-run hint with the message line's usual
     content for the current mode and camera state (AC 7), and SHALL NOT show the

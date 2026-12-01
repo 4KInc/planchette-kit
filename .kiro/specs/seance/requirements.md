@@ -305,7 +305,7 @@ the same.
    scanning and mouse modes (Property 13).
 8. WHILE no saved Séance Profile existed at load, AND no `select` has occurred, AND the camera
    has not been started, THE Séance SHALL show the first-run hint "Choose an input mode, or
-   press Start camera" in the Status panel's message line. (Polish pass, 30 Nov 2026: the hint is now "Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.", and pages at 700 px wide or less add one no-camera line above the page; see .kiro/specs/polish-2026-11, task 2.) It SHALL replace it when the first
+   press Start camera" in the Status panel's message line. (Polish pass, 30 Nov 2026: the hint was lengthened with a no-camera sentence, then restored to this text the same day because the longer text overflowed the Status panel from 1071 to 1230 px wide. The hint text is unchanged. Pages at 700 px wide or less add one no-camera line above the page; see .kiro/specs/polish-2026-11, task 2.) It SHALL replace it when the first
    `select` occurs or the camera starts, and SHALL NOT show it again until the page is loaded
    again with no saved Profile. Showing or removing it SHALL NOT move any element.
 9. THE Séance's automated tests SHALL never start a real camera. They use a fake Planchette

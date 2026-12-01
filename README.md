@@ -104,8 +104,8 @@ There has been no testing with real users, with or without motor impairments.
 | Long-session fatigue | Not modelled and not tested. |
 | Séance Follow rounds | Moving targets are outside the simulator gate, which models still targets only. |
 | The `small-range` simulated user | Under the gate but not investigated: Board 5.7 to 6.6 per 100 at seed 1 after the shared chrome; Séance worst 9.2 over seeds 1 to 10 (before the Start view was added). |
-| Narrow windows scroll sideways (WCAG 1.4.10 Reflow, which asks for no sideways scrolling at 320 CSS px, is not met) | Measured on 30 Nov 2026: the Board scrolls sideways at 1195 px wide and below, Séance at 1110 px, the demo at 951 px, the simulator page at 816 px, the landing page at 760 px. At 700 px and below one no-camera line stays in view at the top. |
-| The Status panel's first-run hint overflows its box on narrow windows | The box scrolls (and axe flags it as a scrollable region) on the Board from 1071 to 1230 px wide and on Séance from 1051 to 1210 px. At 1240 px and wider it fits. |
+| Narrow windows scroll sideways (WCAG 1.4.10 Reflow, which asks for no sideways scrolling at 320 CSS px, is not met) | Measured on 30 Nov 2026: the Board scrolls sideways at 1195 px wide and below, Séance at 1110 px, the demo at 951 px, the simulator page at 816 px, the landing page at 760 px. At 700 px and below one no-camera line stays in view at the top of the Board and Séance; at wider widths the Board has no free place for it, so the advice is on the landing page and in the camera-failure message. |
+| The Status panel's first-run hint overflows its box on narrow windows | Known before this pass: the box scrolls (and axe flags it as a scrollable region) on the Board at 1070 px wide and below and on Séance at 1050 px and below. Fixing it would need text under the Board's 24 px minimum or a bigger box, which moves targets. |
 
 Expert review: TODO(owner)
 

@@ -7,6 +7,13 @@
   Done and verified, except input-core 14.9: its test and setup are in place but it skips (no face clip in
   test-media/), so 14.9 stays unticked. The mouse mode selects by click (there is no mouse dwell), so the
   copy and tests say click.
+  Follow-up after review: the Board and Séance first-run hints are back to their original text (the longer text
+  overflowed the Status panel from 1071 to 1230 px on the Board and 1051 to 1210 px on Séance). No place in the
+  wide Board layout is free (the largest empty band in its side column is 16 px at 1280 and 1366 px), and
+  Séance's free band is used by the ?rec=1 panel and changes with the status line, so the one-sentence
+  no-camera line shows only at 700 px and below on both. The landing page's hint keeps the no-camera sentence.
+  Layouts re-exported byte-identical and both gates rerun with the same numbers as docs/board-gate.md and
+  docs/seance-gate.md. axe e2e at 1100, 1180 and 1280 px on the Board and Séance.
 - [x] 3. Present it as a skeleton: README section "One skeleton, two apps"; test that `minimal.ts` compiles
   and stays within 25 lines.
 - [x] 4. Evidence and honest limits in the README: "Why 2100 ms", "What has and hasn't been tested",

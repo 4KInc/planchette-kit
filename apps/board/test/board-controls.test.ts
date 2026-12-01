@@ -309,7 +309,7 @@ describe('first-run hint (Req 13 AC 10 to 13)', () => {
     const m = mount(true);
     controls = m.controls;
     expect(line()).toBe(hint);
-    expect(line()).toBe('Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.');
+    expect(line()).toBe('Choose an input mode, or press Start camera');
     expect(m.host.startCamera).not.toHaveBeenCalled();
   });
 

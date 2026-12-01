@@ -66,10 +66,12 @@ inclusion: always
   The `.cache/` directory is gitignored. Playwright launches Chromium with
   `--use-fake-ui-for-media-stream`, `--use-fake-device-for-media-stream` and
   `--use-file-for-fake-video-capture=<path to the .y4m>`.
-- Commit only short, low-resolution MP4 clips (about 320 x 240, under 10 seconds) in
-  `/test-media/`. A `pretest:e2e` script converts them to `.y4m` with ffmpeg into a
-  gitignored cache folder. Never commit `.y4m` files (about 14 MB per second at 640 x 480)
-  and do not use Git LFS: judges clone this repo.
+- `/test-media/` is gitignored (owner decision, 30 Nov 2026). Face clips are never committed:
+  keep short, low-resolution MP4 clips of your own face (about 320 x 240, under 10 seconds) there
+  locally only. `pretest:e2e` converts them to `.y4m` with ffmpeg into the gitignored `.cache/`.
+  Never commit `.y4m` files (about 14 MB per second at 640 x 480) and do not use Git LFS.
+- The real-camera test (input-core task 14.9, `skeleton/test/camera-real.e2e.ts`, Playwright
+  project `camera-real`) runs only locally, when a clip exists; with no clip it skips.
 - Never add `.kiro/` or anything inside it to `.gitignore`.
 
 ## Dependencies

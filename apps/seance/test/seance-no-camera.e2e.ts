@@ -1,6 +1,6 @@
 /**
- * Polish task 2: a judge without a webcam, on Séance. The camera is refused (permission denied). The page
- * says, without scrolling, how to go on; the failure message offers switch scanning and the mouse; a Spell
+ * Polish task 2: a judge without a webcam, on Séance. The camera is refused (permission denied). At 700 px
+ * and below the page says how to go on in one line; the failure message offers switch scanning and the mouse; a Spell
  * round is completed with the mouse (click to select: the mouse mode has no dwell); and one selection is
  * made with the keyboard (Space) under switch scanning. No camera is ever opened.
  */
@@ -34,15 +34,23 @@ async function refuseCamera(page: Page): Promise<void> {
   expect(await page.evaluate(() => (window as unknown as W).__gum)).toBe(1);
 }
 test.describe('Séance, camera refused', () => {
-  test('a first-time visitor sees the no-camera line without scrolling, at 1366x768', async ({ page }) => {
+  test('at 1366x768 the first-run hint keeps its original text and fits; the narrow no-camera line is hidden', async ({ page }) => {
+    // No place in the wide layout moves no dwell target, so the no-camera line shows only at 700 px and below
+    // (polish pass, .kiro/specs/polish-2026-11, task 2 follow-up). The camera-failure message carries the advice.
     await open(page);
     const line = page.locator('#controls-message');
-    await expect(line).toContainText('No camera? Mouse, or scanning with Space.');
-    const box = (await line.boundingBox())!;
-    expect(box.y + box.height).toBeLessThanOrEqual(768);
-    expect(box.x + box.width).toBeLessThanOrEqual(1366);
+    await expect(line).toHaveText('Choose an input mode, or press Start camera');
     expect(await line.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+    await expect(page.locator('.no-camera-line')).toBeHidden();
   });
+  for (const width of [1100, 1180, 1280]) {
+    test(`axe finds nothing at ${width} px wide, and the first-run hint is not clipped`, async ({ page }) => {
+      await open(page, { width, height: 768 });
+      const line = page.locator('#controls-message');
+      expect(await line.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+      await axe(page);
+    });
+  }
   test('and at 390 px wide, in the sticky line above the page', async ({ page }) => {
     await open(page, { width: 390, height: 844 });
     const line = page.locator('.no-camera-line');

@@ -137,7 +137,7 @@ export const messages = {
     calibrateNeedsCamera: 'Calibration uses your head: press Start camera first.',
     needsCameraHint:
       'Head and gesture modes need the camera: press Start camera. Or choose switch scanning or the mouse; they work without it.',
-    firstRunHint: 'Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.',
+    firstRunHint: 'Choose an input mode, or press Start camera',
     privacyHint: 'Everything stays on this device. No camera picture is stored or sent.',
     calibrationFinished: 'Calibration finished.',
     calibrationStopped: 'Calibration stopped.',
