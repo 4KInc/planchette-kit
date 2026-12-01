@@ -30,7 +30,7 @@ Every dependency used in this project, its version, licence and source.
 | `cookie` | 0.7.2 | MIT | https://github.com/jshttp/cookie (transitive, `tools/dwell-sim-mcp`) |
 | `cookie-signature` | 1.2.2 | MIT | https://github.com/visionmedia/node-cookie-signature (transitive, `tools/dwell-sim-mcp`) |
 | `cors` | 2.8.6 | MIT | https://github.com/expressjs/cors (transitive, `tools/dwell-sim-mcp`) |
-| `cross-spawn` | 7.0.6 | MIT | https://github.com/moxystudio/node-cross-spawn (transitive, `tools/dwell-sim-mcp`) |
+| `cross-spawn` | 7.1.0 | MIT | https://github.com/moxystudio/node-cross-spawn (transitive, `tools/dwell-sim-mcp`; pinned by `overrides` in the root `package.json` to the first version fixed for GHSA-ghv9-86vm-4v8m) |
 | `debug` | 4.4.3 | MIT | https://github.com/debug-js/debug (transitive, `tools/dwell-sim-mcp`) |
 | `depd` | 2.0.0 | MIT | https://github.com/dougwilson/nodejs-depd (transitive, `tools/dwell-sim-mcp`) |
 | `dunder-proto` | 1.0.1 | MIT | https://github.com/es-shims/dunder-proto (transitive, `tools/dwell-sim-mcp`) |
