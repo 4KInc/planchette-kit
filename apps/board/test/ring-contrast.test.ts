@@ -15,8 +15,9 @@ import { createDwellRing } from "@planchette/skeleton/ui";
 const rawCss = readFileSync(resolve(__dirname, "../board.css"), "utf8");
 const scanSource = readFileSync(resolve(__dirname, "../../../skeleton/src/ui/scan-highlight.ts"), "utf8");
 
+const chromeCss = readFileSync(resolve(__dirname, "../../../skeleton/assets/app-chrome.css"), "utf8").replace(/@media[^{]*\{[\s\S]*?\n\}/g, "");
 const vars = new Map<string, string>();
-for (const m of rawCss.matchAll(/(--[\w-]+):\s*([^;]+);/g)) vars.set(m[1], m[2].trim());
+for (const m of (chromeCss + rawCss).matchAll(/(--[\w-]+):\s*([^;]+);/g)) vars.set(m[1], m[2].trim());
 
 function channel(v: number): number {
   const c = v / 255;
@@ -41,7 +42,8 @@ function parseColour(c: string): number[] {
   return m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
 }
 const cssVar = (name: string): number[] => {
-  const v = vars.get(name);
+  let v = vars.get(name);
+  for (let i = 0; i < 5 && v !== undefined && v.startsWith("var("); i++) v = vars.get(v.slice(4, -1));
   if (v === undefined) throw new Error(`board.css has no ${name}`);
   return parseColour(v);
 };
@@ -92,6 +94,11 @@ describe("dwell outline contrast (Req 9 AC 12; 3:1)", () => {
     "scan-highlighted and pressed (--pressed + tint)": compose(cssVar("--pressed")),
     "empty or dashed (--bg)": cssVar("--bg"),
   };
+  // The word categories (board.css): the dwell outline and the scan tint sit on each fill too, and stay visible there.
+  for (const cat of ["pronoun", "verb", "descriptor", "place", "question", "stop"]) {
+    states[`category ${cat}`] = cssVar(`--pk-cat-${cat}-fill`);
+    states[`category ${cat} + scan tint`] = compose(cssVar(`--pk-cat-${cat}-fill`));
+  }
   const measured: string[] = [];
   const check = (name: string, value: number, floor = 3): void => {
     measured.push(`${name}: ${value.toFixed(2)}`);

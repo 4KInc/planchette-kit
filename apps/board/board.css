@@ -1,18 +1,21 @@
 /*
- * Calm, unthemed styling for the communication board (Req 9 AC 7). Light background, dark
- * text, one blue accent. Contrast (WCAG AA): text #1a1a1a on #f7f7f4 is about 16:1; the
- * #1f4e8c outlines on #f7f7f4 are about 7.5:1 (needs 3:1). Text is 24px or larger on the
- * Message bar and the action targets (Req 9 AC 2). A file, not inline, because the page's
+ * Calm, unthemed styling for the communication board (Req 9 AC 7): aged paper, dark ink, one brass edge.
+ * No colour is declared here: every one comes from the shared tokens in skeleton/assets/app-chrome.css
+ * (docs/design/visual-pass.md lists the pairs and their ratios). Ink on paper is about 14.8:1; the brass
+ * edges are 6.8:1 on paper (3:1 needed). Word categories follow the AAC convention (a modified Fitzgerald key):
+ * pronouns yellow, verbs green, descriptors blue, places pink, questions purple, stop and not red. The colour
+ * is a grouping aid; the word is always on the key, so colour is never the only cue. Text is 24px or larger
+ * on the Message bar and the action targets (Req 9 AC 2). A file, not inline, because the page's
  * Content-Security-Policy allows styles from the same origin only.
  */
 :root {
-  --bg: #f7f7f4;
-  --panel: #ffffff;
-  --text: #1a1a1a;
-  --accent: #1f4e8c;
-  --focus: #b3470a;
-  --pressed: #d6e4f7;
-  --muted: #595959;
+  --bg: var(--pk-paper-100);
+  --panel: var(--pk-paper-0);
+  --text: var(--pk-ink-text);
+  --accent: var(--pk-brass-700);
+  --focus: var(--pk-focus-paper);
+  --pressed: var(--pk-paper-300);
+  --muted: var(--pk-paper-muted);
   --target-size: 96px;
   --target-gap: 16px;
   --cell-w: calc(var(--target-size) * 4 / 3);
@@ -23,13 +26,14 @@
   --pk-muted: var(--muted);
   --pk-edge: var(--accent);
   --pk-focus: var(--focus);
+  --pk-accent: var(--accent);
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font: 24px/1.3 system-ui, sans-serif;
+  font: 24px/1.3 var(--pk-font-sans);
   color: var(--text);
-  background: var(--bg);
+  background-color: var(--bg);
 }
 [hidden] { display: none !important; }
 .visually-hidden {
@@ -95,11 +99,29 @@ section { margin: 0; padding: 0; }
   font-size: 48px;
   line-height: calc((var(--bar-height, 80px) - 6px) / var(--bar-lines, 1));
   border: 3px solid var(--accent);
-  border-radius: 8px;
+  border-radius: var(--pk-radius);
   background: var(--panel);
+  box-shadow: var(--pk-shadow-inset);
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
+/* The empty state: a muted prompt drawn over the empty bar, hidden as soon as the bar has text. It sits
+   inside the bar's box (absolute, no size of its own), takes no pointer and is hidden from assistive
+   technology, which has the "Message" heading and the bar's own live text. */
+.message { position: relative; }
+.message-placeholder {
+  display: none;
+  position: absolute;
+  inset: 3px 11px;
+  align-items: center;
+  font-size: 32px;
+  line-height: 1.1;
+  color: var(--muted);
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#message-bar:empty + .message-placeholder { display: flex; }
 .prediction-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -146,18 +168,21 @@ section { margin: 0; padding: 0; }
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: #ffffff;
+  background: var(--panel);
   border-width: 3px;
 }
 #camera-status [data-planchette="tracking-indicator"] p { margin: 0; }
 #camera-status button { margin: 8px 8px 0 0; padding: 4px 8px; }
 #controls-message { margin: 0; max-height: 94px; overflow-y: auto; }
+/* Below the 1366 px design size the page scrolls sideways and the message box is not a fixed 768 px layout, so the message shows in full (a scrolling box nobody can focus fails axe). */
+@media (max-width: 1200px) { #controls-message { max-height: none; overflow-y: visible; } }
 button {
   font: inherit;
   color: var(--text);
   background: var(--panel);
   border: var(--pk-border) solid var(--accent);
   border-radius: var(--pk-radius);
+  box-shadow: var(--pk-shadow-raised);
   padding: 8px 14px;
   min-height: 48px;
   cursor: pointer;
@@ -178,6 +203,10 @@ button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
   word-break: normal;
   hyphens: none;
 }
+/* Hover (mouse and carers): a second ring just inside the border, drawn in the shadow so nothing outside the cell is touched.
+   The dwell progress outline is the skeleton's and is drawn on top, unchanged. */
+.target:hover { box-shadow: var(--pk-shadow-raised), inset 0 0 0 2px var(--accent); }
+.target:active { box-shadow: var(--pk-shadow-inset); }
 /*
  * Core-vocabulary and Letter grids (Req 2, 3). Placement comes from each button's data-row /
  * data-col, never from DOM order. Every cell is --cell-w wide and --target-size high.
@@ -214,6 +243,49 @@ button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 .letter-grid [data-col="4"] { grid-column: 5; }
 .core-grid [data-col="5"] { grid-column: 6; }
 .letter-grid [data-col="5"] { grid-column: 6; }
+/*
+ * Word categories (modified Fitzgerald key). Matched by the target id, so no script is involved and no cell
+ * moves: only the fill and the border colour change. Every fill has dark ink on it at 11:1 or more, every edge
+ * is 6:1 or more on the paper. A word not listed here keeps the plain panel.
+ *   yellow  pronouns and "that"        green  verbs and "finished"     blue  descriptors and quantities
+ *   pink    places and directions      purple questions                red   "not" and "stop"
+ */
+.core-grid [data-planchette-target="core-he"],
+.core-grid [data-planchette-target="core-i"],
+.core-grid [data-planchette-target="core-it"],
+.core-grid [data-planchette-target="core-she"],
+.core-grid [data-planchette-target="core-that"],
+.core-grid [data-planchette-target="core-you"] { background: var(--pk-cat-pronoun-fill); border-color: var(--pk-cat-pronoun-edge); }
+.core-grid [data-planchette-target="core-can"],
+.core-grid [data-planchette-target="core-do"],
+.core-grid [data-planchette-target="core-finished"],
+.core-grid [data-planchette-target="core-get"],
+.core-grid [data-planchette-target="core-go"],
+.core-grid [data-planchette-target="core-help"],
+.core-grid [data-planchette-target="core-like"],
+.core-grid [data-planchette-target="core-look"],
+.core-grid [data-planchette-target="core-make"],
+.core-grid [data-planchette-target="core-open"],
+.core-grid [data-planchette-target="core-put"],
+.core-grid [data-planchette-target="core-turn"],
+.core-grid [data-planchette-target="core-want"] { background: var(--pk-cat-verb-fill); border-color: var(--pk-cat-verb-edge); }
+.core-grid [data-planchette-target="core-all"],
+.core-grid [data-planchette-target="core-different"],
+.core-grid [data-planchette-target="core-good"],
+.core-grid [data-planchette-target="core-more"],
+.core-grid [data-planchette-target="core-same"],
+.core-grid [data-planchette-target="core-some"] { background: var(--pk-cat-descriptor-fill); border-color: var(--pk-cat-descriptor-edge); }
+.core-grid [data-planchette-target="core-here"],
+.core-grid [data-planchette-target="core-in"],
+.core-grid [data-planchette-target="core-on"],
+.core-grid [data-planchette-target="core-up"] { background: var(--pk-cat-place-fill); border-color: var(--pk-cat-place-edge); }
+.core-grid [data-planchette-target="core-what"],
+.core-grid [data-planchette-target="core-when"],
+.core-grid [data-planchette-target="core-where"],
+.core-grid [data-planchette-target="core-who"],
+.core-grid [data-planchette-target="core-why"] { background: var(--pk-cat-question-fill); border-color: var(--pk-cat-question-edge); }
+.core-grid [data-planchette-target="core-not"],
+.core-grid [data-planchette-target="core-stop"] { background: var(--pk-cat-stop-fill); border-color: var(--pk-cat-stop-edge); }
 /*
  * Phrases view (Req 7 AC 7 to 13): two columns filling the width of the 6-column grids
  * (each (6 * cell + 4 * gap) / 2 = 416 px at the defaults), six rows (five of phrases, one
@@ -261,14 +333,15 @@ button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
  * tint falls below 4.5:1, dark text on this light fill stays above it. The border is also thicker
  * (4 px inside the same box, no layout change), so the state is not shown by colour alone.
  */
-.target[aria-pressed="true"] { background: var(--pressed); color: var(--text); border-width: 4px; }
+.target[aria-pressed="true"] { background: var(--pressed); color: var(--text); border-width: 4px; box-shadow: var(--pk-shadow-inset); }
 .rest {
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
   border: 3px dotted var(--text);
-  border-radius: 12px;
+  border-radius: var(--pk-radius-lg);
+  background: var(--bg);
   padding: 4px 8px;
   overflow: hidden;
 }
@@ -286,9 +359,9 @@ button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
   color: var(--text);
   background: var(--bg);
   border: 3px solid var(--accent);
-  border-radius: 12px;
+  border-radius: var(--pk-radius-lg);
 }
-#settings::backdrop { background: rgba(0, 0, 0, 0.5); }
+#settings::backdrop { background: var(--pk-veil); }
 #settings h2, #settings h3 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
 #settings .settings-group { margin: 0 0 16px; padding: 0 0 8px; border-bottom: 1px solid var(--accent); }
 #settings .settings-row { display: grid; gap: 4px; margin: 0 0 12px; }

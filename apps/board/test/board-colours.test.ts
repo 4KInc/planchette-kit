@@ -13,8 +13,9 @@ import { boardDocument } from './board-page';
  */
 const rawCss = readFileSync(resolve(__dirname, "../board.css"), "utf8");
 
+const chromeCss = readFileSync(resolve(__dirname, "../../../skeleton/assets/app-chrome.css"), "utf8").replace(/@media[^{]*\{[\s\S]*?\n\}/g, ""); // the shared tokens (board.css maps onto them)
 const vars = new Map<string, string>();
-for (const m of rawCss.matchAll(/(--[\w-]+):\s*([^;]+);/g)) vars.set(m[1], m[2].trim());
+for (const m of (chromeCss + rawCss).matchAll(/(--[\w-]+):\s*([^;]+);/g)) vars.set(m[1], m[2].trim());
 function substitute(text: string): string {
   let out = text;
   for (let i = 0; i < 5; i++) out = out.replace(/var\((--[\w-]+)\)/g, (_, n: string) => vars.get(n) ?? "");
@@ -171,9 +172,14 @@ describe("board.css UI part colours (Req 9 AC 7; 3:1)", () => {
   });
 
   it("the focus ring colour has at least 3:1 against the page and the panel", () => {
-    const focus = parseColour(vars.get("--focus")!);
-    expect(ratio(focus, parseColour(vars.get("--bg")!))).toBeGreaterThanOrEqual(3);
-    expect(ratio(focus, parseColour(vars.get("--panel")!))).toBeGreaterThanOrEqual(3);
+    const val = (n: string): string => {
+      let v = vars.get(n)!;
+      for (let i = 0; i < 5 && v.startsWith("var("); i++) v = vars.get(v.slice(4, -1))!;
+      return v;
+    };
+    const focus = parseColour(val("--focus"));
+    expect(ratio(focus, parseColour(val("--bg")))).toBeGreaterThanOrEqual(3);
+    expect(ratio(focus, parseColour(val("--panel")))).toBeGreaterThanOrEqual(3);
     expect(stripped).toMatch(/button:focus-visible\s*\{\s*outline:\s*4px solid var\(--focus\)/);
   });
 });
@@ -193,5 +199,36 @@ describe("board.css text size and motion (Req 9 AC 2, 3, 4)", () => {
 
   it("declares no transition, animation, keyframes or reduced-motion override", () => {
     expect(stripped).not.toMatch(/transition|animation|@keyframes|prefers-reduced-motion|blink/i);
+  });
+});
+describe("word categories (AAC colour key)", () => {
+  const val = (n: string): string => {
+    let v = vars.get(n)!;
+    for (let i = 0; i < 5 && v.startsWith("var("); i++) v = vars.get(v.slice(4, -1))!;
+    return v;
+  };
+  const cats = ["pronoun", "verb", "descriptor", "place", "question", "stop"];
+  it("ink text on every fill is 4.5:1, also under the scan tint; every edge is 3:1 on the paper and on its fill", () => {
+    const ink = parseColour(val("--text"));
+    const paper = parseColour(val("--bg"));
+    for (const c of cats) {
+      const fill = parseColour(val(`--pk-cat-${c}-fill`));
+      const edge = parseColour(val(`--pk-cat-${c}-edge`));
+      const tinted = [0, 1, 2].map((i) => [255, 212, 0][i] * 0.45 + fill[i] * 0.55);
+      expect(ratio(ink, fill), `${c} text`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(ink, tinted), `${c} text under scan tint`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(edge, paper), `${c} edge on paper`).toBeGreaterThanOrEqual(3);
+      expect(ratio(edge, fill), `${c} edge on fill`).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it("every core word is in exactly one category and no category rule moves a cell", () => {
+    const ids = [...stripped.matchAll(/\[data-planchette-target="core-([a-z]+)"\]/g)].map((m) => m[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBe(36);
+    const block = stripped.slice(stripped.indexOf('[data-planchette-target="core-he"]'), stripped.indexOf(".phrases-grid {"));
+    for (const body of block.matchAll(/\{([^}]*)\}/g)) {
+      const props = [...body[1].matchAll(/([\w-]+):/g)].map((m) => m[1]).sort();
+      expect(props).toEqual(["background", "border-color"]);
+    }
   });
 });

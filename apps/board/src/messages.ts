@@ -19,6 +19,8 @@ export const messages = {
     title: 'Planchette — Communication Board',
     heading: 'Communication Board',
     messageTitle: 'Message',
+    /** Shown over the empty Message bar (drawn by board.css). */
+    messagePlaceholder: 'Message: choose words below',
     actionsTitle: 'Actions',
     controlsTitle: 'Controls',
     coreTitle: 'Core words',
