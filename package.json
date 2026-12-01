@@ -14,6 +14,7 @@
     "sim": "node tools/dwell-sim-mcp/dist/server.js",
     "demo:export": "npm run build && npm run demo:export --workspace=tools/dwell-sim-mcp",
     "test": "npm run typecheck && npm run build:sim && npm run test --workspace=skeleton --workspace=tools/dwell-sim-mcp --workspace=apps/board --workspace=apps/seance",
+    "pretest:e2e": "node scripts/pretest-e2e.mjs",
     "test:e2e": "playwright test",
     "build": "vite build",
     "dev": "vite",

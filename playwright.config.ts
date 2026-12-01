@@ -1,9 +1,14 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 5199; // the dev server
 const BUILT_PORT = 5198; // the production build, served as static files (vite preview)
 const BUILT_DIR = 'node_modules/.e2e-dist'; // separate from dist/, so `npm run build` output is untouched
 
+// Input-core task 14.9: the first face clip converted by `pretest:e2e` (scripts/pretest-e2e.mjs), if any.
+// Chromium's fake camera plays it; no real camera is touched. With no clip the camera-real test skips.
+const CLIP_DIR = '.cache/test-media';
+const CLIP = existsSync(CLIP_DIR) ? readdirSync(CLIP_DIR).find((f) => f.endsWith('.y4m')) : undefined;
 export default defineConfig({
   testDir: 'skeleton/test',
   testMatch: '**/*.e2e.ts',
@@ -51,6 +56,23 @@ export default defineConfig({
       testDir: 'apps/seance/test',
       testMatch: '**/*.e2e.ts',
       use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${BUILT_PORT}` },
+    },
+    // Input-core task 14.9: head tracking on a recorded face clip, through Chromium's fake camera.
+    {
+      name: 'camera-real',
+      testMatch: '**/camera-real.e2e.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: `http://localhost:${PORT}`,
+        permissions: ['camera'],
+        launchOptions: {
+          args: [
+            '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream',
+            ...(CLIP === undefined ? [] : [`--use-file-for-fake-video-capture=${CLIP_DIR}/${CLIP}`]),
+          ],
+        },
+      },
     },
   ],
   webServer: [

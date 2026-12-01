@@ -25,6 +25,8 @@ export const messages = {
     letterTitle: 'Letters',
     phrasesTitle: 'Quick phrases',
     /** Visible text of the rest area; the full sentence is its aria-label. */
+    /** Shown at the top of narrow screens, where the first-run hint is out of view. */
+    noCamera: 'No camera? Choose Mouse and click a button, or choose Switch scanning and press Space.',
     restArea: 'Rest area',
     restAreaHelp: 'Rest area. Nothing here is selected.',
   },
@@ -64,7 +66,7 @@ export const messages = {
     needsCameraHint:
       'Head and gesture modes need the camera: press Start camera. Or choose switch scanning or the mouse; they work without it.',
     /** Shown until the first select or camera start, when no saved Profile existed at load. */
-    firstRunHint: 'Choose an input mode, or press Start camera',
+    firstRunHint: 'Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.',
     /** Hint otherwise. */
     privacyHint: 'Everything stays on this device. No camera picture is stored or sent.',
     calibrationFinished: 'Calibration finished.',

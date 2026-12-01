@@ -163,6 +163,21 @@ test.describe('landing page', () => {
     await expect(page.locator('#notice')).toBeVisible();
     await expect(page.locator('#privacy')).toBeVisible();
   });
+  test('the no-camera line is in view without scrolling, at 1366x768 and 390 px wide', async ({ page }) => {
+    await open(page, '/');
+    const hint = page.locator('#controls-message');
+    await expect(hint).toContainText('No camera? Mouse, or scanning with Space.');
+    const b = (await hint.boundingBox())!;
+    expect(b.y + b.height).toBeLessThanOrEqual(768);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const line = page.locator('.no-camera-line');
+    await expect(line).toBeVisible();
+    await expect(line).toHaveText('No camera? Choose Mouse and click a button, or choose Switch scanning and press Space.');
+    const n = (await line.boundingBox())!;
+    expect(n.x).toBeGreaterThanOrEqual(0);
+    expect(n.x + n.width).toBeLessThanOrEqual(390);
+    expect(n.y + n.height).toBeLessThanOrEqual(844);
+  });
   test('no camera until a press; the header shows "Camera off" in words', async ({ page }) => {
     await open(page, '/');
     expect(await page.evaluate(() => (window as unknown as Win).__gum)).toBe(0);

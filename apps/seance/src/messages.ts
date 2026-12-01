@@ -23,6 +23,8 @@ export const messages = {
     sideTitle: 'Controls',
     actionsTitle: 'Actions',
     controlsTitle: 'Input controls',
+    /** Shown at the top of narrow screens, where the first-run hint is out of view. */
+    noCamera: 'No camera? Choose Mouse and click a button, or choose Switch scanning and press Space.',
     restArea: 'Rest area',
     restAreaHelp: 'Rest area. Nothing here is selected.',
   },
@@ -135,7 +137,7 @@ export const messages = {
     calibrateNeedsCamera: 'Calibration uses your head: press Start camera first.',
     needsCameraHint:
       'Head and gesture modes need the camera: press Start camera. Or choose switch scanning or the mouse; they work without it.',
-    firstRunHint: 'Choose an input mode, or press Start camera',
+    firstRunHint: 'Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.',
     privacyHint: 'Everything stays on this device. No camera picture is stored or sent.',
     calibrationFinished: 'Calibration finished.',
     calibrationStopped: 'Calibration stopped.',

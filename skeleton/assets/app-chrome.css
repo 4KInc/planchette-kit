@@ -146,3 +146,28 @@
 .pk-column-footer { min-width: 0; overflow: hidden; color: var(--pk-muted); }
 .pk-column-footer p { line-height: 1.2; }
 .pk-column-footer .pk-app-name { color: var(--pk-text); font-weight: bold; }
+
+/*
+ * The no-camera line: one plain sentence at the top of the Board, Séance and landing page on narrow
+ * screens (700 px and below), where these desktop-sized layouts scroll sideways and the first-run hint
+ * is out of view. Hidden on wider screens, where the first-run hint carries the same advice.
+ * Sticky at the left edge and one viewport wide, so it stays readable while the page scrolls sideways.
+ */
+.no-camera-line { display: none; }
+@media (max-width: 700px) {
+  .no-camera-line {
+    display: block;
+    position: sticky;
+    left: 0;
+    z-index: 5; /* above Séance's fixed atmosphere layer */
+    box-sizing: border-box;
+    width: 100vw;
+    margin: 0;
+    padding: var(--pk-space-3) var(--pk-space-4);
+    font-size: var(--pk-fs-sm);
+    line-height: 1.4;
+    color: var(--pk-text);
+    background: var(--pk-surface);
+    border-bottom: var(--pk-border) solid var(--pk-edge);
+  }
+}

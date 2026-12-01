@@ -40,15 +40,15 @@ describe('Séance controls wiring', () => {
   });
   it('shows the first-run hint on a fresh Profile, never starts the camera, and ends the hint on the first select', () => {
     start();
-    expect(line()).toBe('Choose an input mode, or press Start camera');
+    expect(line()).toBe('Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.');
     expect(host.startCamera).not.toHaveBeenCalled();
     host.select('letter-a', performance.now() + 5);
-    expect(line()).not.toBe('Choose an input mode, or press Start camera');
+    expect(line()).not.toBe('Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.');
     expect(host.startCamera).not.toHaveBeenCalled();
   });
   it('never shows the hint when a Profile was saved, and keeps the saved dwell time whatever it is', () => {
     start({ dwellTime: 1000, mode: 'scan' });
-    expect(line()).not.toBe('Choose an input mode, or press Start camera');
+    expect(line()).not.toBe('Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.');
     expect(host.setProfile).toHaveBeenCalledWith({ dwellTime: 1000, mode: 'scan' });
   });
   it('does not start the camera on load, a mode change or a Round start', () => {

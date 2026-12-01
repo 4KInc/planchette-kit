@@ -525,7 +525,7 @@ for (const size of SIZES) {
  * the Status panel's message line shows the hint; it fits, moves nothing, ends at the first
  * select (not at a mode change), and is not shown again once a Profile is saved.
  */
-const FIRST_RUN_HINT = 'Choose an input mode, or press Start camera';
+const FIRST_RUN_HINT = 'Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.';
 
 /** Open the Board with no saved Profile and no mode chosen; `getUserMedia` only counts and refuses. */
 async function openFresh(page: Page, size: { width: number; height: number }): Promise<void> {
