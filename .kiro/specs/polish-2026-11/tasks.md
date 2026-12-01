@@ -7,7 +7,7 @@
   Done and verified, except input-core 14.9: its test and setup are in place but it skips (no face clip in
   test-media/), so 14.9 stays unticked. The mouse mode selects by click (there is no mouse dwell), so the
   copy and tests say click.
-- [ ] 3. Present it as a skeleton: README section "One skeleton, two apps"; test that `minimal.ts` compiles
+- [x] 3. Present it as a skeleton: README section "One skeleton, two apps"; test that `minimal.ts` compiles
   and stays within 25 lines.
 - [ ] 4. Evidence and honest limits in the README: "Why 2100 ms", "What has and hasn't been tested",
   "Who it is for" and "What it is not".

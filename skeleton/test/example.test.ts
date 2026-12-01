@@ -95,6 +95,15 @@ describe('the integration example (Req 1 AC 6)', () => {
     expect(countCodeLines(source)).toBeLessThanOrEqual(MAX_LINES);
   });
 
+  // Polish pass, task 3: the README shows the whole file inline, so the file itself (comments and blank
+  // lines included) stays short.
+  it('is 25 lines or fewer in total, as shown in the README', () => {
+    expect(source.replace(/\n$/, '').split('\n').length).toBeLessThanOrEqual(25);
+  });
+  it('is shown in the README exactly as it is in the file', () => {
+    const readme = readFileSync(resolve(root, 'README.md'), 'utf8');
+    expect(readme).toContain('```ts\n' + source.replace(/\n$/, '') + '\n```');
+  });
   it('imports the kit by its package name, not a path into skeleton/', () => {
     const specifiers = [...source.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
     expect(specifiers).toEqual(['@planchette/skeleton']);

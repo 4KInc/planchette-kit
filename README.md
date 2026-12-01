@@ -9,6 +9,71 @@ device: no camera frame, landmark or profile leaves the browser.
 Not a medical device, and not a replacement for an AAC system assessed by a speech-language
 therapist.
 
+## One skeleton, two apps
+
+```mermaid
+flowchart LR
+  subgraph skeleton["skeleton/"]
+    modes["input modes: head pointer, face-gesture switch,<br/>switch scanning, mouse"]
+    engines["dwell and scanning engines"]
+    profile["calibration profile"]
+    chrome["shared chrome: header, footer, input controls"]
+  end
+  skeleton --> board["apps/board<br/>communication board"]
+  skeleton --> seance["apps/seance<br/>Séance practice game"]
+  skeleton --> minimal["skeleton/examples/minimal.ts"]
+  sim["tools/dwell-sim-mcp<br/>dwell simulator"] -. reads the layouts .-> board
+  sim -. reads the layouts .-> seance
+  power["power-planchette<br/>Kiro power"] -. bundles .-> sim
+```
+
+`skeleton/` is the template. It holds everything that does not depend on what the app is for.
+Line counts are from `git ls-files | xargs wc -l`, without tests:
+
+| Part | Files | Lines | What it does |
+| --- | ---: | ---: | --- |
+| `skeleton/src/engine/` | 11 | 2,454 | Dwell, scanning, gesture, smoothing, head-pointer and calibration state machines. Deterministic: time is passed in. |
+| `skeleton/src/adapters/` | 7 | 707 | Camera (MediaPipe Face Landmarker), keyboard and mouse switch, gamepad: device events to timestamped samples. |
+| `skeleton/src/ui/` | 10 | 1,358 | Dwell ring, scan highlight, tracking indicator and camera-failure message, input controls, shared header and footer, viewport fit. |
+| `skeleton/src/` (top level) | 5 | 925 | `createPlanchette` (`planchette.ts`), the public API (`index.ts`), types, messages and pointer helpers. |
+| `skeleton/assets/app-chrome.css` | 1 | 173 | Shared type scale, spacing and button style. |
+
+Each app imports the skeleton only through its two public entries (`@planchette/skeleton` and
+`@planchette/skeleton/ui`) and adds its own screens:
+
+| App | Imports from the skeleton | App-specific lines |
+| --- | --- | ---: |
+| `apps/board/`, communication board | `createPlanchette`, `mountInputControls`, `mountAppChrome`, `createDwellRing`, `createScanHighlight`, `createSettingsGate`, `elementRect`, `roleOptionsOf`, `PAGE_FIT`, `fitCellSize`, `renderedCellSize`, and the `Planchette`, `Profile`, `Rect` and `ImportResult` types | 3,039 (`src/` 2,533, `board.css` 312, `board/index.html` 90, `scripts/` 104; the word-list data in `data/` is not counted) |
+| `apps/seance/`, Séance | `createPlanchette`, `mountInputControls`, `mountAppChrome`, `createDwellRing`, `createScanHighlight`, `createSettingsGate`, `createTargetRegistry`, `PAGE_FIT`, `renderedCellSize`, and the `Planchette`, `Profile`, `Rect` and `InputMode` types | 2,890 (`src/` 2,380, `seance.css` 367, `seance/index.html` 143) |
+
+The two apps have little in common beyond the skeleton: one is a calm communication board with a fixed core
+grid, spelling, quick phrases and speech, and the other is a themed target-practice game with a gliding
+planchette and moving targets.
+
+### Make your own app hands-free in 15 lines
+
+[`skeleton/examples/minimal.ts`](skeleton/examples/minimal.ts) (15 lines of code by the count in
+`skeleton/test/example.test.ts`, which also type-checks it against the built package and fails if the file
+grows past 25 lines):
+
+```ts
+// Head pointing and dwell on a plain web page. The page has two buttons, #yes and #no,
+// and an element #said. Look at a button and hold still to select it.
+import { createPlanchette } from '@planchette/skeleton';
+
+const screen = () => ({ width: window.innerWidth, height: window.innerHeight });
+const planchette = createPlanchette({ screen: screen(), profile: { mode: 'head + dwell' } });
+for (const id of ['yes', 'no']) {
+  const { x, y, width, height } = document.getElementById(id)!.getBoundingClientRect();
+  planchette.registerTarget(id, { x, y, width, height });
+}
+planchette.addEventListener('select', (event) => {
+  document.getElementById('said')!.textContent = event.detail.targetId;
+});
+window.addEventListener('resize', () => planchette.setScreen(screen()));
+void planchette.startCamera();
+```
+
 ## Run it
 
 ```
