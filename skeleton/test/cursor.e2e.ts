@@ -5,7 +5,6 @@
  * window, and the dwell outline on the target is still drawn (the cursor adds to it).
  */
 import { expect, test, type Page } from '@playwright/test';
-type Win = { [k: string]: unknown };
 const PAGES = [
   { name: 'landing', path: '/', hook: 'planchetteLanding', target: 'card-board' },
   { name: 'board', path: '/board/', hook: 'planchetteBoard', target: 'core-want' },
@@ -58,13 +57,10 @@ for (const p of PAGES) {
       await page.locator('#mode').selectOption('mouse');
       await expect(cursor).toBeHidden();
       await page.evaluate((h) => {
-        const w = window as unknown as Win & Record<string, { planchette: EventTarget }>;
-        w.__last = null;
-        w[h]!.planchette.addEventListener('pointer-move', (e) => (w.__last = (e as CustomEvent).detail));
-        w.__max = 0;
-        w.__sel = 0;
-        w[h]!.planchette.addEventListener('dwell-progress', (e) => (w.__max = Math.max(w.__max as number, (e as CustomEvent).detail.progress)));
-        w[h]!.planchette.addEventListener('select', () => (w.__sel as number)++);
+        const hooks = window as unknown as Record<string, { planchette: EventTarget }>;
+        const store = window as unknown as { __last: { x: number; y: number } | null };
+        store.__last = null;
+        hooks[h]!.planchette.addEventListener('pointer-move', (e) => (store.__last = (e as CustomEvent<{ x: number; y: number }>).detail));
       }, hook);
       await page.locator('#mode').selectOption('head + dwell');
       // The layout in head mode before any pointer exists (the mode change itself may relabel a control; the cursor must not).
