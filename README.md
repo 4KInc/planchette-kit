@@ -108,7 +108,7 @@ There has been no testing with real users, with or without motor impairments.
 | Narrow windows scroll sideways (WCAG 1.4.10 Reflow, which asks for no sideways scrolling at 320 CSS px, is not met) | Measured on 30 Nov 2026: the Board scrolls sideways at 1195 px wide and below, Séance at 1110 px, the demo at 951 px, the simulator page at 816 px, the landing page did at 760 px (fixed on 1 Dec 2026: the landing header wraps and the page is one column at 780 px and below, so it no longer scrolls sideways down to 320 px). At 700 px and below one no-camera line stays in view at the top of the Board and Séance; at wider widths the Board has no free place for it, so the advice is on the landing page and in the camera-failure message. |
 | The Status panel's first-run hint overflows its box on narrow windows | Known before this pass: the box scrolls (and axe flags it as a scrollable region) on the Board at 1070 px wide and below and on Séance at 1050 px and below. Fixing it would need text under the Board's 24 px minimum or a bigger box, which moves targets. |
 
-Expert review: TODO(owner)
+Expert review: none yet. No clinician, speech-language therapist or AAC specialist has reviewed the kit, the Board or Séance.
 
 ## Who it is for
 
