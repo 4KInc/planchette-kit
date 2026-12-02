@@ -1,5 +1,12 @@
 # Planchette Kit
 Live: https://planchette-kit-lwmxdereeq-uc.a.run.app
+Video: TODO(owner)
+
+<p>
+  <img src="docs/screenshots/board.png" width="420" alt="The communication board: a message bar reading 'I want help', a fixed grid of colour-coded core words, and buttons for Speak, Backspace, Clear, Undo, Spell, Cancel and Phrases.">
+  <img src="docs/screenshots/seance.png" width="420" alt="Séance: a dark board with the letters A to Z, YES, NO and GOODBYE, and the letter F marked with a heart as the target.">
+</p>
+
 
 
 Hands-free input for web apps: head pointing with dwell, a face-gesture switch, single-switch
@@ -8,6 +15,11 @@ device: no camera frame, landmark or profile leaves the browser.
 
 Not a medical device, and not a replacement for an AAC system assessed by a speech-language
 therapist.
+
+## Try it without a camera
+1. Open [`/board/`](board/index.html) (run `npm run dev`, or use the Live link above).
+2. Choose **Mouse** and click words, or choose **Switch scanning** and press Space to select the highlighted word.
+3. [`/seance/`](seance/index.html) and [`/demo/`](demo/index.html) work the same way.
 
 ## One skeleton, two apps
 
@@ -26,6 +38,8 @@ flowchart LR
   sim -. reads the layouts .-> seance
   power["power-planchette<br/>Kiro power"] -. bundles .-> sim
 ```
+
+The two apps are `apps/board/` and `apps/seance/`. The root folders `board/`, `seance/`, `demo/` and `simulator/` hold only the Vite HTML entry points for those pages.
 
 `skeleton/` is the template. It holds everything that does not depend on what the app is for.
 Line counts are from `git ls-files | xargs wc -l`, without tests:
@@ -47,8 +61,8 @@ Each app imports the skeleton only through its two public entries (`@planchette/
 | `apps/seance/`, Séance | `createPlanchette`, `mountInputControls`, `mountAppChrome`, `createDwellRing`, `createScanHighlight`, `createSettingsGate`, `createTargetRegistry`, `PAGE_FIT`, `renderedCellSize`, and the `Planchette`, `Profile`, `Rect` and `InputMode` types | 2,890 (`src/` 2,380, `seance.css` 367, `seance/index.html` 143) |
 
 The two apps have little in common beyond the skeleton: one is a calm communication board with a fixed core
-grid, spelling, quick phrases and speech, and the other is a themed target-practice game with a gliding
-planchette and moving targets.
+grid, spelling, quick phrases and speech, and the other is head-pointer practice with still and moving targets, with a gliding
+planchette. Séance is practice for a person learning the input. It is not a party game.
 
 ### Make your own app hands-free in 15 lines
 
@@ -120,6 +134,9 @@ People who cannot use their hands or speak reliably, for example people living w
 - Not a replacement for an AAC system assessed by a speech-language therapist. It has not been clinically validated or tried with real users.
 - The input layer is not new. Google's Project Gameface, Camera Mouse and the head tracking built into operating systems already turn head movement into a cursor for one person's computer. What is new here is aimed at the app developer: the dwell simulator that tests a layout against simulated users before anyone uses it, and the Kiro power that brings the simulator and the accessibility rules into Kiro.
 
+## Prior art
+Head trackers that drive a cursor already exist: Google's Project Gameface, Camera Mouse and the head tracking built into operating systems. InteractionKit (Kiroween 2025) was a webcam-gesture template. This kit adds three things for app developers. First, dwell selection, single-switch scanning and a face-gesture switch, which are the input methods assistive technology uses. Second, the simulator that measures accidental selections before anyone uses a layout. Third, the Kiro power that brings the simulator and the accessibility rules into Kiro.
+
 ## Run it
 
 Needs **Node.js 22 (22.12 or later) or Node.js 24**; Node 23 and 25 are not supported: `vitest` 5.1.1 requires `^22.12.0 || ^24.0.0 || >=26.0.0`
@@ -156,8 +173,13 @@ the top of the side column instead of across the page; [`docs/shared-chrome.md`]
 
 ## How it was built with Kiro
 
-[`docs/kiro-usage.md`](docs/kiro-usage.md): the power, the specs, steering, hooks and MCP settings, with evidence, and
-answers to the Kiroween write-up questions.
+- **The simulator rejected our default.** At the 1400 ms default, the simulated user who reads while pointing made 52.1 / 50.6 / 58.6 / 57.6 accidental selections per 100 intended on the Board's four layouts. The gate allows 10. Kiro's multi-seed rule chose 2100 ms. Evidence: [`docs/board-gate.md`](docs/board-gate.md), commit `0637a54`.
+- **A spec review added a requirement before any code.** Reviewing the input-core spec and steering files on 19 Nov 2026 found no camera-failure handling. The review added the rule that every mode except head pointing works without a camera. Evidence: `docs/kiro-journal.md` (19 Nov 2026, "Steering review"), commit `2de31ac`.
+- **A property test found a bug.** The fast-check property P10 found that the gesture-freeze position was not clamped when the screen shrank (counterexample: a 1 x 2 screen shrinking to 1 x 1 during a brow-raise freeze). It is fixed and pinned as an example test. Evidence: `docs/kiro-journal.md` (20 Nov 2026, Task 7), commit `2335e35`.
+- **A steering rule keeps the engines testable.** Engines never read `Date.now()`, `performance.now()`, the DOM or the camera; time is passed in. This is what lets the property tests and the simulator drive the real engines. Evidence: `.kiro/steering/tech.md`, `skeleton/src/engine/`.
+- **The power installs and connects.** `power-planchette/` was installed in Kiro IDE from the folder (28 Nov 2026) and from the repository URL (1 Dec 2026). Both times the server showed Connected with 3 tools. Evidence: the "Kiro power" section below, `power-planchette/plugin.json`.
+
+More evidence, and answers to the Kiroween write-up questions: [`docs/kiro-usage.md`](docs/kiro-usage.md).
 
 ## Kiro power
 `power-planchette/` is a Kiro power (Agent Plugins format: `plugin.json`, `mcp.json`, `skills/`) for
