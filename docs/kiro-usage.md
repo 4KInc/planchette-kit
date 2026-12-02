@@ -28,7 +28,7 @@ hands-free layout. It uses the Agent Plugins format ([`plugin.json`](../power-pl
 - **Checked in Kiro IDE on 28 Nov 2026**, by the owner: imported from the folder, the server showed Connected
   with 3 tools, and a plain "check my layout for accidental selections" prompt loaded `check-dwell-layout`
   (journal, 28 Nov 2026, "Power install verified in Kiro"; commit `532af4f`). The install from the
-  repository URL has not been checked: TODO(owner): verify.
+  repository URL was checked on 1 Dec 2026 (commit `cb63529`): the simulator server showed Connected with 3 tools.
 - **Kept current by tests.** `npm test` fails if the committed bundle differs from a fresh build of its sources
   (`tools/dwell-sim-mcp/test/power-stale.test.ts`), and checks both manifests against the Agent Plugins schemas.
 
