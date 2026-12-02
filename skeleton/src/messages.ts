@@ -26,6 +26,9 @@ export const messages = {
     label: 'Recording panel',
     time: (elapsed: string | null): string => `Since first selection: ${elapsed ?? 'not started'}`,
     counts: (selections: number, undos: number, mode: string): string => `Selections ${selections}. Undo or delete ${undos}. ${mode}.`,
+    /** The short form, one line, for a column with no room for two (recording-panel.ts shows it only then). */
+    compactTime: (elapsed: string | null): string => elapsed ?? 'not started',
+    compactCounts: (selections: number, undos: number, mode: string): string => `Selections ${selections}, undo ${undos}, ${mode}`,
   },
   failure: {
     /** Permission denied (the browser rejected getUserMedia), by cause. */

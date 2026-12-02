@@ -273,6 +273,10 @@
   pointer-events: none;
 }
 .pk-rec p { margin: 0; }
+/* The one-line form, used only when the column has no room for two lines: the clock and the counts side by side, a little smaller. */
+.pk-rec[data-compact="true"] { font-size: 16px; line-height: 1.25; white-space: nowrap; }
+.pk-rec[data-compact="true"] p { display: inline; }
+.pk-rec[data-compact="true"] .pk-rec-time { margin-right: var(--pk-space-3); }
 /*
  * The pointer cursor (src/ui/pointer-cursor.ts). Two drawings, both fixed to the viewport with no pointer events, so
  * they take no space and move no target; both show in the head modes only.

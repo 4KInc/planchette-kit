@@ -75,8 +75,8 @@ TODO(owner)` (README). All required sections are present.
   1110 px, the demo at 951 px, the simulator page at 816 px, the landing page at 760 px.
 - The Status panel's first-run hint overflows its box (axe: scrollable region) on the Board at 1070 px wide and
   below and on Séance at 1050 px and below. This was so before this pass.
-- On the Board below a 1920 x 1080 viewport (for example 1366 x 768), the `?rec=1` panel covers the status text in
-  the rest area.
+- On the Board below a 1920 x 1080 viewport (for example 1366 x 768), the `?rec=1` panel covered the status text in
+  the rest area. Fixed on 1 Dec 2026: it now covers no text (see the commit "recording panel never covers text").
 
 ## Owner's to-do list
 

@@ -1,8 +1,9 @@
 # Video shot list (2:50, draft)
 
 **Viewport.** Record the Board and Séance at a 1920 x 1080 CSS viewport. On the owner's Retina Mac (about 1728 CSS px
-wide) that means Chrome zoom 90%. Below that width the `?rec=1` panel has no free space in the Board's side column and
-covers the status text in the rest area. Check the zoom before each take: the Board's core grid should fill the
+wide) that means Chrome zoom 90%. Below that width the `?rec=1` panel has no free band in the Board's side column; since 1 Dec 2026 it then
+shows its one-line form under the status text in the rest area and covers nothing (the full two-line panel shows at
+1920 x 1080). Check the zoom before each take: the Board's core grid should fill the
 height with no scroll bar.
 
 **Honesty rules for every shot.** Use no cuts inside the head-only message (0:50). Don't speed it up. Keep `?rec=1`

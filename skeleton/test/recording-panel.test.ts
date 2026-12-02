@@ -6,7 +6,7 @@
 import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InputMode, Planchette, Rect } from '../src/api-types.js';
-import { createRecordingPanel, formatElapsed, modeLabelsOf, placeRecordingPanel, recordingPanelRequested } from '../src/ui/recording-panel.js';
+import { createRecordingPanel, findFreeBand, formatElapsed, modeLabelsOf, placeRecordingPanel, recordingPanelRequested } from '../src/ui/recording-panel.js';
 
 const LABELS = modeLabelsOf({ headDwell: 'Head + dwell', headGesture: 'Head + gesture', scan: 'Switch scanning', gestureScan: 'Gesture scanning', mouse: 'Mouse' });
 function fake(mode: InputMode = 'head + dwell') {
@@ -113,19 +113,43 @@ describe('placeRecordingPanel', () => {
     const at = placeRecordingPanel(column, [{ x: 900, y: 0, width: 400, height: 300 }, { x: 900, y: 380, width: 400, height: 300 }], rest, 60);
     expect(at).toEqual({ x: 900, y: 684, width: 400, height: 60 });
   });
-  it('falls back to the bottom of the rest area when no band is tall enough', () => {
+  it('takes its own space just below the column when no band is tall enough: never over anything', () => {
     const at = placeRecordingPanel(column, [{ x: 900, y: 0, width: 400, height: 790 }], rest, 60);
-    expect(at).toEqual({ x: 904, y: 536, width: 392, height: 60 });
+    expect(at).toEqual({ x: 900, y: 804, width: 400, height: 60 });
   });
   it('property: a band placement never overlaps any shown content and stays inside the column', () => {
     const rect = fc.record({ y: fc.integer({ min: 0, max: 790 }), height: fc.integer({ min: 1, max: 200 }) }).map((r) => ({ x: 900, width: 400, ...r }));
     fc.assert(
       fc.property(fc.array(rect, { maxLength: 12 }), fc.integer({ min: 20, max: 120 }), (shown, h) => {
         const at = placeRecordingPanel(column, shown, rest, h);
-        if (at.x !== column.x) return; // the rest-area fallback
+        if (at.y >= column.y + column.height) return; // no band: its own space below the column, over nothing
         expect(at.y).toBeGreaterThanOrEqual(column.y);
         expect(at.y + at.height).toBeLessThanOrEqual(column.y + column.height);
         for (const r of shown) expect(at.y + at.height <= r.y || at.y >= r.y + r.height).toBe(true);
+      }),
+      { numRuns: 300 },
+    );
+  });
+});
+
+describe('findFreeBand', () => {
+  const scope: Rect = { x: 10, y: 100, width: 300, height: 100 };
+  it('finds the band under the last line of text, with the gap above and below', () => {
+    expect(findFreeBand(scope, [{ x: 10, y: 100, width: 300, height: 30 }, { x: 10, y: 130, width: 120, height: 40 }], 20, 2)).toEqual({ x: 10, y: 172, width: 300, height: 20 });
+  });
+  it('is null when the text leaves no band, or the band is a pixel short', () => {
+    expect(findFreeBand(scope, [{ x: 10, y: 100, width: 300, height: 69 }], 28, 2)).toBeNull();
+    expect(findFreeBand(scope, [{ x: 10, y: 100, width: 300, height: 68 }], 28, 2)).not.toBeNull();
+  });
+  it('property: the band lies inside the scope and crosses nothing', () => {
+    const rect = fc.record({ y: fc.integer({ min: 90, max: 210 }), height: fc.integer({ min: 1, max: 60 }) }).map((r) => ({ x: 10, width: 300, ...r }));
+    fc.assert(
+      fc.property(fc.array(rect, { maxLength: 8 }), fc.integer({ min: 10, max: 60 }), (obstacles, h) => {
+        const at = findFreeBand(scope, obstacles, h, 2);
+        if (at === null) return;
+        expect(at.y).toBeGreaterThanOrEqual(scope.y);
+        expect(at.y + at.height).toBeLessThanOrEqual(scope.y + scope.height);
+        for (const r of obstacles) expect(at.y + at.height <= r.y || at.y >= r.y + r.height).toBe(true);
       }),
       { numRuns: 300 },
     );

@@ -23365,7 +23365,10 @@ var init_messages = __esm({
       recordingPanel: {
         label: "Recording panel",
         time: (elapsed) => `Since first selection: ${elapsed ?? "not started"}`,
-        counts: (selections, undos, mode) => `Selections ${selections}. Undo or delete ${undos}. ${mode}.`
+        counts: (selections, undos, mode) => `Selections ${selections}. Undo or delete ${undos}. ${mode}.`,
+        /** The short form, one line, for a column with no room for two (recording-panel.ts shows it only then). */
+        compactTime: (elapsed) => elapsed ?? "not started",
+        compactCounts: (selections, undos, mode) => `Selections ${selections}, undo ${undos}, ${mode}`
       },
       failure: {
         /** Permission denied (the browser rejected getUserMedia), by cause. */
