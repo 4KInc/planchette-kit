@@ -29,7 +29,7 @@ flowchart LR
     modes["input modes: head pointer, face-gesture switch,<br/>switch scanning, mouse"]
     engines["dwell and scanning engines"]
     profile["calibration profile"]
-    chrome["shared chrome: header, footer, input controls"]
+    chrome["shared chrome: header, input controls"]
   end
   skeleton --> board["apps/board<br/>communication board"]
   skeleton --> seance["apps/seance<br/>Séance practice game"]
@@ -48,7 +48,7 @@ Line counts are from `git ls-files | xargs wc -l`, without tests:
 | --- | ---: | ---: | --- |
 | `skeleton/src/engine/` | 11 | 2,454 | Dwell, scanning, gesture, smoothing, head-pointer and calibration state machines. Deterministic: time is passed in. |
 | `skeleton/src/adapters/` | 7 | 707 | Camera (MediaPipe Face Landmarker), keyboard and mouse switch, gamepad: device events to timestamped samples. |
-| `skeleton/src/ui/` | 10 | 1,358 | Dwell ring, scan highlight, tracking indicator and camera-failure message, input controls, shared header and footer, viewport fit. |
+| `skeleton/src/ui/` | 10 | 1,358 | Dwell ring, scan highlight, tracking indicator and camera-failure message, input controls, shared header, viewport fit. |
 | `skeleton/src/` (top level) | 5 | 925 | `createPlanchette` (`planchette.ts`), the public API (`index.ts`), types, messages and pointer helpers. |
 | `skeleton/assets/app-chrome.css` | 1 | 173 | Shared type scale, spacing and button style. |
 
@@ -166,10 +166,11 @@ target; it moves from letter to letter at a slow, medium or fast speed, you keep
 for you at each letter. Follow needs a pointer (head or mouse); under reduced motion the planchette jumps instead of
 gliding. The simulator models still targets only. Séance's Follow rounds have a moving target and are outside its gate;
 the Spell rounds, the Start view and the Summary are inside it ([`docs/seance-gate.md`](docs/seance-gate.md)).
-Every page shares one header and footer from the skeleton (`mountAppChrome` in `skeleton/src/ui/app-chrome.ts`,
+Every page shares one header from the skeleton (`mountAppChrome` in `skeleton/src/ui/app-chrome.ts`,
 styles in `skeleton/assets/app-chrome.css`): the "Planchette Kit" home link, the page name, the camera state in
-words, the input mode and the camera button, and the not-a-medical-device line. On the Board and Séance it sits at
-the top of the side column instead of across the page; [`docs/shared-chrome.md`](docs/shared-chrome.md) says why.
+words, and the input mode and the camera button. It has no footer text: the not-a-medical-device and privacy
+sentences are on the landing page and in this README. On the Board and Séance it sits at the top of the side column
+instead of across the page; [`docs/shared-chrome.md`](docs/shared-chrome.md) says why.
 
 ## How it was built with Kiro
 

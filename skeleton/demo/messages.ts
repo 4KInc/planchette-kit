@@ -5,8 +5,6 @@ export const messages = {
     appName: 'Skeleton demo: summon a spirit',
     cameraOff: 'Camera off',
     cameraOn: 'Camera on',
-    notice: 'Planchette Kit is not a medical device and not a replacement for an AAC system assessed by a speech-language therapist.',
-    privacy: 'Everything stays on this device. No camera picture is stored or sent.',
   },
   controls: {
     inputMode: 'Input mode',
@@ -25,7 +23,7 @@ export const messages = {
     needsCameraHint:
       'Head and gesture modes need the camera: press Start camera. Or choose switch scanning or the mouse; they work without it.',
     firstRunHint: 'Choose an input mode, or press Start camera.',
-    /** Empty on purpose: this page already shows the privacy line in its footer, and one sentence is shown once. */
+    /** Empty on purpose: the privacy sentence is on the landing page and in the README only. */
     privacyHint: '',
     calibrationFinished: 'Calibration finished. Your range is saved in the profile.',
     calibrationStopped: 'Calibration stopped.',

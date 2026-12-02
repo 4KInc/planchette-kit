@@ -20,7 +20,6 @@ const REGIONS = [
   ['Suggest row with the rest area', '#suggest-row'],
   ['Status panel', '#status-panel'],
   ['rest area', '#rest-area'],
-  ['notice', '#notice'],
 ] as const;
 async function targets(page: Page): Promise<Array<{ id: string; rect: Box }>> {
   return page.evaluate(() => (window as unknown as Win).planchetteSeance.planchette.getTargets().map((t) => ({ id: t.id, rect: t.rect })));

@@ -31,8 +31,6 @@ body {
   font: 20px/1.4 var(--pk-font-sans);
   color: var(--bone);
   background: var(--ground);
-  /* room for the fixed footer */
-  padding-bottom: 72px;
 }
 a { color: var(--bone); }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px solid var(--lantern); outline-offset: 3px; }
@@ -163,7 +161,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
 /* ---- narrow screens (780 px and below): one column, so nothing overlaps ------------------------------------------------
    Not applied above 780 px. The cards may wrap to one per row; each stays a link and a dwell target. */
 @media (max-width: 780px) {
-  body { padding-bottom: 120px; }
   .landing main { padding: 12px 16px; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero-title { font-size: 32px; }

@@ -1,7 +1,7 @@
 /**
  * seance-chrome.ts: Séance's shared chrome (skeleton app-chrome.ts), in its side-column layout: the
  * "Planchette Kit" home link and the camera button at the top of the side column, the input mode and
- * Settings under them, and the name, the notice and the privacy line in the column's last row
+ * Settings under them, and the name in the column's last row
  * (docs/shared-chrome.md). main.ts calls this before the DOM layer registers the page's targets; the
  * tests call it to build the same page.
  */
@@ -16,7 +16,6 @@ export function mountSeanceChrome(doc: Document, homeHref: string, host?: Chrome
     text: {
       ...messages.chrome,
       appName: messages.page.heading,
-      notice: messages.notice,
       inputMode: messages.controls.inputMode,
       settings: messages.controls.settings,
     },

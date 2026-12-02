@@ -90,7 +90,6 @@ beforeAll(() => {
   doc.querySelector("#mode")!.innerHTML = "<option>Mouse</option>";
   doc.querySelector('label[for="mode"]')!.textContent = "Mode";
   doc.querySelector('[data-planchette-target="camera-toggle"]')!.textContent = "Start camera";
-  doc.querySelector("#notice")!.textContent = "Not a medical device";
   doc.querySelector(".rest p")!.textContent = "Rest here";
   doc.querySelectorAll("[data-text]").forEach((e) => {
     if ((e.textContent ?? "") === "") e.textContent = "Text";

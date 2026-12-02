@@ -34,8 +34,6 @@ body {
   background: var(--bg);
 }
 .pk-header .pk-app-name { color: var(--accent); }
-/* Room under the page for the fixed footer. */
-body { padding-bottom: 64px; }
 h2 { margin: 0 0 12px; font: bold 24px/1.4 var(--pk-font-serif); color: var(--accent); }
 main {
   display: flex;

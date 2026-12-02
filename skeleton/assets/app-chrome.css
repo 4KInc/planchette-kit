@@ -1,6 +1,6 @@
 /*
  * The Planchette Kit design system, shared by every page: one palette (warm dark ink, aged paper, brass),
- * the type, spacing, radius, border and shadow scales, and the header and footer of src/ui/app-chrome.ts in its
+ * the type, spacing, radius, border and shadow scales, and the header of src/ui/app-chrome.ts in its
  * two layouts (`bar` and `column`). A page links this file first, then its own stylesheet, and maps its own
  * names onto these tokens; it declares no colour of its own. Each page sets the semantic properties:
  *   --pk-bg, --pk-surface, --pk-text, --pk-muted, --pk-edge, --pk-focus, --pk-accent
@@ -117,8 +117,8 @@
 .pk-camera-state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .pk-camera-state[data-state="on"] { font-weight: bold; }
 .pk-camera-action { white-space: nowrap; }
-.pk-notice, .pk-privacy, .pk-app-name { margin: 0; }
-/* ---- bar: a full-width header and a fixed footer ------------------------------------------- */
+.pk-app-name { margin: 0; }
+/* ---- bar: a full-width header ------------------------------------------- */
 /* The header's two dwell targets are the Profile's target size (96 px at the defaults), so the bar
    is that tall plus its padding; everything else in it is compact. */
 .pk-header {
@@ -172,25 +172,6 @@
 .pk-header .pk-camera-state[data-state="on"] { border-style: solid; }
 .pk-header .pk-camera-button { padding: 0 var(--pk-space-4); }
 .pk-camera-button[aria-pressed="true"] { border-width: 5px; }
-.pk-footer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  box-sizing: border-box;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--pk-space-5);
-  row-gap: var(--pk-space-1);
-  padding: var(--pk-space-2) var(--pk-space-5);
-  font-size: 16px;
-  line-height: 1.3;
-  color: var(--pk-muted);
-  background: var(--pk-bg);
-  border-top: 2px solid var(--pk-edge);
-}
 /* ---- bar, narrow screens: the header wraps instead of overlapping ----------------------------------------------------
    At 780 px and below the bar's items (home link, name, input mode, camera state, camera button) do not fit one row. They
    wrap onto a second row, in the same order, and the targets keep their size (the Profile's 96 px). Nothing here applies

@@ -138,7 +138,7 @@ describe('colours (WCAG AA)', () => {
     for (const line of ['--edge', '--lantern', '--muted']) expect(ratio(v.get(line)!, v.get('--ground')!), `${line} on --ground`).toBeGreaterThanOrEqual(3);
     expect(ratio(v.get('--edge')!, v.get('--surface')!), '--edge on --surface').toBeGreaterThanOrEqual(3);
   });
-  it('demo.css: the footer muted text is 4.5:1 on the ground and on the panels', () => {
+  it('demo.css: the muted text is 4.5:1 on the ground and on the panels', () => {
     const v = vars(read('skeleton/demo/demo.css'));
     for (const bg of ['--bg', '--panel']) expect(ratio(v.get('--muted')!, v.get(bg)!), `--muted on ${bg}`).toBeGreaterThanOrEqual(4.5);
   });

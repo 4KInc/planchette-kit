@@ -12,7 +12,7 @@
  * The UI layer may read the clock (only the engines may not); `now` is injectable for tests.
  *
  * Placement: the panel never covers text. It looks for real free space, in this order: a band across the column that
- * no text, control or target crosses; a band inside the rest area below its text (the rest area holds no target, but it
+ * no text, control or target crosses (inside the viewport); a band inside the rest area below its text (the rest area holds no target, but it
  * does hold the status line, and that line grows when its text changes); then the same two places for the short one-line
  * form of the panel. If none fits, the panel reserves its own space just below the column, which makes the page longer
  * (it is then reached by scrolling) and covers nothing. It is placed again whenever the column's text changes.
@@ -219,9 +219,14 @@ export function createRecordingPanel(planchette: Pick<Planchette, 'addEventListe
       ...textRects(options.restArea),
       ...Array.from(options.restArea.querySelectorAll<HTMLElement>('button, select, input, svg')).map(rectOf).filter((r) => r.width > 0 && r.height > 0),
     ];
+    // Only the part of the column inside the viewport counts as free space: the panel is fixed there, so a band
+    // below the window's bottom edge (an empty row at the foot of a column taller than the window) is out of view.
+    const viewH = win?.innerHeight ?? column.y + column.height;
+    const top = Math.max(column.y, 0);
+    const inView: Rect = { x: column.x, y: top, width: column.width, height: Math.max(0, Math.min(column.y + column.height, viewH) - top) };
     for (const short of [false, true]) {
       const h = heightAt(column.width, short);
-      const inColumn = findFreeBand(column, boxes, h);
+      const inColumn = findFreeBand(inView, boxes, h);
       if (inColumn !== null) return put(inColumn, false, 'column');
       const hr = heightAt(rest.width, short);
       const inRest = rest.width > 0 ? findFreeBand(rest, restObstacles, hr, 2) : null;

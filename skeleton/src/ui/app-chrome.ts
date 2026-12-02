@@ -13,17 +13,18 @@
  *  - the input mode control: a native `select#mode` (keyboard, screen reader and switch all work)
  *    drawn without the browser's own look, with an inline SVG chevron, and its `label[for="mode"]`;
  *  - an optional Settings button (`#settings-button`);
- *  - the footer: the not-a-medical-device line (`#notice`) and, optionally, the privacy line (`#privacy`).
+ *  - no footer text: the not-a-medical-device and privacy sentences are on the landing page and in the README only
+ *    (docs/shared-chrome.md). In the `column` layout the footer slot holds the page's name, if the page shows it.
  *
  * Layouts:
- *  - `bar` (the landing page, /demo/, /simulator/): a full-width header inserted at the top of `body`
- *    and a footer fixed to the bottom of the viewport. The camera state is shown beside the button.
+ *  - `bar` (the landing page, /demo/, /simulator/): a full-width header inserted at the top of `body`.
+ *    The camera state is shown beside the button.
  *  - `column` (the Board and Séance, whose grids use the full height at 1366×768): the pieces go
  *    into slots the page provides, at the top of its side column:
  *      `[data-pk-slot="targets"]`  the home link and the camera button are put first, before the
  *                                  page's own cells (Board: Phrases; Séance: Sound);
  *      `[data-pk-slot="controls"]` the slim row: input mode and Settings;
- *      `[data-pk-slot="footer"]`   the page's name (optional), the notice and the privacy line (optional).
+ *      `[data-pk-slot="footer"]`   the page's name (optional; the slot is needed only when the name is shown).
  *    The camera state words are inside the camera button, on their own line.
  */
 import { createSettingsGate } from './settings-gate.js';
@@ -34,10 +35,6 @@ export interface AppChromeText {
   readonly appName: string;
   readonly cameraOff: string;
   readonly cameraOn: string;
-  /** The not-a-medical-device line. */
-  readonly notice: string;
-  /** The privacy line. Leave out where the page already shows it elsewhere (the Board's status line). */
-  readonly privacy?: string;
   /** The mode control's label (mountInputControls writes the same words). */
   readonly inputMode: string;
   /** The Settings button's label; leave out for a page with no Settings dialog. */
@@ -68,7 +65,8 @@ export interface AppChromeOptions {
 export interface AppChrome {
   /** The header (`bar`) or the targets slot (`column`). */
   readonly header: HTMLElement;
-  readonly footer: HTMLElement;
+  /** The column layout's footer slot when the name is shown in it; otherwise null. */
+  readonly footer: HTMLElement | null;
   /** Shows "Camera on" or "Camera off" (words and icon). Pass it to mountInputControls as `onCameraState`. */
   setCameraState(on: boolean): void;
   destroy(): void;
@@ -171,13 +169,8 @@ export function mountAppChrome(options: AppChromeOptions): AppChrome {
       controlEls.push(settings);
     }
   }
-  // ---- the footer lines.
-  const notice = el(doc, 'p', 'pk-notice', text.notice);
-  notice.id = 'notice';
-  const privacy = text.privacy === undefined ? null : el(doc, 'p', 'pk-privacy', text.privacy);
-  if (privacy !== null) privacy.id = 'privacy';
   let header: HTMLElement;
-  let footer: HTMLElement;
+  let footer: HTMLElement | null = null;
   if (column) {
     header = slot(doc, 'targets');
     header.prepend(home, ...(toggle === null ? [] : [toggle]));
@@ -185,13 +178,13 @@ export function mountAppChrome(options: AppChromeOptions): AppChrome {
     const controlSlot = slot(doc, 'controls');
     controlSlot.append(...controlEls);
     created.push(...controlEls);
-    footer = slot(doc, 'footer');
-    footer.classList.add('pk-column-footer');
-    const lines: HTMLElement[] = [];
-    if (showName) lines.push(el(doc, 'p', 'pk-app-name', text.appName));
-    lines.push(notice, ...(privacy === null ? [] : [privacy]));
-    footer.append(...lines);
-    created.push(...lines);
+    if (showName) {
+      footer = slot(doc, 'footer');
+      footer.classList.add('pk-column-footer');
+      const name = el(doc, 'p', 'pk-app-name', text.appName);
+      footer.append(name);
+      created.push(name);
+    }
   } else {
     // With no controls there are no dwell targets in the header, so it can be compact.
     header = el(doc, 'header', controls ? 'pk-header' : 'pk-header pk-compact');
@@ -201,10 +194,7 @@ export function mountAppChrome(options: AppChromeOptions): AppChrome {
     end.append(...controlEls, stateBox, ...(toggle === null ? [] : [toggle]));
     header.append(home, name, end);
     doc.body.insertBefore(header, doc.body.firstChild);
-    footer = el(doc, 'footer', 'pk-footer');
-    footer.append(notice, ...(privacy === null ? [] : [privacy]));
-    doc.body.appendChild(footer);
-    created.push(header, footer);
+    created.push(header);
   }
   // The home link as a selection. Ignored while a Settings dialog is open (the skeleton hit-tests
   // rectangles, so a target under a modal could otherwise be selected), like every other target.

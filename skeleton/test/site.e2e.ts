@@ -155,13 +155,14 @@ test.describe('landing page', () => {
   test('one sentence and four cards that link to the four pages', async ({ page }) => {
     await open(page, '/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planchette Kit');
-    await expect(page.locator('.intro')).toContainText('hands-free web template');
-    await expect(page.locator('.intro')).toContainText('not a medical device');
+    await expect(page.locator('.intro').first()).toContainText('hands-free web template');
+    await expect(page.locator('.intro').first()).toContainText('not a medical device');
     const cards = page.locator('a.card');
     await expect(cards).toHaveCount(4);
     expect(await cards.evaluateAll((as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname))).toEqual(['/board/', '/seance/', '/demo/', '/simulator/']);
-    await expect(page.locator('#notice')).toBeVisible();
-    await expect(page.locator('#privacy')).toBeVisible();
+    // The two sentences live here and in the README, not in a footer (privacy-once.e2e.ts checks every page).
+    await expect(page.locator('.intro').nth(1)).toHaveText('Everything stays on this device. No camera picture is stored or sent.');
+    await expect(page.locator('footer')).toHaveCount(0);
   });
   test('the no-camera line is in view without scrolling, at 1366x768 and 390 px wide', async ({ page }) => {
     await open(page, '/');

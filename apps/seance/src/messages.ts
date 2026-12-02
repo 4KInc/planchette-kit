@@ -11,7 +11,6 @@ export const messages = {
     homeLabel: 'Planchette Kit',
     cameraOff: 'Camera off',
     cameraOn: 'Camera on',
-    privacy: 'Everything stays on this device. No camera picture is stored or sent.',
   },
   page: {
     title: 'Séance',
@@ -138,7 +137,7 @@ export const messages = {
     needsCameraHint:
       'Head and gesture modes need the camera: press Start camera. Or choose switch scanning or the mouse; they work without it.',
     firstRunHint: 'Choose an input mode, or press Start camera',
-    /** Empty on purpose: this page already shows the privacy line in its footer, and one sentence is shown once. */
+    /** Empty on purpose: the privacy sentence is on the landing page and in the README only. */
     privacyHint: '',
     calibrationFinished: 'Calibration finished.',
     calibrationStopped: 'Calibration stopped.',

@@ -112,8 +112,10 @@ describe('board-dom actions', () => {
     expect(label('cancel')).toBe(messages.actions.cancel);
   });
 
-  it('shows the not-a-medical-device notice on the page', () => {
+  it('has no footer text: the not-a-medical-device notice is in About, and the landing page and README say it', () => {
     setup('');
-    expect(document.getElementById('notice')?.textContent).toBe(messages.notMedicalDevice);
+    expect(document.getElementById('notice')).toBeNull();
+    expect(document.getElementById('privacy')).toBeNull();
+    expect(document.querySelector('footer')).toBeNull();
   });
 });

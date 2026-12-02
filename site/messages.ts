@@ -4,8 +4,6 @@ export const messages = {
     homeLabel: 'Planchette Kit',
     cameraOff: 'Camera off',
     cameraOn: 'Camera on',
-    notice: 'Planchette Kit is not a medical device and not a replacement for an AAC system assessed by a speech-language therapist.',
-    privacy: 'Everything stays on this device. No camera picture is stored or sent.',
     inputMode: 'Input mode',
   },
   landing: {
@@ -17,6 +15,8 @@ export const messages = {
     heroLine: 'A planchette glides to a letter and waits; your app can select the same way, with a head, a switch or a pause.',
     intro:
       'Planchette Kit is a hands-free web template, with a head pointer, dwell selection and switch scanning, and it is not a medical device.',
+    /** The privacy sentence: shown once, on the landing page (and in the README). */
+    privacy: 'Everything stays on this device. No camera picture is stored or sent.',
     /** Shown at the top of narrow screens, where the first-run hint is out of view. */
     noCamera: 'No camera? Choose Mouse and click a button, or choose Switch scanning and press Space.',
     cardsLabel: 'Pages',
@@ -51,7 +51,7 @@ export const messages = {
     needsCameraHint:
       'Head and gesture modes need the camera: press Start camera. Or choose switch scanning or the mouse; they work without it.',
     firstRunHint: 'Choose an input mode, or press Start camera. No camera? Mouse, or scanning with Space.',
-    /** Empty on purpose: this page already shows the privacy line in its footer, and one sentence is shown once. */
+    /** Empty on purpose: the landing page shows the privacy sentence once, under its introduction (`landing.privacy`). */
     privacyHint: '',
     calibrationFinished: 'Calibration finished.',
     calibrationStopped: 'Calibration stopped.',

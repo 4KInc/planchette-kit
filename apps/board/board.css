@@ -188,8 +188,6 @@ button {
   cursor: pointer;
 }
 button:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
-/* The notice: the side column's last row. */
-.pk-column-footer p { font-size: 24px; }
 /* Targets: normal weight, 24 px, 2 px border and 2 px side padding, wrapped at spaces only. */
 .target {
   font-size: 24px;

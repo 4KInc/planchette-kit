@@ -174,9 +174,10 @@ test.describe('mouse mode', () => {
     await expect(messageBar(page)).toHaveText(word!);
   });
 
-  test('the not-a-medical-device notice is on the page (Req 9 AC 9)', async ({ page }) => {
-    await expect(page.locator('#notice')).toContainText('not a medical device');
-    await expect(page.locator('#notice')).toBeVisible();
+  test('the page has no footer text (the notice is in About, on the landing page and in the README)', async ({ page }) => {
+    await expect(page.locator('footer')).toHaveCount(0);
+    await expect(page.locator('#notice')).toHaveCount(0);
+    await expect(page.locator('#privacy')).toHaveCount(0);
   });
 
   test('the camera was never asked for (Req 5 AC 1)', async ({ page }) => {

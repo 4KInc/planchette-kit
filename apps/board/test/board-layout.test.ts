@@ -40,7 +40,6 @@ describe("board/index.html region order", () => {
       one(".actions"),
       one("#rest-area"),
       one("#status-panel"),
-      one("footer #notice"),
     ];
     for (let i = 1; i < regions.length; i++) {
       const follows = regions[i - 1]!.compareDocumentPosition(regions[i]!) & Node.DOCUMENT_POSITION_FOLLOWING;
@@ -49,7 +48,7 @@ describe("board/index.html region order", () => {
   });
   it("puts the right-column blocks inside .side and the grids outside it", () => {
     const side = one(".side");
-    for (const sel of [".chrome-row", ".pk-controls", "#prediction-strip", ".actions", "#rest-area", "#status-panel", "footer"]) {
+    for (const sel of [".chrome-row", ".pk-controls", "#prediction-strip", ".actions", "#rest-area", "#status-panel"]) {
       expect(side.contains(one(sel)), sel).toBe(true);
     }
     expect(side.contains(one("#core-grid"))).toBe(false);

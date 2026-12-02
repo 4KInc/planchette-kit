@@ -326,7 +326,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px s
   gap: var(--target-gap);
 }
 .suggest-row .target { overflow-wrap: anywhere; }
-/* The side column's last row: the name, the notice and the privacy line (shared chrome). */
+/* The side column's last row: the name (shared chrome). */
 .pk-column-footer p { font-size: 24px; }
 .rest {
   display: flex;

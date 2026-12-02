@@ -15,8 +15,6 @@ const text: AppChromeText = {
   appName: 'The app',
   cameraOff: 'Camera off',
   cameraOn: 'Camera on',
-  notice: 'Not a medical device.',
-  privacy: 'Stays on this device.',
   inputMode: 'Input mode',
   settings: 'Settings',
 };
@@ -58,12 +56,12 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 describe('bar layout', () => {
-  it('puts a header first and a footer last, with the home link, name, mode control, Settings, state and camera button', () => {
+  it('puts a header first and draws no footer, with the home link, name, mode control, Settings, state and camera button', () => {
     document.body.innerHTML = '<main id="m"></main>';
     mountAppChrome({ document, text, homeHref: '/base/' });
     const header = document.body.firstElementChild as HTMLElement;
     expect(header.tagName).toBe('HEADER');
-    expect(document.body.lastElementChild!.tagName).toBe('FOOTER');
+    expect(document.querySelector('footer')).toBeNull();
     const home = $('a.pk-home') as HTMLAnchorElement;
     expect(home.getAttribute('href')).toBe('/base/');
     expect(home.dataset.planchetteTarget).toBe('home');
@@ -74,8 +72,7 @@ describe('bar layout', () => {
     expect($('#settings-button').hasAttribute('data-planchette-target')).toBe(false);
     expect($('#camera-state').textContent).toBe('Camera off');
     expect($('[data-planchette-target="camera-toggle"]').getAttribute('aria-pressed')).toBe('false');
-    expect($('#notice').textContent).toBe('Not a medical device.');
-    expect($('#privacy').textContent).toBe('Stays on this device.');
+    expect(document.querySelector('#notice, #privacy')).toBeNull();
     // Icons are decorative SVG, hidden from assistive technology; no emoji anywhere.
     for (const svg of Array.from(document.querySelectorAll('svg'))) expect(svg.getAttribute('aria-hidden')).toBe('true');
     expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
@@ -108,7 +105,7 @@ describe('bar layout', () => {
 });
 describe('column layout', () => {
   const SLOTS = '<div data-pk-slot="targets"><button class="target" data-planchette-target="own">Own</button></div><div data-pk-slot="controls"></div><footer data-pk-slot="footer"></footer>';
-  it('puts home and the camera button before the page own cell, the controls in their slot and the lines in the footer', () => {
+  it('puts home and the camera button before the page own cell, the controls in their slot and the name in the footer', () => {
     document.body.innerHTML = SLOTS;
     mountAppChrome({ document, text, homeHref: '/', layout: 'column' });
     const ids = Array.from($('[data-pk-slot="targets"]').children).map((c) => (c as HTMLElement).dataset.planchetteTarget);
@@ -116,15 +113,18 @@ describe('column layout', () => {
     for (const id of ['home', 'camera-toggle']) expect($(`[data-planchette-target="${id}"]`).classList.contains('target')).toBe(true);
     expect($('[data-pk-slot="controls"] select#mode')).toBeTruthy();
     expect($('[data-pk-slot="controls"] #settings-button')).toBeTruthy();
-    expect(Array.from($('footer').children).map((c) => c.textContent)).toEqual(['The app', 'Not a medical device.', 'Stays on this device.']);
+    expect(Array.from($('footer').children).map((c) => c.textContent)).toEqual(['The app']);
+    expect(document.querySelector('#notice, #privacy')).toBeNull();
     // The state is inside the camera button, on its own line.
     expect($('[data-planchette-target="camera-toggle"] #camera-state').textContent).toBe('Camera off');
     expect(document.querySelector('header')).toBeNull();
   });
-  it('can leave out the name and the privacy line', () => {
+  it('can leave out the name: the footer slot is then not needed and stays empty', () => {
     document.body.innerHTML = SLOTS;
-    mountAppChrome({ document, text: { ...text, privacy: undefined }, homeHref: '/', layout: 'column', showName: false });
-    expect(Array.from($('footer').children).map((c) => c.id)).toEqual(['notice']);
+    mountAppChrome({ document, text, homeHref: '/', layout: 'column', showName: false });
+    expect($('footer').children.length).toBe(0);
+    document.body.innerHTML = '<div data-pk-slot="targets"></div><div data-pk-slot="controls"></div>';
+    expect(() => mountAppChrome({ document, text, homeHref: '/', layout: 'column', showName: false })).not.toThrow();
   });
   it('says which slot is missing', () => {
     document.body.innerHTML = '<div data-pk-slot="targets"></div>';

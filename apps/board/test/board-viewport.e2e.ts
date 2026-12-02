@@ -41,7 +41,6 @@ const REGIONS = [
   ['Controls row', '.pk-controls'],
   ['Status panel', '#status-panel'],
   ['rest area', '#rest-area'],
-  ['notice', '#notice'],
 ] as const;
 
 async function openBoard(page: Page, size: { width: number; height: number }): Promise<void> {
