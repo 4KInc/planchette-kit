@@ -5,6 +5,8 @@
  * Runs against the dev server (`chromium`) and the built output (`built`). Synthetic samples only:
  * `getUserMedia` is wrapped to count and refuse calls.
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 const SIZES = [
@@ -211,6 +213,67 @@ test.describe('demo and simulator pages', () => {
     await open(page, '/demo/');
     expect(await page.locator('#grid .target svg').count()).toBe(9);
     expect(await page.locator('body').innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
+    await textContrast(page);
+    await axe(page);
+  });
+  test('simulator: the tiles and the Séance line match docs/board-gate.md and docs/seance-gate.md', async ({ page }) => {
+    const root = resolve(import.meta.dirname, '../..');
+    const boardGate = readFileSync(resolve(root, 'docs/board-gate.md'), 'utf8');
+    const seanceGate = readFileSync(resolve(root, 'docs/seance-gate.md'), 'utf8');
+    // 1.4 s: the largest of the four layouts at 1400 ms in the seed-1 sweep.
+    const row1400 = /^\| 1400 \| (.+) \|$/m.exec(boardGate)![1]!.split(' | ').map(Number);
+    // 2.1 s: the worst seed of the 28 Nov rerun, over the four layouts.
+    const rerun = boardGate.slice(boardGate.indexOf('## Rerun after the shared chrome'));
+    const worst = Math.max(...[...rerun.matchAll(/^\| [a-z]+-\d+ \| [^|]+ \| ([\d.]+) \(seed \d+\) \|$/gm)].map((m) => Number(m[1])));
+    // Cost: the time added per selection, 1400 to 2100 ms (compare, reads-while-pointing).
+    const cost = /\| reads-while-pointing, 1400 → 2100 ms \|.*\| \+(\d+) \/ \+\d+ ms/.exec(boardGate)![1]!;
+    // Séance: the worst over the last run's six layouts.
+    const seanceWorstRows = [...seanceGate.matchAll(/^\| \*\*Worst(?: of seeds 1 to 10)?\*\* \| (.+) \|$/gm)];
+    const lastRow = seanceWorstRows[seanceWorstRows.length - 1]![1]!.split(' | ').map((c) => Number(/\*\*([\d.]+)\*\*/.exec(c)![1]));
+    expect(lastRow).toHaveLength(6);
+    await open(page, '/simulator/');
+    await expect(page.locator('#tile-old')).toHaveText(`1.4 s: up to ${Math.max(...row1400)} wrong per 100`);
+    await expect(page.locator('#tile-chosen')).toHaveText(`2.1 s: worst ${worst} per 100 (limit 10)`);
+    await expect(page.locator('#tile-cost')).toHaveText(`Cost: +${Number(cost) / 1000} s per selection`);
+    await expect(page.locator('#seance-line')).toContainText(`worst ${Math.max(...lastRow)}, six layouts`);
+    expect(Math.max(...row1400)).toBe(58.6);
+    expect(worst).toBe(9.2);
+  });
+  for (const size of SIZES) {
+    test(`simulator ${size.width}x${size.height}: the headline, the chart and the tiles are in view; the chart text is at least 15 px`, async ({ page }) => {
+      await open(page, '/simulator/', size);
+      for (const sel of ['.sim-title', '.sim-chart', '.tiles', '#all-numbers summary']) {
+        const b = (await page.locator(sel).boundingBox())!;
+        expect(b.y + b.height, sel).toBeLessThanOrEqual(size.height);
+      }
+      const sizes = await page.locator('svg.chart text').evaluateAll((ts) => ts.map((t) => { const svg = (t as SVGTextElement).ownerSVGElement!; return parseFloat(getComputedStyle(t).fontSize) * (svg.getBoundingClientRect().width / svg.viewBox.baseVal.width); }));
+      expect(sizes.length).toBeGreaterThan(10);
+      for (const px of sizes) expect(px).toBeGreaterThanOrEqual(15);
+      // Four lines (one per layout), the limit, and the two marked dwell times.
+      await expect(page.locator('svg.chart .chart-line')).toHaveCount(4);
+      await expect(page.locator('svg.chart .chart-limit-label')).toHaveText('the limit');
+      await expect(page.locator('svg.chart .chart-mark-label')).toHaveText(['old default', 'chosen']);
+    });
+  }
+  test('simulator: the chart has a text alternative with the sweep numbers, and "Show all the numbers" opens with Enter and with Space', async ({ page }) => {
+    await open(page, '/simulator/');
+    const chart = page.locator('svg.chart');
+    await expect(chart).toHaveAttribute('role', 'img');
+    await expect(chart).toHaveAttribute('aria-describedby', 'chart-desc');
+    await expect(page.locator('#chart-desc')).toContainText('spell-1920: 81.6 at 1000 ms, 58.6 at 1400 ms');
+    const details = page.locator('#all-numbers');
+    const summary = details.locator('summary');
+    await expect(details).not.toHaveAttribute('open', '');
+    await expect(page.locator('#board-sweep')).toBeHidden();
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+    await expect(page.locator('#board-sweep')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(details).not.toHaveAttribute('open', '');
+    await page.keyboard.press('Space');
+    await expect(details).toHaveAttribute('open', '');
+    await noClippedText(page);
     await textContrast(page);
     await axe(page);
   });

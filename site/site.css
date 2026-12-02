@@ -129,34 +129,87 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
 #camera-status [data-planchette="tracking-indicator"] p { margin: 0; }
 #camera-status button { margin: 8px 8px 0 0; padding: 4px 8px; min-height: 40px; }
 /* ---- simulator ------------------------------------------------------------------------------ */
+/* The first screen: the headline, the chart and three tiles, in view without scrolling at 1366x768 and 1920x1080.
+   Every table sits in one closed <details> under them. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .simulator main {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 24px;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  grid-template-areas:
+    "top top"
+    "chart tiles"
+    "lines lines"
+    "numbers numbers";
+  gap: 12px 24px;
   align-items: start;
-  padding: 12px 24px;
+  padding: 12px 24px 8px;
   max-width: 1880px;
   margin: 0 auto;
   font-size: 16px;
   line-height: 1.35;
 }
-.simulator main .lede { grid-column: 1 / -1; margin: 0; font-size: 17px; }
-.simulator section { background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 10px 14px; min-width: 0; }
+.simulator .sim-top { grid-area: top; }
+.simulator .sim-title { font: bold 32px/1.15 var(--pk-font-serif); margin: 0 0 6px; color: var(--bone); }
+.simulator main .lede { margin: 0 0 4px; font-size: 20px; line-height: 1.35; max-width: 70em; }
+.simulator main .models { margin: 0; color: var(--muted); font-size: 16px; }
+.simulator .sim-chart { grid-area: chart; margin: 0; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 10px 14px 8px; min-width: 0; }
+.simulator .sim-chart figcaption { color: var(--muted); font-size: 16px; margin: 0 0 4px; }
+.simulator .chart { display: block; }
+.chart-rule { stroke: var(--surface-3); stroke-width: 1; }
+.chart-axis { stroke: var(--edge); stroke-width: 2; }
+.chart-tick { fill: var(--muted); font: 16px var(--pk-font-mono); font-variant-numeric: tabular-nums; }
+.chart-tick-y { text-anchor: end; }
+.chart-tick-x { text-anchor: middle; }
+.chart-label { fill: var(--muted); font: 16px var(--pk-font-sans); }
+.chart-label-x { text-anchor: middle; }
+.chart-label-y { text-anchor: middle; }
+.chart-mark { stroke-width: 2; }
+.chart-mark-label { font: bold 16px var(--pk-font-sans); text-anchor: middle; }
+.chart-old { stroke: var(--muted); fill: var(--muted); stroke-dasharray: 3 4; }
+.chart-mark-label.chart-old { stroke: none; }
+.chart-chosen { stroke: var(--lantern); fill: var(--lantern); }
+.chart-mark-label.chart-chosen { stroke: none; }
+/* The limit is the only dashed line across the plot. */
+.chart-limit { stroke: var(--bone); stroke-width: 2; stroke-dasharray: 10 7; }
+.chart-limit-label { fill: var(--bone); font: bold 16px var(--pk-font-sans); }
+.chart-line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { stroke: var(--ground); stroke-width: 1.5; }
+.chart-series-0 .chart-line { stroke: var(--bone); }
+.chart-series-0 .chart-dot { fill: var(--bone); }
+.chart-series-1 .chart-line { stroke: var(--muted); }
+.chart-series-1 .chart-dot { fill: var(--muted); }
+.chart-series-2 .chart-line { stroke: var(--pk-bone-dim); }
+.chart-series-2 .chart-dot { fill: var(--pk-bone-dim); }
+.chart-series-3 .chart-line { stroke: var(--edge); }
+.chart-series-3 .chart-dot { fill: var(--edge); }
+.simulator .chart-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 4px 0 0; padding: 0; font: 16px var(--pk-font-mono); color: var(--bone); }
+.simulator .chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.simulator .tiles { grid-area: tiles; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.simulator .tile { display: grid; gap: 2px; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 12px 16px; }
+.simulator .tile.chosen { border: 3px solid var(--lantern); }
+.simulator .tile-key { font: bold 34px/1.1 var(--pk-font-serif); color: var(--bone); font-variant-numeric: tabular-nums; }
+.simulator .tile-value { font-size: 20px; line-height: 1.3; color: var(--bone); font-variant-numeric: tabular-nums; }
+.simulator .tile-value strong { color: var(--bone); }
+.simulator .sim-lines { grid-area: lines; display: grid; gap: 4px; }
+.simulator .sim-lines p { margin: 0; font-size: 17px; }
+.simulator .all-numbers { grid-area: numbers; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 4px 16px; }
+.simulator .all-numbers summary { cursor: pointer; font-weight: bold; min-height: 44px; display: flex; align-items: center; }
+.simulator .all-numbers[open] { padding-bottom: 14px; }
+.simulator .numbers { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; align-items: start; margin-top: 8px; }
+.simulator section { background: var(--surface-2); border: 2px solid var(--edge); border-radius: 10px; padding: 10px 14px; min-width: 0; }
 .simulator h2 { font-family: var(--pk-font-serif); margin: 0 0 4px; font-size: 19px; line-height: 1.25; color: var(--bone); }
 .simulator main p { margin: 0 0 6px; }
 .simulator .note { color: var(--muted); }
 .simulator table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; }
 .simulator #board-sweep thead th { white-space: nowrap; }
 .simulator caption { text-align: left; color: var(--muted); padding-bottom: 4px; }
-.simulator th, .simulator td { padding: 2px 4px; text-align: right; border-bottom: 1px solid var(--surface-2); }
+.simulator th, .simulator td { padding: 2px 4px; text-align: right; border-bottom: 1px solid var(--surface-3); }
 .simulator th:first-child, .simulator td:first-child { text-align: left; }
 .simulator tr.chosen td, .simulator tr.chosen th { color: var(--lantern); font-weight: bold; }
 .simulator code { font-family: var(--pk-font-mono); font-size: 15px; overflow-wrap: anywhere; color: var(--bone); }
-.simulator .install { background: var(--ground); border: 1px solid var(--edge); border-radius: 6px; padding: 8px; margin: 0 0 8px; }
+.simulator .install { font-size: 15px; }
 .simulator a { color: var(--lantern); }
 .simulator .col { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.simulator .limits { background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; padding: 8px 16px; }
-.simulator .limits summary { cursor: pointer; font-weight: bold; min-height: 32px; display: flex; align-items: center; }
 .simulator .limits p { margin: 8px 0 0; }
 /* ---- narrow screens (780 px and below): one column, so nothing overlaps ------------------------------------------------
    Not applied above 780 px. The cards may wrap to one per row; each stays a link and a dwell target. */
@@ -169,4 +222,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 4px soli
   .cards { grid-template-columns: minmax(0, 1fr); }
   .card { min-height: var(--target-size); max-height: none; }
   .landing-row { grid-template-columns: minmax(0, 1fr); }
+  .simulator main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "chart" "tiles" "lines" "numbers"; padding: 12px 16px; }
+  .simulator .numbers { grid-template-columns: minmax(0, 1fr); }
 }

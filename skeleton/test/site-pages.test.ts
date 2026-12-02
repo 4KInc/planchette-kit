@@ -89,7 +89,18 @@ describe('the simulator page', () => {
     const url = 'https://github.com/4KInc/planchette-kit/tree/main/power-planchette';
     expect(read('README.md')).toContain(url);
     expect(doc.querySelector('.install')!.textContent!.trim()).toBe(url);
-    expect(doc.body.textContent).toMatch(/models built from published group averages, not\s+real people/);
+    expect(doc.body.textContent).toContain('Simulated users, not real people: each is a model built from published group averages.');
+  });
+  it('opens on the headline, the chart and three tiles, with every table in one closed "Show all the numbers"', () => {
+    expect(doc.querySelector('.sim-title')!.textContent).toBe('Why the dwell time is 2.1 seconds');
+    expect(doc.querySelector('#sweep-chart')).not.toBeNull();
+    expect(doc.querySelectorAll('.tiles .tile')).toHaveLength(3);
+    const details = doc.querySelector<HTMLDetailsElement>('details#all-numbers')!;
+    expect(details.hasAttribute('open')).toBe(false);
+    expect(details.querySelector('summary')!.textContent).toBe('Show all the numbers');
+    for (const id of ['board-sweep', 'board-seeds', 'compare', 'seance-seeds', 'limits-title']) expect(details.querySelector(`#${id}`), id).not.toBeNull();
+    expect(doc.querySelectorAll('details')).toHaveLength(1);
+    expect(doc.querySelectorAll('[style]')).toHaveLength(0);
   });
 });
 describe('the landing page', () => {

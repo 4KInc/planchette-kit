@@ -61,6 +61,19 @@ export const messages = {
     },
   },
   simulator: {
-    appName: 'Dwell simulator: how 2100 ms was chosen',
+    appName: 'Dwell simulator',
+    /** The chart (site/simulator.ts draws it from the #board-sweep table). */
+    chart: {
+      xAxis: 'Dwell time (seconds)',
+      yAxis: 'Accidental per 100',
+      limit: 'the limit',
+      oldDefault: 'old default',
+      chosen: 'chosen',
+      /** The text alternative, one sentence per layout, from the same table. */
+      describe: (layout: string, points: string): string => `${layout}: ${points}.`,
+      point: (value: string, ms: string): string => `${value} at ${ms} ms`,
+      summary:
+        'Every line falls as the dwell time grows. The limit is 10 per 100. At the old default of 1400 ms every layout is far above it; at the chosen 2100 ms every layout is below it.',
+    },
   },
 } as const;
