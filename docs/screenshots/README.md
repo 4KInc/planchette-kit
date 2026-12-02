@@ -1,7 +1,8 @@
 # Screenshots
 
-Taken from the live site (https://planchette-kit-lwmxdereeq-uc.a.run.app) on 1 Dec 2026,
-Cloud Run revision planchette-kit-00002-w8v. 1366 x 768 CSS pixels at 2x, Chromium, no camera.
+Taken from the live site (https://planchette-kit-lwmxdereeq-uc.a.run.app) on 1 Dec 2026.
+Cloud Run revision planchette-kit-00003-ngc (board-rec, seance*, landing, demo, mobile-landing);
+the rest are from revision 00002, and those pages did not change between the two. Each shot is taken in a fresh browser session. 1366 x 768 CSS pixels at 2x, Chromium, no camera.
 
 | File | What it shows |
 | --- | --- |
@@ -19,6 +20,8 @@ Cloud Run revision planchette-kit-00002-w8v. 1366 x 768 CSS pixels at 2x, Chromi
 | demo.png | Skeleton demo: summon a spirit, every input mode on one small grid |
 | simulator.png | Dwell simulator page: the Board and Séance gates and the 1400 vs 2100 ms cost |
 
-`known-issues/` holds phone-width shots (390 x 844) that show the documented reflow limit
-(README, "What has and hasn't been tested"): the Board and Séance scroll sideways. (The landing header overlap in `mobile-landing.png` is fixed in the source after revision 00002: the header wraps at 780 px and below, and the page no longer scrolls sideways; the picture shows the earlier state.)
-They are evidence for that limit, not for the submission.
+`known-issues/` holds phone-width shots (390 x 844). `mobile-board.png` and `mobile-seance.png` show the
+documented reflow limit (README, "What has and hasn't been tested"): the Board and Séance scroll sideways.
+They are evidence for that limit, not for the submission. `mobile-landing.png` is kept as the after picture for
+the landing-header fix: the header wraps at 780 px and below, and the page no longer scrolls sideways
+(page width 390 px at 390 px).
