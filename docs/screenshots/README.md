@@ -1,14 +1,14 @@
 # Screenshots
 
 Taken from the live site (https://planchette-kit-lwmxdereeq-uc.a.run.app) on 1 Dec 2026.
-Cloud Run revision planchette-kit-00003-ngc (board-rec, seance*, landing, demo, mobile-landing);
+Cloud Run revisions planchette-kit-00004-qkn (board-rec) and 00003-ngc (seance*, landing, demo, mobile-landing);
 the rest are from revision 00002, and those pages did not change between the two. Each shot is taken in a fresh browser session. 1366 x 768 CSS pixels at 2x, Chromium, no camera.
 
 | File | What it shows |
 | --- | --- |
 | landing.png | Landing page: "Point. Hold. Select." hero and the four entry cards |
 | board.png | Board, Mouse mode, message "I want help"; core words in the AAC colour key |
-| board-rec.png | Board with `?rec=1`: the recording panel (time since first selection, selections, undo/delete, mode) |
+| board-rec.png | Board with `?rec=1`: the one-line recording panel (time since first selection, selections, undo, mode) under the Rest area text, covering nothing |
 | board-scan.png | Board in Switch scanning after one Space press: the first row group highlighted |
 | board-spell.png | Board Spell view, "hello" typed letter by letter, with word suggestions |
 | board-phrases.png | Board Phrases page (Yes, No, Thank you, I need help, ...) |
