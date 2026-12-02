@@ -94,7 +94,7 @@ There has been no testing with real users, with or without motor impairments.
 | axe, keyboard and switch-scanning e2e in Chromium (Playwright), on the dev server and the production build | `npm run test:e2e` on 1 Dec 2026: 366 passed, 2 skipped (the real-camera test, which needs a face clip that is kept out of git) |
 | Camera refused: the failure message, then mouse click and Space scanning on the Board and Séance | `apps/board/test/board-no-camera.e2e.ts`, `apps/seance/test/seance-no-camera.e2e.ts` |
 | Smoke tests under the production CSP (nginx image, Chromium's built-in fake camera) | `deploy/smoke/`: 7 of 7 passed against the local image on 30 Nov 2026 |
-| The power installed in Kiro IDE | Imported from the folder on 28 Nov 2026; the simulator server showed Connected with 3 tools ([journal](docs/kiro-journal.md)) |
+| The power installed in Kiro IDE | Imported from the folder on 28 Nov 2026, and from the repository URL on 1 Dec 2026 (commit cb63529); both times the simulator server showed Connected with 3 tools ([journal](docs/kiro-journal.md)) |
 
 | Not tested, or known limits | Notes |
 | --- | --- |
@@ -183,8 +183,8 @@ Install, either way (Kiro IDE, Powers panel, Add Custom Power):
    `https://github.com/4KInc/planchette-kit/tree/main/power-planchette`, then click Install.
 
 Kiro runs the simulator as `power-planchette-dwell-sim` and shows its three tools, `list_users`,
-`simulate` and `compare`, in the power's details. Checked in Kiro IDE on 28 Nov 2026: imported from the
-folder, the server shows Connected (3 tools), so Kiro expands `${PLUGIN_ROOT}` in `mcp.json` as the Agent
+`simulate` and `compare`, in the power's details. Checked in Kiro IDE: imported from the folder (28 Nov 2026)
+and from the repository URL (1 Dec 2026), the server shows Connected (3 tools), so Kiro expands `${PLUGIN_ROOT}` in `mcp.json` as the Agent
 Plugins specification says (the Kiro docs do not describe it). A plain "check my layout for accidental
 selections" prompt loads `check-dwell-layout`.
 **Fallback, only if your Kiro version does not expand it.** If the server shows "Connection closed" or a
