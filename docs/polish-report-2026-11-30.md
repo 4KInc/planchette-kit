@@ -18,7 +18,7 @@ been no testing with real users.
 | 5. `?rec=1` panel | `skeleton/src/ui/recording-panel.ts` on the Board and Séance: time since the first selection, selections, Undo or Delete, input mode. Not a target, nothing focusable, pointer ignored, counts in a polite live region, stores and sends nothing. Placed in the tallest empty band of the side column, else over the rest area. Unit, property and e2e tests. Power bundle regenerated (6 lines of new message text) | `3c26d7b` | |
 | 6. Kiro write-up | [`docs/kiro-usage.md`](kiro-usage.md), linked from the README | `65ec671` | Verify the power install from the repository URL |
 | 7. Tidy the specs | Séance O5 `compare` run done (journal). Every other unticked task marked in place with its reason. Power 7 ticked: commit `f0c8f94` is in `origin/main`. Séance O2 not done: no failure to pin, but pass-over outnumbers reading-pause on the playing layouts (journal) | `5fc8b90` | Decide whether pass-over on Séance's letter board needs work; tick power 8 if the hand-off happened |
-| 8. Drafts | `docs/devpost-draft.md` (kept local, not in the repo) (699 words by `wc -w`), [`docs/blog-outline.md`](blog-outline.md), [`docs/video-shot-list.md`](video-shot-list.md) (2:50; Board and Séance at a 1920 x 1080 CSS viewport, Chrome zoom 90% on the owner's Mac) | `da15d61` | Live URL and video link in the Devpost draft |
+| 8. Drafts | `docs/devpost-draft.md` (kept local, not in the repo) (699 words by `wc -w`), [`docs/blog-outline.md`](blog-outline.md), `docs/video-shot-list.md` (kept local, not in the repo) (2:50; Board and Séance at a 1920 x 1080 CSS viewport, Chrome zoom 90% on the owner's Mac) | `da15d61` | Live URL and video link in the Devpost draft |
 | 9. Fresh clone and report | Fresh clone checked (below); README "Run it" states the Node version; this report and the journal line | the commit that adds this report | |
 
 ## Final test totals (1 Dec 2026, Node 24.6.0, npm 11.5.1)
@@ -83,7 +83,7 @@ TODO(owner)` (README). All required sections are present.
 1. Deploy with `PROJECT=<project> ./scripts/deploy-cloud-run.sh`. Put the service URL on README line 2 in place of
    `LIVE_URL TODO(owner)` (and in `docs/devpost-draft.md`). Then run the smoke tests against it:
    `SMOKE_URL=<url> npx playwright test -c deploy/smoke/playwright.config.ts`.
-2. Record the video from [`docs/video-shot-list.md`](video-shot-list.md): the Board message head-only with `?rec=1`,
+2. Record the video from `docs/video-shot-list.md` (kept local): the Board message head-only with `?rec=1`,
    at a 1920 x 1080 CSS viewport (Chrome zoom 90% on the Mac).
 3. Fill in or delete the line `Expert review: TODO(owner)` in the README.
 4. Verify that the power installs from the repository URL
