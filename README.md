@@ -1,6 +1,6 @@
 # Planchette Kit
 Live: https://planchette-kit-lwmxdereeq-uc.a.run.app
-Video: TODO(owner)
+Video: https://youtu.be/JeTDtQbhZCs
 
 <p>
   <img src="docs/screenshots/board.png" width="420" alt="The communication board: a message bar reading 'I want help', a fixed grid of colour-coded core words, and buttons for Speak, Backspace, Clear, Undo, Spell, Cancel and Phrases.">
