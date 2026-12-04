@@ -1,4 +1,4 @@
-# Planchette Kit
+# Ghost-Tested: Planchette Kit
 Live: https://planchette-kit-lwmxdereeq-uc.a.run.app
 Video: https://youtu.be/JeTDtQbhZCs
 
