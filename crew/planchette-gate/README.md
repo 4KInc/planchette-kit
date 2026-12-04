@@ -1,5 +1,7 @@
 # Planchette Gate: a Kiro Crew app
 
+Also published as a standalone repo: https://github.com/4KInc/planchette-gate
+
 Planchette Gate checks one hands-free layout file at a time against the Planchette Kit dwell gate. It is read-only.
 
 **The gate** (from `docs/board-gate.md` and `docs/seance-gate.md`, not from `.kiro/steering/seed-sweep.md`): simulated user `reads-while-pointing`, at most 10 accidental selections per 100 intended, the worst of seeds 1 to 10, at a dwell time of 2100 ms (`profile: { dwellTime: 2100 }`, task `{ eachTarget: 2 }`, 10 trials, 30 fps).
