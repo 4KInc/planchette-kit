@@ -170,9 +170,10 @@ describe('the package build', () => {
 describe('package.json and build files (npm-package-plan.md, Phase 1)', () => {
   const pkg = JSON.parse(readFileSync(resolve(pkgDir, 'package.json'), 'utf8')) as Record<string, unknown>;
 
-  it('stays private at version 0.0.0 until the first publish', () => {
-    expect(pkg.private).toBe(true);
-    expect(pkg.version).toBe('0.0.0');
+  it('is published to npm as a public package at version 0.1.0', () => {
+    expect(pkg.private).toBeUndefined();
+    expect(pkg.version).toBe('0.1.0');
+    expect(pkg.publishConfig).toEqual({ access: 'public' });
     expect(pkg.name).toBe('@planchette/skeleton');
   });
 

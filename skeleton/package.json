@@ -1,7 +1,6 @@
 {
   "name": "@planchette/skeleton",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": {
@@ -32,5 +31,25 @@
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.35"
+  },
+  "description": "Hands-free input for any web app: head pointing with dwell, a face-gesture switch, switch scanning and the mouse, in one framework-free TypeScript layer.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/4KInc/planchette-kit.git",
+    "directory": "skeleton"
+  },
+  "homepage": "https://github.com/4KInc/planchette-kit#readme",
+  "keywords": [
+    "accessibility",
+    "hands-free",
+    "head-tracking",
+    "dwell",
+    "switch-scanning",
+    "aac",
+    "mediapipe"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

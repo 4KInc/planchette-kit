@@ -56,11 +56,11 @@ describe("README text", () => {
     expect(readme).toContain("banner");
   });
 
-  it("states the Node requirement, the private package, deferred scan mode and the disclaimer", () => {
+  it("states the Node requirement, the npm package, deferred scan mode and the disclaimer", () => {
     expect(pkg.engines.node).toBe(">=20");
-    expect(pkg.private).toBe(true);
+    expect(pkg.private).toBeUndefined();
     expect(readme).toContain("Node.js 20 or later");
-    expect(readme).toContain("not published");
+    expect(readme).toContain("published to npm");
     expect(readme).toContain("UNSUPPORTED_MODE");
     expect(readme).toContain("METHODOLOGY.md");
     expect(readme).toContain(

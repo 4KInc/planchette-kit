@@ -4,7 +4,7 @@ A stdio MCP server that simulates head-pointing users working through a layout, 
 
 **Simulated users are models built from published group averages, not real people.** Use the results to compare layouts and settings. They do not predict how any one person will perform. See [METHODOLOGY.md](METHODOLOGY.md) for the movement model, the source of every number and the limits.
 
-This package is private (`"private": true`). It is not published to npm.
+This package is published to npm as [`@blockintelai/dwell-sim-mcp`](https://www.npmjs.com/package/@blockintelai/dwell-sim-mcp) (0.1.0), with the kit it simulates, [`@planchette/skeleton`](https://www.npmjs.com/package/@planchette/skeleton). Run it anywhere with `npx -y dwell-sim-mcp`.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ npm run sim --silent
 npx dwell-sim-mcp
 ```
 
-`npx dwell-sim-mcp` works only where the package is linked or installed, for example inside this workspace after `npm install`.
+Outside this workspace, `npx -y @blockintelai/dwell-sim-mcp` downloads it from npm.
 
 **stdout is the protocol channel.** The server talks to the client over stdin and stdout and writes its own logs to stderr. Without `--silent`, npm prints a banner on stdout, which corrupts the protocol. Clients should therefore launch the server with `node …/dist/server.js`, as in the configuration below. If you use npm, always pass `--silent`.
 

@@ -35,10 +35,14 @@ afterEach(async () => {
 });
 
 describe("dwell-sim-mcp server (in-memory transport)", () => {
-  it("reports the package name and version", () => {
+  it("reports the package name and its protocol version", () => {
+    // The npm package is 0.1.0. The version the server reports in the MCP handshake stays 0.0.0 for now:
+    // the power's bundle and its byte-for-byte copies in the Crew app are pinned by hash, so changing it
+    // means rebuilding the bundle and updating those copies together, which is left for after Kiroween judging.
     const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
     expect(SERVER_NAME).toBe("dwell-sim-mcp");
-    expect(SERVER_VERSION).toBe(pkg.version);
+    expect(pkg.version).toBe("0.1.0");
+    expect(SERVER_VERSION).toBe("0.0.0");
   });
 
   it("lists the three tools with input and output schemas", async () => {

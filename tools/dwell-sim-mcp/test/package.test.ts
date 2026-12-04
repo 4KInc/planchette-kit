@@ -19,13 +19,9 @@ const rootPkg = readJson("../../../package.json");
 const skeleton = readJson("../../../skeleton/package.json");
 
 describe("dwell-sim-mcp package.json", () => {
-  it("pins every dependency to an exact version (workspace link excepted)", () => {
+  it("pins every dependency to an exact version, the kit included", () => {
     const all = { ...pkg.dependencies, ...pkg.devDependencies };
     for (const [name, version] of Object.entries(all)) {
-      if (name === "@planchette/skeleton") {
-        expect(version).toBe("*");
-        continue;
-      }
       expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
       expect(version, name).not.toMatch(/[\^~<>=*x|\s]/);
     }
@@ -51,8 +47,9 @@ describe("dwell-sim-mcp package.json", () => {
     expect(Number(match?.[1])).toBeGreaterThanOrEqual(20);
   });
 
-  it("is private (not publishable)", () => {
-    expect(pkg.private).toBe(true);
+  it("is published to npm as a public package", () => {
+    expect(pkg.private).toBeUndefined();
+    expect((pkg as { publishConfig?: unknown }).publishConfig).toEqual({ access: "public" });
   });
 
   it("exposes the server through bin", () => {

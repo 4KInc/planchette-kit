@@ -1,7 +1,6 @@
 {
   "name": "dwell-sim-mcp",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "main": "dist/server.js",
   "bin": {
@@ -29,7 +28,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@planchette/skeleton": "*",
+    "@planchette/skeleton": "0.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -39,5 +38,23 @@
     "fast-check": "4.10.3",
     "typescript": "7.0.2",
     "vitest": "5.1.1"
+  },
+  "description": "MCP server that drives Planchette Kit's real dwell engine with six simulated users and reports accidental selections per 100 intended.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/4KInc/planchette-kit.git",
+    "directory": "tools/dwell-sim-mcp"
+  },
+  "homepage": "https://github.com/4KInc/planchette-kit/tree/main/tools/dwell-sim-mcp#readme",
+  "keywords": [
+    "mcp",
+    "accessibility",
+    "dwell",
+    "simulation",
+    "kiro"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

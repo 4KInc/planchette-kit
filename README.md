@@ -64,6 +64,19 @@ The two apps have little in common beyond the skeleton: one is a calm communicat
 grid, spelling, quick phrases and speech, and the other is head-pointer practice with still and moving targets, with a gliding
 planchette. Séance is practice for a person learning the input. It is not a party game.
 
+### Install from npm
+
+Both parts are published to npm (0.1.0, MIT):
+
+```sh
+npm install @blockintelai/planchette-kit   # the input layer (this repo's skeleton/)
+npx -y @blockintelai/dwell-sim-mcp         # the dwell simulator as a stdio MCP server
+```
+
+Inside this repository the kit is named `@planchette/skeleton`, as in the example below. From npm, import
+`@blockintelai/planchette-kit` instead. See [skeleton/README.md](skeleton/README.md) for the head-tracking files
+your app must serve.
+
 ### Make your own app hands-free in 15 lines
 
 [`skeleton/examples/minimal.ts`](skeleton/examples/minimal.ts) (15 lines of code by the count in
