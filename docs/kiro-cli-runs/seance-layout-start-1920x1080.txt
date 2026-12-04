@@ -1,0 +1,33 @@
+[tool] Reading seance-layout-start-1920x1080.json:1
+[tool] Running: @dwell-sim/list_users
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Dwell time 2100 ms, preset `reads-while-pointing`, task `{ eachTarget: 2 }`, 10 trials, 30 fps. The simulated users are models built from published group averages, not real people.
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Accidental per 100 intended | 5.1 | 6.4 | 2.1 | 2.1 | 2.5 | 4.2 | 8 | 5.6 | 0.9 | 8 |
+
+These ten values match the start-1920x1080 column in `docs/seance-gate.md`. Seeds 7 and 10 tie at 8, and I report seed 7 as the first. The `.kiro/steering/seed-sweep.md` file loaded with this agent describes the fast-check seed sweep script, not this gate.
+
+LAYOUT PASS: seance-layout-start-1920x1080.json worst 8 (seed 7)

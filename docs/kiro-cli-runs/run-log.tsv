@@ -1,0 +1,13 @@
+layout	exit_code	seconds	final_line
+board-layout-core-1366x768	0	135	LAYOUT PASS: board-layout-core-1366x768.json worst 5.1 (seed 7)
+board-layout-core-1920x1080	0	142	LAYOUT PASS: board-layout-core-1920x1080.json worst 8.3 (seed 7)
+board-layout-spell-1366x768	0	134	LAYOUT PASS: board-layout-spell-1366x768.json worst 5 (seed 9)
+board-layout-spell-1920x1080	0	128	LAYOUT PASS: board-layout-spell-1920x1080.json worst 9.2 (seed 10)
+demo-layout-1366x768	0	53	LAYOUT PASS: demo-layout-1366x768.json worst 0.8 (seed 1)
+demo-layout-1920x1080	0	53	LAYOUT PASS: demo-layout-1920x1080.json worst 1.2 (seed 10)
+seance-layout-play-1366x768	0	112	LAYOUT PASS: seance-layout-play-1366x768.json worst 5.2 (seed 8)
+seance-layout-play-1920x1080	0	109	LAYOUT PASS: seance-layout-play-1920x1080.json worst 5.1 (seed 8)
+seance-layout-start-1366x768	0	50	LAYOUT PASS: seance-layout-start-1366x768.json worst 5.4 (seed 10)
+seance-layout-start-1920x1080	0	52	LAYOUT PASS: seance-layout-start-1920x1080.json worst 8 (seed 7)
+seance-layout-summary-1366x768	0	44	LAYOUT PASS: seance-layout-summary-1366x768.json worst 0.6 (seed 4)
+seance-layout-summary-1920x1080	0	44	LAYOUT PASS: seance-layout-summary-1920x1080.json worst 0.6 (seed 1)

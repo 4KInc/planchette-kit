@@ -1,0 +1,33 @@
+[tool] Reading demo-layout-1366x768.json:1
+[tool] Running: @dwell-sim/list_users
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Checked `demo-layout-1366x768.json` with the `reads-while-pointing` preset, `dwellTime` 2100, task `{ eachTarget: 2 }`, 10 trials, 30 fps. The values are accidental selections per 100 intended.
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Per 100 | 0.8 | 0 | 0 | 0.8 | 0.4 | 0 | 0 | 0 | 0 | 0.4 |
+
+The worst value is 0.8, on seeds 1 and 4. I report seed 1 as the first to reach it. The gate is at most 10. The simulated user is a model built from published group averages, not a real person.
+
+LAYOUT PASS: demo-layout-1366x768.json worst 0.8 (seed 1)

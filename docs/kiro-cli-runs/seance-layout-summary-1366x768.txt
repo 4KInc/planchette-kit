@@ -1,0 +1,33 @@
+[tool] Reading seance-layout-summary-1366x768.json:1
+[tool] status: Completed
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Accidental per 100 intended | 0 | 0 | 0 | 0.6 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+I tested `seance-layout-summary-1366x768.json` (10 targets, one of them a rest area). The settings were preset `reads-while-pointing`, `dwellTime` 2100, task `{ eachTarget: 2 }`, 10 trials and 30 fps. The simulated user is a model built from published group averages, not a real person.
+
+The only accidental selection was one pass-over on `stop` in seed 4. This matches the worst value in `docs/seance-gate.md` (0.6, seed 4, summary-1366x768).
+
+`.kiro/steering/seed-sweep.md` is loaded as a resource, but it describes the fast-check seed sweep script, not this gate.
+
+LAYOUT PASS: seance-layout-summary-1366x768.json worst 0.6 (seed 4)

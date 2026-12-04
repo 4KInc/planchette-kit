@@ -1,0 +1,32 @@
+[tool] Reading seance-layout-summary-1920x1080.json:1
+[tool] status: Completed
+Ten calls, one per seed.
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Layout: `seance-layout-summary-1920x1080.json`. Preset `reads-while-pointing`, 2100 ms dwell, task `{ eachTarget: 2 }`, 10 trials, 30 fps. Values are accidental selections per 100 intended.
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Per 100 | 0.6 | 0.6 | 0.6 | 0 | 0.6 | 0.6 | 0.6 | 0 | 0.6 | 0 |
+
+The worst value is 0.6, first reached on seed 1. The gate is at most 10. These numbers match the 0.6 recorded for this layout in `docs/seance-gate.md`. The simulated users are models from published group averages, not real people. This is a gate result for one preset and one layout, not a statement that the layout is safe or accessible.
+
+LAYOUT PASS: seance-layout-summary-1920x1080.json worst 0.6 (seed 1)

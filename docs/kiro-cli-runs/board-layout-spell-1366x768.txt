@@ -1,0 +1,33 @@
+[tool] Reading board-layout-spell-1366x768.json:1
+[tool] status: Completed
+[tool] Running: @dwell-sim/list_users
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Tested: `board-layout-spell-1366x768.json`, preset `reads-while-pointing`, dwell time 2100 ms, task `{ eachTarget: 2 }`, 10 trials, 30 fps, seeds 1 to 10. The simulated users are models from published group averages, not real people.
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Accidental selections per 100 intended | 4.7 | 2.9 | 3.9 | 3.5 | 2.9 | 3.8 | 4.4 | 4.1 | 5.0 | 3.9 |
+
+These ten values match the spell-1366 row in `docs/board-gate.md` ("Rerun after the shared chrome"). The gate is at most 10.
+
+LAYOUT PASS: board-layout-spell-1366x768.json worst 5 (seed 9)

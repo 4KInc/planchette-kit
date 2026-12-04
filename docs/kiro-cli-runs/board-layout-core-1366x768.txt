@@ -1,0 +1,31 @@
+[tool] Reading board-layout-core-1366x768.json:1
+[tool] status: Completed
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Accidental per 100 intended | 2.1 | 3.1 | 4.1 | 4.0 | 4.9 | 3.3 | 5.1 | 2.3 | 3.6 | 4.1 |
+
+I tested the `reads-while-pointing` preset at `dwellTime` 2100. The task was `{ eachTarget: 2 }`, with 10 trials per user at 30 fps. The simulated users are models from published group averages, not real people. This is a pass or fail against the gate, not a claim that the layout is safe or accessible.
+
+These ten values match the core-1366 row in the "Rerun after the shared chrome" section of `docs/board-gate.md`.
+
+LAYOUT PASS: board-layout-core-1366x768.json worst 5.1 (seed 7)

@@ -41,16 +41,23 @@ hands-free layout. It uses the Agent Plugins format ([`plugin.json`](../power-pl
 | Hooks | 3 hooks. **Sim src typecheck and related tests** runs on save (`PostFileSave` on `tools/dwell-sim-mcp/src/*.ts`): `tsc --noEmit` and `vitest related`, quiet on success. **Rebuild power bundle** is manual: the bundle is only needed before a commit, and `npm test` already fails while it is stale. **Seed sweep** is manual: it runs the dwell-sim-mcp suite under 23 fast-check seeds and Property 7 under 25 seeds, which takes a few minutes, too long for every save | [`.kiro/hooks/`](../.kiro/hooks/); journal, 23 Nov 2026 ("the seed sweep became a hook because it was being run by hand before every commit"), commit `b0ee0e1`; power hook in commit `f0c8f94` |
 | MCP settings | Workspace `.kiro/settings/mcp.json` starts the dwell simulator from `tools/dwell-sim-mcp/dist/server.js` with a relative path. The owner created the file (a Kiro permission rule blocks agent writes to `.kiro/settings/`) and confirmed in Kiro's MCP panel that it connects and lists its three tools | Journal, 27 Nov 2026, Task 35.1; commit `272e62a` |
 | Power | Built and installed in Kiro IDE (above) | Commits `f0c8f94`, `532af4f`, `61b8c57` |
+| Custom agent | `layout-checker`, read-only (`fs_read` and dwell-sim tools). Run headless with the Kiro CLI, one layout per run: 12 of 12 LAYOUT PASS (3 to 4 Dec 2026) | [`.kiro/agents/`](../.kiro/agents/), [`docs/kiro-cli-run.md`](kiro-cli-run.md) |
 
 ## Answers to the Kiroween write-up questions
 
 **IDE or CLI.** The project was built in Kiro IDE: the specs, steering, hooks and power were written there, and
-the MCP server and the power were checked in its MCP and Powers panels. The Kiro CLI was not used. There is no CI
-workflow in the repo. `tech.md` notes that CI runs with the Kiro CLI would spend credits and should run on
-demand.
+the MCP server and the power were checked in its MCP and Powers panels. The Kiro CLI was used on 3 and 4 Dec 2026
+to run the `layout-checker` agent headless. A first run over all 12 layouts stopped INCOMPLETE. A second set of
+12 runs, one layout each (kiro-cli 3.8.2, 1056 s in total, all exit 0, no credit figure shown), all gave LAYOUT
+PASS. See [`docs/kiro-cli-run.md`](kiro-cli-run.md). There is no CI workflow in the repo. `tech.md` notes that
+CI runs with the Kiro CLI would spend credits and should run on demand.
 
-**Custom agents.** None. `structure.md` plans `.kiro/agents/` (a layout designer and an accessibility
-reviewer), but the folder does not exist yet.
+**Custom agents.** One: `layout-checker` in [`.kiro/agents/`](../.kiro/agents/), read-only, limited to `fs_read` and
+the dwell-sim tools. The Kiro CLI did not load the `.md` file when tried, so a JSON copy carries the same prompt.
+Run once per layout by `scripts/kiro-check-layouts.sh`, its worst value is 9.2 (board-layout-spell-1920x1080,
+seed 10), and all 100 seed values of the 10 Board and Séance layouts equal the committed gate documents. The two
+demo layouts have no committed values. The layout designer and accessibility reviewer that `structure.md` plans do
+not exist.
 
 **Hooks.** Hooks turned two habits into rules. The on-save hook typechecks the simulator and runs only the tests
 that import the saved file, so a broken simulator shows up at once and quietly. The seed sweep became a manual

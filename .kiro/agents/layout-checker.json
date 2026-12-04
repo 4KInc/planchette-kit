@@ -1,0 +1,14 @@
+{
+  "name": "layout-checker",
+  "description": "Read-only. Checks every committed layout in tools/dwell-sim-mcp/*-layout-*.json against the seed-sweep gate (reads-while-pointing, at most 10 accidental selections per 100 intended, worst of seeds 1 to 10, 2100 ms) and reports a table plus one PASS/FAIL line. JSON twin of layout-checker.md, which the Kiro CLI does not load.",
+  "prompt": "file://./layout-checker.md",
+  "tools": ["fs_read", "@dwell-sim/list_users", "@dwell-sim/simulate", "@dwell-sim/compare"],
+  "allowedTools": ["fs_read", "@dwell-sim/list_users", "@dwell-sim/simulate", "@dwell-sim/compare"],
+  "includeMcpJson": true,
+  "resources": [
+    "file://.kiro/steering/seed-sweep.md",
+    "file://.kiro/steering/accessibility.md",
+    "file://docs/board-gate.md",
+    "file://docs/seance-gate.md"
+  ]
+}

@@ -1,0 +1,29 @@
+[tool] Reading board-layout-spell-1920x1080.json:1
+[tool] status: Completed
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] Running: @dwell-sim/simulate
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Tested `board-layout-spell-1920x1080.json` with the `reads-while-pointing` preset at a dwell time of 2100 ms. The task was `{ eachTarget: 2 }`, with 10 trials at 30 fps. The simulated user is a model built from published group averages, not a real person. The ten values match the spell-1920 row in the "Rerun after the shared chrome" section of `docs/board-gate.md`.
+
+| Seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Accidental per 100 intended | 7.6 | 7.6 | 5.0 | 5.0 | 8.3 | 7.1 | 8.0 | 7.0 | 7.7 | 9.2 |
+
+LAYOUT PASS: board-layout-spell-1920x1080.json worst 9.2 (seed 10)

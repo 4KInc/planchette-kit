@@ -19,7 +19,8 @@
     "build": "vite build",
     "dev": "vite",
     "bundle:power": "npm run bundle:power --workspace=tools/dwell-sim-mcp",
-    "check:submission": "node scripts/check-submission.mjs"
+    "check:submission": "node scripts/check-submission.mjs",
+    "kiro:check-layouts": "bash scripts/kiro-check-layouts.sh"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
