@@ -42,6 +42,7 @@ hands-free layout. It uses the Agent Plugins format ([`plugin.json`](../power-pl
 | MCP settings | Workspace `.kiro/settings/mcp.json` starts the dwell simulator from `tools/dwell-sim-mcp/dist/server.js` with a relative path. The owner created the file (a Kiro permission rule blocks agent writes to `.kiro/settings/`) and confirmed in Kiro's MCP panel that it connects and lists its three tools | Journal, 27 Nov 2026, Task 35.1; commit `272e62a` |
 | Power | Built and installed in Kiro IDE (above) | Commits `f0c8f94`, `532af4f`, `61b8c57` |
 | Custom agent | `layout-checker`, read-only (`fs_read` and dwell-sim tools). Run headless with the Kiro CLI, one layout per run: 12 of 12 LAYOUT PASS (3 to 4 Dec 2026) | [`.kiro/agents/`](../.kiro/agents/), [`docs/kiro-cli-run.md`](kiro-cli-run.md) |
+| Kiro Crew app | `crew/planchette-gate/`: read-only agent `gate-watcher`, skill `gate`, bundled dwell-sim server, nightly job shipped off (never run). Kiro Crew 0.14.1. Triggered by hand on 4 Dec 2026: 2 layouts, both LAYOUT PASS and equal to the committed values; 2 earlier runs ended with exit 3 (the agent could not find its skill) | [`crew/planchette-gate/`](../crew/planchette-gate/), [`run-log.md`](../crew/planchette-gate/run-log.md) |
 
 ## Answers to the Kiroween write-up questions
 

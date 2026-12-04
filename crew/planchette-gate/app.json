@@ -1,0 +1,33 @@
+{
+  "name": "planchette-gate",
+  "version": "0.1.0",
+  "displayName": "Planchette Gate",
+  "description": "Checks one hands-free layout file at a time against the Planchette Kit dwell gate (reads-while-pointing, at most 10 accidental selections per 100 intended, worst of seeds 1 to 10, 2100 ms). Read-only.",
+  "author": "Planchette Kit",
+  "iconPath": "assets/icon.png",
+  "agents": [
+    "agents/gate-watcher.json"
+  ],
+  "skills": [
+    "skills/gate"
+  ],
+  "tags": [
+    "accessibility",
+    "dwell",
+    "gate"
+  ],
+  "crons": [
+    {
+      "name": "planchette-gate-nightly",
+      "cron_expr": "30 2 * * *",
+      "agent": "gate-watcher",
+      "enabled": false,
+      "silent": true,
+      "persistent_session": false,
+      "message": "Nightly gate check, one layout per task. List the files matching tools/dwell-sim-mcp/*-layout-*.json under the Planchette Kit repository (12 files). For each file, start a separate task for the gate-watcher agent with the message: Check only <file> against the gate at 2100 ms, seeds 1 to 10. Do not check two layouts in one task. When all tasks have finished, report each task's final line (LAYOUT PASS, LAYOUT FAIL or INCOMPLETE) unchanged, and PASS only if all 12 are LAYOUT PASS."
+    }
+  ],
+  "permissions": {
+    "cron": true
+  }
+}
